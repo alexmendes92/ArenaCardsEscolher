@@ -26,23 +26,25 @@ O [serviço](../server/commerce/app.ts) atende em 127.0.0.1:3204. O proxy deve s
 
 - POST /api/prazo-entrega: até 512 bytes JSON, `{"toCep":"03758030","quantity":10}`. A [cotação](../server/commerce/delivery/quote.ts) mantém a retirada, os limites de peso e as estimativas. Sem token SuperFrete ou com falha, confira `fallback`; não trate estimativa como garantia.
 - POST /api/solicitar-contato: até 64 KiB; customerName, phone brasileiro com DDD, message (1–8000 caracteres), anoCopa, até 600 items com edição, delivery e nomes de até oito anexos locais. Não envia arquivos. [Validação completa](../server/commerce/requests/contact.ts). Limite de 10 em 10 minutos por IP e telefone. Recibo local 201 com success, id e protocol só após commit. Repetição em 30 min pela idempotencyKey ou em 5 min pelo telefone e mensagem retorna 200 e o mesmo protocolo. Não troque a chave em um retry. Trate 400/413, 429 e 503 sem declarar sucesso.
-- GET /health (loopback) verifica leitura do SQLite e informa os modos contact e shipping, não a saúde do painel. Em produção AC_COMMERCE_DB deve apontar para arquivo absoluto privado. Use um único processo, armazenamento persistente, backup SQLite consistente e teste restauração. Nunca copie apenas o arquivo principal de um banco WAL ativo.
+- GET /health (loopback) verifica leitura do SQLite e informa contact e shipping locais, suporte configurado (support), cotação configurada (quotes) e contagens da fila. Não mede disponibilidade da SuperFrete nem do atendimento. Em produção AC_COMMERCE_DB deve apontar para arquivo absoluto privado. Use um único processo, armazenamento persistente, backup SQLite consistente e teste restauração. Nunca copie apenas o arquivo principal de um banco WAL ativo.
 
-## Transição sem dois atendimentos
+## Serviço independente
 
-Defina os dois modos explicitamente em produção; valores ausentes ou desconhecidos impedem a inicialização. Em desenvolvimento o padrão é local. As URLs do navegador não mudam.
+O ArenaCards é responsável pelo frete, pela validação, pelos limites, pelo protocolo e pela persistência. A cotação vai diretamente à SuperFrete com AC_SUPERFRETE_TOKEN e, opcionalmente, AC_SUPERFRETE_AGENT, definidos apenas no serviço privado. Nunca há consulta de frete ao painel. Sem credencial ou em falha, a resposta traz fallback: true. Não use variáveis VITE_ para segredos.
 
-| Configuração | local | panel |
-|---|---|---|
-| AC_CONTACT_MODE | Persistência, recibo e fila SQLite descritos aqui | O painel continua sendo o **único** gravador e operador; não há cópia nem fila local dos pedidos |
-| AC_SHIPPING_MODE | SuperFrete com AC_SUPERFRETE_TOKEN próprio ou estimativa identificada | Mantém cotação, opções, estimativas e credenciais no serviço atual |
+Escolha **um** AC_SUPPORT_MODE explicitamente em produção:
 
-A [integração transitória](../server/commerce/integrations/panel.ts) usa apenas o loopback :3008, rotas POST /api/direct-sales/request e /api/direct-sales/frete. Não usa cookies nem repassa autorização. O contato validado segue com a mesma chave e o IP definido pelo proxy; o painel mantém a deduplicação, os limites e o aviso à equipe. Não configure relay nesse modo. Só 200 ou 201 com confirmação, id e protocolo são aceitos. Uma resposta incerta vira 503, sem segunda escrita, reenvio automático ou troca silenciosa de destino. Confira o painel antes de repetir. Falha de cotação não substitui o preço por outro cálculo.
-
-Para retirar a dependência, homologue primeiro as cotações com credencial própria. Para contatos, só mude para local quando houver responsável pela fila e plano de reconciliação. Aguarde as solicitações em trânsito e respeite a janela de deduplicação; os dois armazenamentos não compartilham chaves.
+- panel: somente o [adaptador de atendimento](../server/commerce/integrations/panel.ts) chama POST /api/direct-sales/request em 127.0.0.1:3008. O painel cria o atendimento e avisa a equipe. Não há um segundo disparo. O pedido normalizado segue com a mesma chave, sem cookies nem autorização do cliente. Quando cabe, a mensagem inclui o protocolo local para conciliação; nunca é truncada.
+- off: apenas armazenamento local, sem atendimento automático. Padrão de desenvolvimento. Os contatos ficam em local e **não** serão encaminhados ao ativar um destino depois.
+- relay: alternativa exclusiva ao painel, exige AC_RELAY_URL HTTPS e AC_RELAY_TOKEN Bearer. O receptor precisa deduplicar pela idempotencyKey e persistir antes de responder. Mudar a URL não redireciona a fila já autorizada.
 
 ## Fila privada
 
-A equipe responsável deve acompanhar a fila independentemente de integrações. Em console restrito, abra o SQLite em modo somente leitura e consulte `SELECT state,count(*) FROM requests GROUP BY state;`. Localize por id; alert é o resumo do operador e payload contém dados pessoais: não exporte nem registre em logs. Sem relay, as solicitações ficam em pending para atendimento local. Defina responsáveis, retenção, controle de acesso e reconciliação antes de habilitar tráfego real.
+O recibo ao cliente confirma **gravação local**, não entrega ao operador. Na mesma transação, o serviço cria apenas o trabalho autorizado (support_jobs). A [fila](../server/commerce/integrations/relay.ts) não varre históricos sem trabalho. O IP confiável é retido no trabalho do painel para o limite por origem e excluído ao concluir ou encaminhar para revisão. Restringir o diretório, os backups e os acessos aos dados pessoais.
 
-O [relay](../server/commerce/integrations/relay.ts) é opcional e desativado por padrão. Configure URL HTTPS de um receptor autorizado e token Bearer juntos **somente após revisar todas as pendências**, inclusive antigas. Envia um payload normalizado por vez, com idempotencyKey. Receptor deve deduplicar, persistir e responder 2xx com success true, id e protocol não vazios. O protocolo local não muda. Não presume que o receptor ou o WhatsApp já estão integrados. Confira sent pelo recibo externo; em review ou sending interrompido, reconcilie a chave com o destino antes de qualquer reenvio manual. Nunca reenvie cegamente.
+- pending: verificar destino, disponibilidade e horário da próxima tentativa (due em ms). Falha antes da conexão e 429 do painel voltam à fila com espera persistida. Não criar outro contato.
+- sending: envio em andamento. Ao reiniciar, uma entrega interrompida passa a review.
+- sent: recibo válido (painel 200/201, relay 2xx, success true, id e protocol não vazios). external_id e external_protocol correlacionam o atendimento ao protocolo original. Não comprova leitura pelo cliente.
+- review: timeout, falta de confirmação, rejeição ou falha ambígua. Conferir no atendimento pelo protocolo, horário e chave antes de decidir manualmente. Não há reenvio automático nem troca de destino.
+
+Monitorar queue em GET /health no loopback. Se review aumentar, sending persistir ou pending acumular, verificar o serviço e reconciliar em ambiente restrito. Para contagem sem conteúdo: SELECT state, count(*) FROM requests GROUP BY state; em conexão somente leitura. Nunca colar conteúdo de contatos, tokens ou arquivos de ambiente em tickets.

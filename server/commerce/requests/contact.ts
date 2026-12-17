@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { panelContact, type Mode } from '../integrations/panel';
+import { isIP } from 'node:net';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 const MAX_ITEMS = 600;
 const MAX_ATTACHMENTS = 8;
 const MAX_ATTACHMENT_NAME_LENGTH = 120;
-const MAX_MESSAGE_LENGTH = 8000;
+export const MAX_MESSAGE_LENGTH = 8000;
 const MAX_ALERT_PREVIEW_LENGTH = 600;
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutos
@@ -253,7 +253,7 @@ function buildOperatorAlertText(params: {
 }
 
 
-export async function contact(req: Request, db: DatabaseSync, mode: Mode = 'local') {
+export async function contact(req: Request, db: DatabaseSync, destination: string | null = null) {
   try {
     const contentLengthHeader = req.headers.get("content-length");
     if (contentLengthHeader) {
@@ -377,10 +377,6 @@ export async function contact(req: Request, db: DatabaseSync, mode: Mode = 'loca
       idempotencyKey = trimmedKey;
     }
 
-    // O painel valida o mesmo contrato e mantém as chaves, limites e alertas em um só lugar.
-    // Preservar a serialização original evita expandir listas válidas acima de 64 KiB.
-    if (mode === 'panel') return panelContact(rawText, req.headers.get('x-real-ip'));
-
     const now = Date.now();
     // Only the loopback reverse proxy sets X-Real-IP. Do not trust forwarded chains.
     const ip = req.headers.get("x-real-ip") || "local";
@@ -417,8 +413,13 @@ export async function contact(req: Request, db: DatabaseSync, mode: Mode = 'loca
       const payload = { customerName, phone: normalizedPhone, message, anoCopa, items,
         delivery, hasLocalAttachments, attachmentNames, idempotencyKey: idempotencyKey ?? id };
       const alert = buildOperatorAlertText({ ...payload, protocol, displayPhone, normalizedPhone });
-      db.prepare("INSERT INTO requests(id, protocol, created, idem, digest, payload, alert) VALUES(?,?,?,?,?,?,?)")
-        .run(id, protocol, now, key, digest, JSON.stringify(payload), alert);
+      db.prepare("INSERT INTO requests(id, protocol, created, idem, digest, payload, alert, state) VALUES(?,?,?,?,?,?,?,?)")
+        .run(id, protocol, now, key, digest, JSON.stringify(payload), alert, destination ? 'pending' : 'local');
+      if (destination) {
+        // A solicitação e o trabalho de atendimento precisam sobreviver juntos.
+        db.prepare("INSERT INTO support_jobs(request_id,destination,client_ip,due) VALUES(?,?,?,?)")
+          .run(id, destination, destination === 'panel' && isIP(ip) ? ip : null, now);
+      }
       db.exec("COMMIT");
       return jsonNoStore({ success: true, id, protocol }, 201);
     } catch (error) {

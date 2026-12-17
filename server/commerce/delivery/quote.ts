@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { panelQuote, type Mode } from '../integrations/panel';
 
 const DEFAULT_SHIPPING_OPTIONS = [
   {
@@ -46,7 +45,8 @@ const input = z.object({
 });
 const service = z.object({
   id: z.union([z.number(), z.string()]), name: z.string(),
-  company: z.object({ name: z.string() }).nullish(), price: z.coerce.number().nonnegative(),
+  company: z.object({ name: z.string() }).nullish(),
+  price: z.union([z.number(), z.string().trim().min(1)]).transform(Number).pipe(z.number().nonnegative()),
   delivery_time: z.coerce.number().nullish(),
 });
 
@@ -70,11 +70,10 @@ function estimate(fromCep: string, toCep: string, weight: number) {
     ];
 }
 
-export async function quote(raw: unknown, token?: string, mode: Mode = 'local') {
+export async function quote(raw: unknown, token?: string) {
   const parsed = input.safeParse(raw);
   if (!parsed.success) return Response.json({error:'CEP ou quantidade inválidos.'}, {status:400});
   const {toCep: cep, quantity} = parsed.data;
-  if (mode === 'panel') return panelQuote(cep, quantity);
   const weight = Math.min(0.5, Math.max(0.05, (Math.max(1, quantity) * 2) / 1000));
   const origin = '03758030';
   let fallback = true;
@@ -95,7 +94,7 @@ export async function quote(raw: unknown, token?: string, mode: Mode = 'local') 
       const data = await response.json();
       if (Array.isArray(data) && !data.length)
         return Response.json({success:true, cep, options:DEFAULT_SHIPPING_OPTIONS, fallback:true});
-      services = z.array(service).parse(data.filter((s: {error?: unknown}) => !s.error));
+      services = z.array(service).min(1).parse(data.filter((s: {error?: unknown}) => !s.error));
       fallback = false;
     } catch {
       console.warn('SuperFrete indisponível; usando estimativa local.');
@@ -104,8 +103,8 @@ export async function quote(raw: unknown, token?: string, mode: Mode = 'local') 
   const options = services.map(s => ({
     id:String(s.id), name:s.name, service:s.company?.name || 'Correios', price:s.price,
     formattedPrice:s.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
-    deliveryDays:Number(s.delivery_time || 5),
-    description:s.name+' via '+(s.company?.name || 'Correios')+' ('+s.delivery_time+' dias úteis)',
+    deliveryDays:s.delivery_time ?? 5,
+    description:s.name+' via '+(s.company?.name || 'Correios')+' ('+(s.delivery_time ?? 5)+' dias úteis)',
   }));
   options.unshift(DEFAULT_SHIPPING_OPTIONS[0]);
   return Response.json({success:true, cep, options, ...(fallback && {fallback})});
