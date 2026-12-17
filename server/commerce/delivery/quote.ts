@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { panelQuote, type Mode } from '../integrations/panel';
 
 const DEFAULT_SHIPPING_OPTIONS = [
   {
@@ -69,10 +70,11 @@ function estimate(fromCep: string, toCep: string, weight: number) {
     ];
 }
 
-export async function quote(raw: unknown, token?: string) {
+export async function quote(raw: unknown, token?: string, mode: Mode = 'local') {
   const parsed = input.safeParse(raw);
   if (!parsed.success) return Response.json({error:'CEP ou quantidade inválidos.'}, {status:400});
   const {toCep: cep, quantity} = parsed.data;
+  if (mode === 'panel') return panelQuote(cep, quantity);
   const weight = Math.min(0.5, Math.max(0.05, (Math.max(1, quantity) * 2) / 1000));
   const origin = '03758030';
   let fallback = true;

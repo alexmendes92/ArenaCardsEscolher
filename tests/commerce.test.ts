@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { commerce } from '../server/commerce/app';
 import { openStore } from '../server/commerce/requests/store';
 import { forwardOne } from '../server/commerce/integrations/relay';
+import { modes } from '../server/commerce/integrations/panel';
 
 const data = {
   customerName:'Cliente Teste', phone:'(11) 90000-0000', message:'Copa BRA1',
@@ -41,6 +42,92 @@ test('frete: CEP, limite, estimativa e cotação autenticada', async t => {
   const quote = await (await post(commerce(db,'test'),payload,path)).json();
   assert.equal(quote.options[1].price,18.5);
   assert.equal(quote.options[1].deliveryDays,4);
+});
+
+test('comércio: modos explícitos na produção, sem troca silenciosa de operador', () => {
+  assert.deepEqual(modes(), {contact:'local',shipping:'local'});
+  assert.throws(() => modes(undefined,'panel',true));
+  assert.throws(() => modes('panel',undefined,true));
+  assert.throws(() => modes('outro','panel'));
+  assert.deepEqual(modes('panel','local',true), {contact:'panel',shipping:'local'});
+});
+
+test('painel: um único destino por envio, sem copiar credenciais ou gerar outro protocolo', async t => {
+  const db = openStore(':memory:');
+  t.after(() => db.close());
+  const app = commerce(db, undefined, modes('panel','panel'));
+  const path = '/api/solicitar-contato';
+  const calls: {url:string;init:RequestInit}[] = [];
+  let response = Response.json({success:true,id:'demo',protocol:'ABC123',private:'omit'}, {status:201});
+  t.mock.method(globalThis,'fetch',async (url:string,init:RequestInit) => {
+    calls.push({url,init});
+    return response;
+  });
+  const probe = await app.request(path);
+  assert.equal(probe.status,405);
+  assert.equal(probe.headers.get('x-arena-service'),'commerce');
+  assert.equal(probe.headers.get('allow'),'POST');
+  assert.equal((await post(app,{...data,phone:'x'})).status,400);
+  assert.equal((await post(app,{...data,message:'a'.repeat(65536)})).status,413);
+  assert.equal(calls.length,0);
+  const res = await app.request(path, {method:'POST',body:JSON.stringify(data),headers:{
+    'Content-Type':'application/json','X-Real-IP':'192.0.2.1','CF-Connecting-IP':'192.0.2.2',
+    Cookie:'omit', Authorization:'omit', 'X-Forwarded-For':'192.0.2.3',
+  }});
+  assert.equal(res.status,201);
+  assert.equal(res.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await res.json(),{success:true,id:'demo',protocol:'ABC123'});
+  const {url,init} = calls[0];
+  assert.equal(url,'http://127.0.0.1:3008/api/direct-sales/request');
+  assert.equal(init.redirect,'error');
+  assert.equal(init.method,'POST');
+  assert.equal(init.body,JSON.stringify(data));
+  assert.deepEqual(Object.fromEntries(new Headers(init.headers)),
+    {'content-type':'application/json',accept:'application/json','x-real-ip':'192.0.2.1'});
+  response = Response.json({success:true,id:'demo',protocol:'ABC123',deduplicated:true});
+  const duplicate = await post(app,data);
+  assert.equal(duplicate.status,200);
+  assert.equal((await duplicate.json()).deduplicated,true);
+  response = new Response('restrito',{status:429,headers:{'Retry-After':'120'}});
+  const blocked = await post(app,data);
+  assert.equal(blocked.status,429);
+  assert.equal(blocked.headers.get('retry-after'),'120');
+  assert.doesNotMatch(await blocked.text(),/restrito/);
+  for (response of [Response.json({success:true,id:'demo',protocol:' '}),
+    new Response('erro',{status:502}),new Response('html')]) {
+    const rejected = await post(app,data);
+    assert.equal(rejected.status,503);
+    assert.equal((await rejected.json()).success,false);
+  }
+  assert.equal(calls.length,6);
+  const offline = t.mock.method(globalThis,'fetch',async () => { throw new Error('timeout'); });
+  assert.equal((await post(app,data)).status,503);
+  assert.equal(offline.mock.callCount(),1);
+  assert.equal(db.prepare('SELECT * FROM requests').all().length,0);
+});
+
+test('painel: preserva opções e fallback do frete, descarta CEP divergente', async t => {
+  const db = openStore(':memory:');
+  t.after(() => db.close());
+  const app = commerce(db,undefined,modes('local','panel'));
+  const path = '/api/prazo-entrega';
+  const payload = {toCep:'03758-030',quantity:3};
+  const expected = {success:true,cep:'03758030',fallback:true,options:[{
+    id:'retirada',name:'Retirada',service:'BALCAO',price:0,formattedPrice:'Grátis',
+    deliveryDays:0,description:'Balcão',
+  }]};
+  const call = t.mock.method(globalThis,'fetch',async (url:string,init:RequestInit) => {
+    assert.equal(url,'http://127.0.0.1:3008/api/direct-sales/frete');
+    assert.deepEqual(JSON.parse(String(init.body)),{toCep:'03758030',quantity:3});
+    return Response.json(expected);
+  });
+  assert.equal((await app.request(path)).status,405);
+  assert.equal((await post(app,{toCep:'x'},path)).status,400);
+  assert.equal(call.mock.callCount(),0);
+  assert.deepEqual(await (await post(app,payload,path)).json(),expected);
+  expected.cep = '00000000';
+  assert.equal((await post(app,payload,path)).status,503);
+  assert.equal(call.mock.callCount(),2);
 });
 
 test('contato: grava uma vez, inclusive com pedidos simultâneos e reinício', async t => {

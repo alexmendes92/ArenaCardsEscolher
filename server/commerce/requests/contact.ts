@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { panelContact, type Mode } from '../integrations/panel';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 const MAX_ITEMS = 600;
@@ -252,7 +253,7 @@ function buildOperatorAlertText(params: {
 }
 
 
-export async function contact(req: Request, db: DatabaseSync) {
+export async function contact(req: Request, db: DatabaseSync, mode: Mode = 'local') {
   try {
     const contentLengthHeader = req.headers.get("content-length");
     if (contentLengthHeader) {
@@ -376,6 +377,9 @@ export async function contact(req: Request, db: DatabaseSync) {
       idempotencyKey = trimmedKey;
     }
 
+    // O painel valida o mesmo contrato e mantém as chaves, limites e alertas em um só lugar.
+    // Preservar a serialização original evita expandir listas válidas acima de 64 KiB.
+    if (mode === 'panel') return panelContact(rawText, req.headers.get('x-real-ip'));
 
     const now = Date.now();
     // Only the loopback reverse proxy sets X-Real-IP. Do not trust forwarded chains.

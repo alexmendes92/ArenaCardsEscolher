@@ -26,7 +26,20 @@ O [serviço](../server/commerce/app.ts) atende em 127.0.0.1:3204. O proxy deve s
 
 - POST /api/prazo-entrega: até 512 bytes JSON, `{"toCep":"03758030","quantity":10}`. A [cotação](../server/commerce/delivery/quote.ts) mantém a retirada, os limites de peso e as estimativas. Sem token SuperFrete ou com falha, confira `fallback`; não trate estimativa como garantia.
 - POST /api/solicitar-contato: até 64 KiB; customerName, phone brasileiro com DDD, message (1–8000 caracteres), anoCopa, até 600 items com edição, delivery e nomes de até oito anexos locais. Não envia arquivos. [Validação completa](../server/commerce/requests/contact.ts). Limite de 10 em 10 minutos por IP e telefone. Recibo local 201 com success, id e protocol só após commit. Repetição em 30 min pela idempotencyKey ou em 5 min pelo telefone e mensagem retorna 200 e o mesmo protocolo. Não troque a chave em um retry. Trate 400/413, 429 e 503 sem declarar sucesso.
-- GET /health verifica leitura do SQLite. Em produção AC_COMMERCE_DB deve apontar para arquivo absoluto privado. Use um único processo, armazenamento persistente, backup SQLite consistente e teste restauração. Nunca copie apenas o arquivo principal de um banco WAL ativo.
+- GET /health (loopback) verifica leitura do SQLite e informa os modos contact e shipping, não a saúde do painel. Em produção AC_COMMERCE_DB deve apontar para arquivo absoluto privado. Use um único processo, armazenamento persistente, backup SQLite consistente e teste restauração. Nunca copie apenas o arquivo principal de um banco WAL ativo.
+
+## Transição sem dois atendimentos
+
+Defina os dois modos explicitamente em produção; valores ausentes ou desconhecidos impedem a inicialização. Em desenvolvimento o padrão é local. As URLs do navegador não mudam.
+
+| Configuração | local | panel |
+|---|---|---|
+| AC_CONTACT_MODE | Persistência, recibo e fila SQLite descritos aqui | O painel continua sendo o **único** gravador e operador; não há cópia nem fila local dos pedidos |
+| AC_SHIPPING_MODE | SuperFrete com AC_SUPERFRETE_TOKEN próprio ou estimativa identificada | Mantém cotação, opções, estimativas e credenciais no serviço atual |
+
+A [integração transitória](../server/commerce/integrations/panel.ts) usa apenas o loopback :3008, rotas POST /api/direct-sales/request e /api/direct-sales/frete. Não usa cookies nem repassa autorização. O contato validado segue com a mesma chave e o IP definido pelo proxy; o painel mantém a deduplicação, os limites e o aviso à equipe. Não configure relay nesse modo. Só 200 ou 201 com confirmação, id e protocolo são aceitos. Uma resposta incerta vira 503, sem segunda escrita, reenvio automático ou troca silenciosa de destino. Confira o painel antes de repetir. Falha de cotação não substitui o preço por outro cálculo.
+
+Para retirar a dependência, homologue primeiro as cotações com credencial própria. Para contatos, só mude para local quando houver responsável pela fila e plano de reconciliação. Aguarde as solicitações em trânsito e respeite a janela de deduplicação; os dois armazenamentos não compartilham chaves.
 
 ## Fila privada
 

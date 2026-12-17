@@ -20,6 +20,13 @@ Configure uma vez por clone: `git config --local arenacards.sshHost ALIAS`. Subs
 3. Com publicação autorizada, use `npm run deploy:site -- --apply`. Compare o SHA em `npm run deploy:health -- site --apply` com `git rev-parse HEAD` e confira o HTTPS público. A referência Git fica fora do diretório servido. O site conserva uma geração anterior de arquivos estáticos com hash para abas abertas.
 4. Se necessário, use `npm run deploy:rollback -- site --apply` e confira novamente. Versões anteriores à integração podem não ter SHA. Publicar o site não substitui o atendimento, os serviços, o Nginx nem bancos.
 
+## Transição de frete e contato
+
+1. Um novo serviço requer usuário de sistema accommerce sem login, /opt/arenacards-commerce/releases gravável pelo publicador, a [unidade de comércio](../infra/systemd/arenacards-commerce.service) em /etc/systemd/system e /etc/arenacards-commerce.env privado (root, 0600). Não substitua arquivos preexistentes. A unidade cria o armazenamento privado. Para manter o atendimento atual, use AC_CONTACT_MODE=panel e AC_SHIPPING_MODE=panel, sem relay. Confira os [modos e limites](servicos.md).
+2. Após validar a unidade e executar systemctl daemon-reload, publique commerce. Confira via GET em 127.0.0.1:3204/health os modos esperados e habilite a unidade para o próximo boot. Antes da virada, GET nas duas rotas do painel em :3008 e nas novas rotas de :3204 deve devolver 405 (apenas POST). A nova resposta deve conter X-Arena-Service: commerce. Isso não comprova entrega de mensagens.
+3. Com autorização, preserve uma cópia privada do arquivo real do Nginx fora de sites-enabled. Altere somente os dois proxy_pass exatos: /api/prazo-entrega e /api/solicitar-contato passam a usar http://127.0.0.1:3204 sem sufixo, conforme o [modelo](../infra/nginx/arenacards-escolher.conf). Preserve X-Real-IP definido pelo proxy, certificados e demais rotas. Valide nginx -t, recarregue sem reiniciar e repita os GETs na origem e no HTTPS público. Confira também o site, os preços e a conta sem sessão.
+4. Se qualquer validação falhar, confira que não houve outras edições, restaure a cópia, valide nginx -t, recarregue e confira os GETs novamente (405 sem o marcador). Não faça reenvio em massa. Reverter o bundle não reverte o Nginx. Acompanhe erros e recibos pelo atendimento normal, nunca por um pedido fictício em produção.
+
 ## Preparação manual
 
 1. Em checkout limpo e revisado, use Node 24, npm ci, tar e OpenSSH. Configure AC_SSH_HOST como alias no arquivo pessoal do OpenSSH; chave fora do projeto, host key conferida, sem encaminhar agente. Não versione dados de acesso. O site de publicação habilita conta por padrão, salvo VITE_AC_COUNTS_ENABLED=false. Mantenha métricas desativadas até preparar o serviço.
