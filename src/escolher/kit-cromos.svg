@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" fill="none">
+  <defs>
+    <linearGradient id="ac-kit-foil" x1=".12" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ffef95"/>
+      <stop offset=".18" stop-color="#e29528"/>
+      <stop offset=".32" stop-color="#fff7ba"/>
+      <stop offset=".55" stop-color="#f6bd4b"/>
+      <stop offset=".74" stop-color="#a9560d"/>
+      <stop offset="1" stop-color="#ffe58a"/>
+    </linearGradient>
+    <linearGradient id="ac-kit-cup">
+      <stop stop-color="#b15611"/>
+      <stop offset=".18" stop-color="#ffc342"/>
+      <stop offset=".3" stop-color="#fffaac"/>
+      <stop offset=".63" stop-color="#f8b72c"/>
+      <stop offset=".82" stop-color="#b9580a"/>
+      <stop offset="1" stop-color="#ffde69"/>
+    </linearGradient>
+    <linearGradient id="ac-kit-green" x2=".42" y2="1">
+      <stop stop-color="#3a9a66"/>
+      <stop offset=".55" stop-color="#145641"/>
+      <stop offset="1" stop-color="#082e23"/>
+    </linearGradient>
+    <g id="ac-kit-stack">
+      <g stroke="#18392e" stroke-width="1.5" fill="#fff9ea">
+        <rect y="14" width="100" height="130" rx="7" fill="#cdb98a"/>
+        <rect y="10" width="100" height="130" rx="7"/>
+        <rect y="6" width="100" height="130" rx="7"/>
+        <rect y="3" width="100" height="130" rx="7"/>
+        <rect width="100" height="130" rx="7" fill="url(#ac-kit-foil)"/>
+      </g>
+      <rect x="4" y="4" width="92" height="122" rx="4" fill="currentColor"/>
+      <path d="M4 37 50 5h28L4 57Zm0 34L96 9v7L4 78Zm0 31 92-61v30L14 125H4Z" fill="white" opacity=".18"/>
+      <rect x="10" y="10" width="80" height="110" rx="2" stroke="#fff0b1" stroke-width="1.8"/>
+      <path d="M10 100q35-18 80-3v23H10Z" fill="#102c32" opacity=".4"/>
+    </g>
+    <path id="ac-kit-shine" d="M0-11Q1-1 9 0 1 1 0 11-1 1-9 0-1-1 0-11Z"/>
+    <path id="ac-kit-star" d="M0-10 3-4 9.5-3 5 1.5 6 8 0 5-6 8-5 1.5-9.5-3-3-4Z"/>
+    <g id="ac-kit-handle" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 35H17q1 24 23 26" stroke="#f3a527" stroke-width="6"/>
+      <path d="M30 33H15q2 18 15 25" stroke="#fff5af" stroke-width="2.4"/>
+    </g>
+  </defs>
+  <ellipse cx="100" cy="161" rx="85" ry="10" fill="#654420" opacity=".16"/>
+  <use href="#ac-kit-stack" color="#1d74a6" transform="translate(60 91) rotate(-20) scale(.82) translate(-50 -72)"/>
+  <use href="#ac-kit-stack" color="#c0382e" transform="translate(140 91) rotate(20) scale(.82) translate(-50 -72)"/>
+  <g transform="translate(50 15) rotate(-5 50 72)">
+    <use href="#ac-kit-stack" color="#0f3527"/>
+    <rect x="5" y="5" width="90" height="120" rx="3" fill="url(#ac-kit-green)"/>
+    <path d="M5 56 84 5h10v14L5 76Zm0 26 90-58v6L5 88Z" fill="white" opacity=".11"/>
+    <path d="M10 39V10h26m28 0h26v23m0 63v24H67m-34 0H10v-19" stroke="#ffe069" stroke-width="2"/>
+    <use href="#ac-kit-handle"/>
+    <use href="#ac-kit-handle" transform="translate(100) scale(-1 1)"/>
+    <path d="M27 27h46Q71 61 55 67q-1 10 8 12v5H37v-5q9-2 8-12-16-6-18-40Z" fill="url(#ac-kit-cup)"/>
+    <path d="M32 31q2 20 12 27-5-7-6-27Z" fill="#fffdda"/>
+    <path d="M26 26h48m-31 42h14m-22 18h30M29 94h42" stroke="url(#ac-kit-foil)" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M26 26h48m-31 42h14m-22 18h30M29 94h42" stroke="#ffda67" stroke-width="4" stroke-linecap="round"/>
+    <use href="#ac-kit-star" transform="translate(50 45) scale(.9)" fill="#fffaac"/>
+    <use href="#ac-kit-shine" x="77" y="70" fill="white"/>
+    <use href="#ac-kit-shine" transform="translate(20 78) scale(.65)" fill="#fff0af"/>
+    <use href="#ac-kit-star" transform="translate(50 110) scale(.72)" fill="#ffe069"/>
+    <path d="M20 110h16m28 0h16" stroke="#cce854" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#ac-kit-shine" transform="translate(25 25)" fill="#cc8715"/>
+  <use href="#ac-kit-shine" transform="translate(179 28) scale(.8)" fill="#cc8715"/>
+</svg>

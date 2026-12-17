@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Estúdio ArenaCards · Escolha de cromos</title>
+<link rel="icon" href="@@logo@@">
+<style>
+@@css@@
+:root {
+  --green:var(--ac-brand-primary); --paper:var(--ac-surface); --line:var(--ac-border);
+  --soft:var(--ac-surface-muted); --lime:var(--ac-cta-bg); --muted:var(--ac-ink-muted);
+  --display:space-grotesk,system-ui,sans-serif;
+  background:var(--ac-bg); color:var(--ac-ink); font: 16px/1.5 plus-jakarta-sans,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+button,select {font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button {background:none;border:none;padding:0;font-weight:700}
+button:disabled {opacity:.62;cursor:default}
+:focus-visible {outline:3px solid var(--ac-focus-ring);outline-offset:3px}
+[hidden] {display:none!important}
+h1,h2,h3,.word,.figure {font:700 1.6rem/1.1 var(--display);letter-spacing:-.035em}
+header {border-bottom:1px solid var(--line);background:var(--paper)}
+main,.top {max-width:1280px;margin:auto;padding-inline:clamp(16px,4vw,56px)}
+.top,.word,nav,.row,.switches,.toggle,.dock,.stat,.mast {display:flex;align-items:center}
+.top,.row,.dock,.mast {justify-content:space-between;gap:12px}
+.word {gap:10px;font-size:1.32rem;color:var(--green)}
+.word span {font:600 .84rem plus-jakarta-sans,sans-serif;letter-spacing:0;border-left:1px solid var(--line);padding-left:11px;color:var(--muted)}
+nav {gap:clamp(14px,3vw,38px)}
+nav button {padding-block:22px 19px;border-bottom:3px solid transparent;color:var(--muted);font-size:.9rem}
+nav [aria-pressed=true] {color:var(--green);border-color:currentColor}
+main {padding-block:36px 64px}
+.lab,.playbook {display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.kicker {display:block;text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.7rem;color:var(--muted)}
+h1 {color:var(--green);font-size:clamp(1.75rem,3vw,2.375rem);margin:10px 0 14px}
+p {color:var(--muted);font-size:.91rem;line-height:1.6}
+.switches {background:var(--soft);border-radius:10px;padding:4px;gap:3px}
+.switches button {flex:1;min-width:0;font-size:.81rem;border-radius:7px}
+.switches [aria-pressed=true] {background:var(--paper);color:var(--green);box-shadow:0 1px 3px #101a1526}
+#layouts {display:grid;gap:6px;margin:22px 0 14px}
+#layouts button {display:flex;align-items:center;gap:13px;text-align:left;border-radius:12px;border:1px solid var(--line);padding:13px;background:var(--paper);color:var(--green)}
+#layouts svg {width:32px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none}
+#layouts [aria-pressed=true],.action {background:var(--green);color:var(--paper);border-color:var(--green)}
+#layouts [aria-pressed=true] svg {color:var(--lime)}
+.opts {border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.opts .kicker {margin-bottom:10px}
+.toggle {font-size:.88rem;font-weight:600;min-height:44px;gap:8px;cursor:pointer}
+input {accent-color:var(--green);width:18px;height:18px;margin:0}
+.checks {margin-top:8px}
+.stage {min-width:0;container-type:inline-size;margin-inline:auto;width:100%}
+.stage.narrow {max-width:390px}
+.sheet {background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 32px #0f35270a}
+.mast {isolation:isolate;position:relative;overflow:hidden;background:var(--green);color:var(--paper);padding:26px 32px;border-radius:19px 19px 0 0}
+.field {position:absolute;z-index:-1;right:-2%;top:50%;transform:translateY(-50%) rotate(-15deg);opacity:.18;width:76%;min-width:400px}
+.mast .kicker {color:var(--lime)}
+.mast h2 {display:flex;gap:14px;font-size:clamp(2rem,6cqw,3.25rem);align-items:center;margin:8px 0 15px}
+.mast h2 img {border-radius:3px;object-fit:cover;width: .9em;height:.64em}
+.stat {gap:12px;font-size:.85rem;font-weight:600}
+progress {width:100px;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:var(--lime)}
+progress::-webkit-progress-bar {background:var(--ac-surface-brand-hover)}
+progress::-webkit-progress-value {background:var(--lime)}
+#fan {position:absolute;right:26%;bottom:-12px}
+#fan img {position:absolute;width:104px;border:3px solid var(--paper);border-radius:5px;box-shadow:0 5px 8px #101a153d;bottom:-24px;transform:rotate(-13deg) translate(-54px,-10px)}
+#fan img:nth-child(2) {transform:rotate(14deg) translate(58px,-10px)}
+#fan img:last-child {transform:translateY(-20px)}
+#cards {display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));padding:20px}
+.card {min-width:0;display:grid;justify-items:center;align-content:start;gap:2px;position:relative;padding:10px 4px;border:1px solid var(--line);border-radius:12px;color:var(--green);scroll-margin-block:100px}
+.card .code {font:700 1rem var(--display)}
+.card .name {color:var(--muted);font-size:.77rem;font-weight:600;overflow-wrap:anywhere}
+.pic {display:grid;place-items:center;aspect-ratio:128/169;width:min(76%,92px);margin-bottom:4px;color:var(--muted);font:700 1.1rem var(--display)}
+.pic img {width:100%;height:auto;display:block;border-radius:3px}
+.pic i {display:none}
+.pic.empty,.blind .pic {background:var(--soft);border:1px dashed var(--ac-border-strong);border-radius:4px}
+.blind .pic img,#cards.grid .pic,.blind #fan,.blind h2 img {display:none}
+.pic.empty i,.blind .pic i {display:inline;font-style:normal}
+.card[aria-pressed=true] {background:var(--ac-feedback-success-bg);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.tick {display:grid;place-items:center;position:absolute;right:5px;top:5px;background:var(--green);color:var(--lime);width:22px;height:22px;font-size:.85rem;border-radius:50%}
+.card[aria-pressed=false] .tick {visibility:hidden}
+#cards.grid .card {align-content:center;min-height:84px;padding:8px 3px}
+#cards.grid .code {font-size:1.18rem}
+#cards.grid .tick {width:15px;height:15px;right:2px;top:2px;font-size:.66rem}
+#cards.list {grid-template-columns:1fr;gap:0}
+#cards.list .card {grid-template-columns:40px 64px 1fr 24px;gap:12px;align-items:center;justify-items:start;text-align:left;border-radius:0;border-width:0 0 1px;padding:8px;box-shadow:none}
+.list .name {font-size:.94rem;color:inherit}
+.list .pic {width:36px;margin:0;font-size:.8rem}
+.list .tick {position:static}
+.dock {position:sticky;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);border-radius:0 0 20px 20px}
+.action {min-height:48px;padding:10px 18px;border-radius:10px;font-size:.93rem}
+.dock strong {font:700 1.08rem var(--display)}
+.dock button {background:var(--lime);color:var(--ac-cta-ink);border:1px solid var(--green)}
+dialog {width:min(94%,460px);border:none;border-radius:18px;background:var(--paper);padding:24px;color:inherit}
+dialog::backdrop {background:#101a1580}
+dialog p {margin:8px 0 18px}
+dialog button {width:100%}
+#codes {color:var(--green);font-weight:700;line-height:1.9}
+select {width:100%;min-height:48px;margin:12px 0;border:1px solid var(--ac-border-strong);border-radius:8px;padding:8px;background:var(--paper)}
+#plan h2 {max-width:30ch;font-size:clamp(1.5rem,3.5vw,2.5rem);color:var(--green)}
+#plan article {border-left:4px solid var(--ac-brand-accent);background:var(--paper);padding:18px 22px;margin-block:18px}
+#plan h3 {margin:0 0 6px;font-size:1.24rem;color:var(--green)}
+#plan p {margin-bottom:8px}
+#plan article p {margin:0}
+#pairs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;margin-top:24px}
+#pairs article {border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+#pairs .figure {font-size:2rem;padding:24px;border-radius:13px 13px 0 0}
+#pairs p {padding:14px;font-size:.83rem}
+.art-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:14px;margin-top:20px}
+.art-grid button,.art-grid article {position:relative;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;overflow-wrap:anywhere}
+.art-grid img {width:100%;height:162px;object-fit:contain;display:block;margin:4px 0 14px}
+.art-grid p {font-weight:600;font-size:.82rem;color:var(--green)}
+.art-grid small {color:var(--muted);font-weight:400;font-size:.78rem}
+.art-grid button[aria-pressed=true] {background:var(--ac-feedback-success-bg);border-color:var(--green)}
+.art-grid button[aria-pressed=false] .tick {visibility:hidden}
+.art-grid code {display:block;margin-top:10px;font-size:.83rem;color:var(--muted);user-select:all}
+#proof {grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#proof img {height:clamp(200px,31vw,330px)}
+#art .row {flex-wrap:wrap}
+details {margin-top:28px;color:var(--muted);font-size:.78rem}
+summary {cursor:pointer;padding:12px 0}
+pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media (hover:hover) {
+  button:not(:disabled):hover {text-decoration:underline;text-underline-offset:4px}
+  .card:hover {border-color:var(--green)}
+}
+@container (max-width:640px) {
+  #cards {grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:6px}
+  .mast {padding:20px}
+  #fan {right:30%}
+  #fan img {width:68px;bottom:-12px}
+  .card .name {font-size:.73rem}
+  #cards.grid .code {font-size:1rem}
+  .dock {padding-inline:12px}
+}
+@container (max-width:460px) {
+  #cards:not(.grid,.list) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat {display:grid;gap:6px}
+  #fan {right:31%}
+  #fan img:first-child {transform:rotate(-14deg) translate(-35px,-8px)}
+  #fan img:nth-child(2) {transform:rotate(12deg) translate(34px,-8px)}
+  #cards.list .card {gap:5px;grid-template-columns:38px 50px 1fr 23px}
+  .dock strong,.action {font-size:.86rem}
+}
+@container (max-width:340px) {
+  #cards.grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #fan {display:none}
+  .action {padding-inline:10px}
+}
+@media(max-width:820px){
+  main {padding-top:22px}
+  .lab,.playbook {grid-template-columns:1fr;gap:18px}
+  #layouts {grid-template-columns:repeat(3,1fr);margin:14px 0 8px}
+  #layouts button {justify-content:center;flex-direction:column;font-size:.8rem;gap:6px;padding:7px 3px;text-align:center}
+  #layouts svg {width:24px}
+  .opts {margin-top:12px;padding-top:12px}
+  .checks {display:flex;gap:18px;flex-wrap:wrap;margin:0}
+  #hint {font-size:.83rem}
+  .opts .kicker,aside>.kicker {display:none}
+  h1 {margin:0 0 10px}
+}
+@media(max-width:620px) {
+  .top {flex-direction:column;gap:0;padding-top:12px;align-items:start}
+  nav {justify-content:space-between;width:100%}
+  nav button {padding:10px 0;font-size:.83rem}
+  .checks label:last-child {display:none}
+  nav {gap:4px;flex-wrap:wrap}
+  nav button {font-size:clamp(.72rem,3.4vw,.83rem)}
+  .art-grid,#proof {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .art-grid img,#proof img {height:140px}
+  .art-grid button,.art-grid article {padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><div class="top">
+  <div class="word"><img alt="" width="36" height="36" src="@@logo@@">ArenaCards <span>Estúdio</span></div>
+  <nav aria-label="Ferramentas">
+    <button aria-pressed="true" data-view="lab">Composições</button>
+    <button aria-pressed="false" data-view="guide">Roteiros</button>
+    <button aria-pressed="false" data-view="art">Acervo</button>
+    <button aria-pressed="false" data-view="colors">Contraste</button>
+  </nav>
+</div></header>
+<main>
+  <section class="lab" id="lab">
+    <aside>
+      <span class="kicker">Protótipo local · 2022</span>
+      <h1>Escolha de cromos</h1>
+      <p>Compare os layouts sem perder os cromos marcados.</p>
+      <div id="layouts" role="group" aria-label="Composição">
+        <button data-layout="grid" aria-pressed="false"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 2h28v22H2zM11 2v22M21 2v22M2 13h28"/></svg>Ficha técnica</button>
+        <button data-layout="photos" aria-pressed="true"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 2h12v17H2zM18 2h12v17H18zM2 23h12m4 0h12"/></svg>Álbum aberto</button>
+        <button data-layout="list" aria-pressed="false"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 4h5m3 0h20M2 13h5m3 0h20M2 22h5m3 0h20"/></svg>Súmula</button>
+      </div>
+      <p id="hint"></p>
+      <div class="opts">
+        <span class="kicker">Simular lista</span>
+        <div class="switches" role="group" aria-label="Simular lista">
+          <button data-count="0">Vazia</button><button data-count="4">4 itens</button><button data-count="20">Completa</button>
+        </div>
+        <div class="checks">
+          <label class="toggle"><input type="checkbox" id="blind">Sem imagens</label>
+          <label class="toggle"><input type="checkbox" id="narrow">Limitar a 390 px</label>
+        </div>
+      </div>
+    </aside>
+    <div class="stage">
+      <div class="sheet">
+        <div class="mast">
+          <svg class="field" viewBox="0 0 530 340" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 1h528v338H1zM265 1v338M529 70H415v200h114M529 127h-45v86h45M415 128a48 48 0 0 0 0 84"/><circle cx="265" cy="170" r="54"/>
+          </svg>
+          <div><span class="kicker">Copa 2022</span><h2><img src="@@flag@@" alt="">Brasil</h2>
+            <div class="stat"><progress max="20" aria-label="Cromos na lista"></progress><span id="count"></span></div>
+          </div><div id="fan" aria-hidden="true"></div>
+        </div>
+        <div id="cards" class="photos"></div>
+        <div class="dock"><strong role="status"></strong><button class="action" id="review">Revisar lista →</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="guide" class="playbook" hidden>
+    <div><h1>Roteiros de criação</h1><label for="surface">Superfície</label><select id="surface"></select><p>Compare o que muda na tarefa, não apenas as cores.</p></div>
+    <div id="plan"></div>
+  </section>
+  <section id="art" hidden>
+    <div class="row">
+      <div><h1>Acervo local</h1><p id="art-hint" role="status"></p></div>
+      <button class="action" id="compare" aria-pressed="false">Ver seleção</button>
+    </div>
+    <div class="art-grid" id="gallery"></div>
+    <div class="art-grid" id="proof" hidden></div>
+  </section>
+  <section id="colors" hidden>
+    <h1>Contraste da vitrine</h1>
+    <p>Pares sólidos do CSS local. Mínimo de 4,5:1 para texto comum e 3:1 para elementos gráficos essenciais. Não inclui fotos, transparências ou gradientes.</p>
+    <div id="pairs"></div>
+  </section>
+  <details><summary>Sobre este protótipo e licenças de fontes</summary>
+    <p>Exercício local com o catálogo ArenaCards. Nada é salvo ou enviado. As fontes estão incorporadas sob as licenças abaixo.</p><pre></pre>
+  </details>
+</main>
+<dialog aria-labelledby="title"><h2 id="title">Minha lista</h2><p id="codes"></p><p>Simulação local. Nenhum pedido foi enviado.</p>
+  <form method="dialog"><button class="action">Voltar aos cromos</button></form>
+</dialog>
+<script type="application/json" id="data">@@data@@</script>
+<script>
+const $ = q => document.querySelector(q);
+const all = q => [...document.querySelectorAll(q)];
+const { cards, refs, pairs, licenses, images, total } = JSON.parse($('#data').textContent);
+const node = (type, label, className) => {
+  const el = document.createElement(type);
+  if (label) el.textContent = label;
+  if (className) el.className = className;
+  return el;
+};
+const press = (button, pressed) => button.setAttribute('aria-pressed', String(pressed));
+$('pre').textContent = licenses.join('\n\n');
+for (const button of all('[data-view]')) {
+  button.onclick = () => {
+    for (const tab of all('[data-view]')) {
+      press(tab, tab === button);
+      $('#' + tab.dataset.view).hidden = tab !== button;
+    }
+  };
+}
+for (const {code, name, photo} of cards) {
+  const card = node('button', '', 'card');
+  card.dataset.code = code;
+  card.setAttribute('aria-label', code + ', ' + name);
+  const pic = node('span', '', 'pic');
+  if (photo) {
+    const image = new Image(128, 169);
+    image.alt = '';
+    image.src = photo;
+    pic.append(image);
+    if (['BRA3','BRA17','BRA20'].includes(code)) {
+      const cover = image.cloneNode();
+      cover.removeAttribute('height');
+      $('#fan').append(cover);
+    }
+  } else pic.classList.add('empty');
+  const tick = node('span', '✓', 'tick');
+  tick.setAttribute('aria-hidden', 'true');
+  pic.append(node('i', code.slice(3)));
+  card.append(pic, node('span', code, 'code'), node('span', name, 'name'), tick);
+  card.onclick = () => { press(card, card.getAttribute('aria-pressed') !== 'true'); update(); };
+  $('#cards').append(card);
+}
+const selection = () => all('.card[aria-pressed=true]').map(b => b.dataset.code);
+function update() {
+  const n = selection().length;
+  $('progress').value = n;
+  $('#count').textContent = n + ' de ' + cards.length + ' na lista';
+  $('strong').textContent = n === 1 ? '1 figurinha' : n + ' figurinhas';
+  $('#review').disabled = !n;
+  for (const btn of all('[data-count]')) press(btn, Number(btn.dataset.count) === n);
+}
+for (const btn of all('[data-count]')) {
+  btn.onclick = () => {
+    const n = Number(btn.dataset.count);
+    all('.card').forEach((card, i) => press(card, n === 4 ? [1, 3, 8, 16].includes(i) : i < n));
+    update();
+  };
+}
+$('[data-count="4"]').click();
+const hints = {
+  grid: 'Para quem já tem os códigos: quantos cabem sem apertar o toque?',
+  photos: 'Para reconhecer pelo rosto: o nome e o código ainda funcionam sem foto?',
+  list: 'Para conferir por nome: compare o alinhamento de BRA1 e BRA10.',
+};
+for (const btn of all('[data-layout]')) {
+  btn.onclick = () => {
+    for (const item of all('[data-layout]')) press(item, item === btn);
+    $('#cards').className = btn.dataset.layout;
+    $('#hint').textContent = hints[btn.dataset.layout];
+  };
+}
+$('[data-layout=photos]').click();
+$('#blind').onchange = e => $('.sheet').classList.toggle('blind', e.target.checked);
+$('#narrow').onchange = e => $('.stage').classList.toggle('narrow', e.target.checked);
+$('#review').onclick = () => {
+  $('#codes').textContent = selection().join(' · ');
+  $('dialog').showModal();
+};
+refs.forEach((ref, i) => $('#surface').append(new Option(ref.title, i)));
+$('#surface').onchange = () => {
+  const ref = refs[$('#surface').value];
+  const plan = $('#plan');
+  plan.replaceChildren(node('h2', ref.task));
+  ref.ideas.forEach(([name, detail], i) => {
+    const article = node('article');
+    article.append(node('h3', 'ABC'[i] + ' · ' + name), node('p', detail));
+    plan.append(article);
+  });
+  for (const [title, detail] of [['390 × 844', ref.small], ['1366 × 860', ref.large],
+      [ref.context, ref.hint], ['Validação', ref.test], ['Código', ref.files.join(' · ')]]) {
+    plan.append(node('span', title, 'kicker'), node('p', detail));
+  }
+};
+$('#surface').onchange();
+const chosen = new Set();
+const compare = $('#compare');
+function refreshGallery() {
+  const show = $('#gallery').hidden;
+  press(compare, show);
+  compare.disabled = chosen.size === 0;
+  compare.textContent = show ? 'Ver todas' : 'Ver seleção (' + chosen.size + ')';
+  $('#art-hint').textContent = show ? 'Selecione o caminho abaixo de uma imagem para copiá-lo.' :
+    images.length + ' de ' + total + ' imagens. Marque as que quiser comparar.';
+}
+for (const item of images) {
+  const button = node('button');
+  const picture = new Image();
+  picture.alt = '';
+  picture.src = item.src;
+  const tick = node('span', '✓', 'tick');
+  tick.setAttribute('aria-hidden', 'true');
+  button.append(picture, node('p', item.name), node('small', (item.bytes / 1024).toFixed(1) + ' KiB'), tick);
+  press(button, false);
+  button.onclick = () => {
+    if (chosen.has(item)) chosen.delete(item);
+    else chosen.add(item);
+    press(button, chosen.has(item));
+    refreshGallery();
+  };
+  $('#gallery').append(button);
+}
+compare.onclick = () => {
+  const show = !$('#gallery').hidden;
+  $('#gallery').hidden = show;
+  $('#proof').hidden = !show;
+  $('#proof').replaceChildren();
+  if (show) for (const item of chosen) {
+    const entry = node('article');
+    const image = new Image();
+    image.alt = '';
+    image.src = item.src;
+    entry.append(image, node('p', item.name), node('code', item.path));
+    $('#proof').append(entry);
+  }
+  refreshGallery();
+};
+refreshGallery();
+for (const pair of pairs) {
+  const box = node('article');
+  const ratio = node('div', pair.ratio + ':1', 'figure');
+  ratio.style.color = pair.fg;
+  ratio.style.background = pair.bg;
+  box.append(ratio, node('p', pair.ink + ' / ' + pair.paper + ' · ' + (pair.ok ? 'Passa' : 'Rever') + ' ≥ ' + pair.min));
+  $('#pairs').append(box);
+}
+</script>
+</html>

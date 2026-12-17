@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ac-stadium-seating" x2="0" y2="1">
+      <stop stop-color="#0f3527" stop-opacity=".045"/>
+      <stop offset="1" stop-color="#0f3527" stop-opacity=".17"/>
+    </linearGradient>
+    <linearGradient id="ac-stadium-grass" x2="0" y2="1">
+      <stop stop-color="#d5e0bd"/>
+      <stop offset="1" stop-color="#ebefcf"/>
+    </linearGradient>
+    <pattern id="ac-stadium-seats" width="14" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 2h5m2 4h5" stroke="#0f3527" stroke-opacity=".12" stroke-width="2.2" stroke-linecap="round"/>
+    </pattern>
+    <g id="ac-stadium-lights" opacity=".22">
+      <path d="M-4 14H4l4 116H-8Z" fill="#446351"/>
+      <path d="M-29 14 0 39l29-25" stroke="#446351" stroke-width="4"/>
+      <rect x="-41" y="-19" width="82" height="38" rx="4" fill="#446351"/>
+      <path d="M-35-10h72m-72 10h72m-72 10h72" stroke="#fdfcf8" stroke-dasharray="6 3" stroke-width="6"/>
+    </g>
+    <g id="ac-stadium-stand">
+      <use href="#ac-stadium-lights" transform="translate(111 49) rotate(-13)"/>
+      <use href="#ac-stadium-lights" transform="translate(322 94) rotate(-8) scale(.56)"/>
+      <path d="M0 66Q220 142 720 142v45H0Z" fill="url(#ac-stadium-seating)"/>
+      <path d="M0 80Q233 148 720 148v32Q249 180 0 154Z" fill="url(#ac-stadium-seats)"/>
+      <path d="M0 66Q220 142 720 142M0 122q232 44 720 44" stroke="#0f3527" stroke-opacity=".13" stroke-width="4"/>
+      <path d="M0 70q236 76 720 76M0 126q240 43 720 43" stroke="#fdfcf8" stroke-opacity=".9" stroke-width="2"/>
+      <path d="M66 95 8 168m166-45-48 49m166-33-28 39m155-30-18 32m151-27-8 27" stroke="#f6f4ec" stroke-opacity=".72" stroke-width="9"/>
+      <path d="M0 177Q296 189 720 181v12H0Z" fill="#305737" fill-opacity=".22"/>
+    </g>
+    <g id="ac-stadium-half">
+      <path d="M51 184h113L0 234v-39Zm252 0h114L228 240H72Zm268 0h149v56H462Z" fill="#256335" opacity=".065"/>
+      <path d="M0 202h145L39 240M720 184v56" stroke="#fffefa" stroke-width="3"/>
+      <path d="M113 214q81 7-43 15" stroke="#fffefa" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <use href="#ac-stadium-stand"/>
+  <use href="#ac-stadium-stand" transform="translate(1440) scale(-1 1)"/>
+  <path d="M0 184H1440v56H0Z" fill="url(#ac-stadium-grass)"/>
+  <use href="#ac-stadium-half"/>
+  <use href="#ac-stadium-half" transform="translate(1440) scale(-1 1)"/>
+  <path d="M0 184H1440" stroke="#fffefa" stroke-width="3"/>
+  <ellipse cx="720" cy="218" rx="165" ry="19" stroke="#fffefa" stroke-width="3"/>
+  <ellipse cx="720" cy="218" rx="9" ry="2.6" fill="#fffefa"/>
+</svg>

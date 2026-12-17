@@ -1,0 +1,55 @@
+import type { StickerItem } from '../types/sticker';
+
+export const PANINI_LOGO_2026: StickerItem = {
+  id: '2026-00',
+  code: '00',
+  name: 'Panini Logo Oficial (Cromado)',
+  teamCode: 'FWC',
+  teamName: 'Panini Oficial',
+  edition: '2026',
+  number: 0,
+  type: 'foil',
+  isFoil: true,
+  basePrice: 10.0,
+  rackCoordinate: 'L1-C1',
+  flag: '🏆',
+};
+
+export const FIFA_SPECIALS_2026: StickerItem[] = [
+  { id: '2026-FWC1', code: 'FWC1', name: 'Taça Oficial da Copa FIFA', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 1, type: 'foil', isFoil: true, basePrice: 15.0, rackCoordinate: 'L1-ESP', flag: '🏆' },
+  { id: '2026-FWC2', code: 'FWC2', name: 'Mascote Oficial da Copa 2026', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 2, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🦁' },
+  { id: '2026-FWC3', code: 'FWC3', name: 'Emblema Oficial FIFA 1', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 3, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '✨' },
+  { id: '2026-FWC4', code: 'FWC4', name: 'Emblema Oficial FIFA 2', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 4, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '✨' },
+  { id: '2026-FWC5', code: 'FWC5', name: 'Bola Oficial da Copa 2026', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 5, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '⚽' },
+  { id: '2026-FWC6', code: 'FWC6', name: 'Slogan Oficial', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 6, type: 'foil', isFoil: true, basePrice: 8.0, rackCoordinate: 'L1-ESP', flag: '📣' },
+  { id: '2026-FWC7', code: 'FWC7', name: 'Sede Canadá', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 7, type: 'foil', isFoil: true, basePrice: 8.0, rackCoordinate: 'L1-ESP', flag: '🇨🇦' },
+  { id: '2026-FWC8', code: 'FWC8', name: 'Sede México e EUA', teamCode: 'FWC', teamName: 'Especiais FIFA', edition: '2026', number: 8, type: 'foil', isFoil: true, basePrice: 8.0, rackCoordinate: 'L1-ESP', flag: '🌎' },
+  { id: '2026-FWC9', code: 'FWC9', name: 'Campeão 1934 - Itália', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 9, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇮🇹' },
+  { id: '2026-FWC10', code: 'FWC10', name: 'Campeão 1950 - Uruguai', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 10, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇺🇾' },
+  { id: '2026-FWC11', code: 'FWC11', name: 'Campeão 1954 - Alemanha', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 11, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇩🇪' },
+  { id: '2026-FWC12', code: 'FWC12', name: 'Campeão 1962 - Brasil Bicampeão', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 12, type: 'foil', isFoil: true, basePrice: 12.0, rackCoordinate: 'L1-ESP', flag: '🇧🇷' },
+  { id: '2026-FWC13', code: 'FWC13', name: 'Campeão 1974 - Alemanha', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 13, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇩🇪' },
+  { id: '2026-FWC14', code: 'FWC14', name: 'Campeão 1986 - Argentina (Maradona)', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 14, type: 'foil', isFoil: true, basePrice: 12.0, rackCoordinate: 'L1-ESP', flag: '🇦🇷' },
+  { id: '2026-FWC15', code: 'FWC15', name: 'Campeão 1994 - Brasil Tetracampeão', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 15, type: 'foil', isFoil: true, basePrice: 12.0, rackCoordinate: 'L1-ESP', flag: '🇧🇷' },
+  { id: '2026-FWC16', code: 'FWC16', name: 'Campeão 2002 - Brasil Pentacampeão', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 16, type: 'foil', isFoil: true, basePrice: 15.0, rackCoordinate: 'L1-ESP', flag: '🇧🇷' },
+  { id: '2026-FWC17', code: 'FWC17', name: 'Campeão 2006 - Itália', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 17, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇮🇹' },
+  { id: '2026-FWC18', code: 'FWC18', name: 'Campeão 2014 - Alemanha', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 18, type: 'foil', isFoil: true, basePrice: 10.0, rackCoordinate: 'L1-ESP', flag: '🇩🇪' },
+  { id: '2026-FWC19', code: 'FWC19', name: 'Campeão 2022 - Argentina (Messi)', teamCode: 'FWC', teamName: 'Campeões Históricos', edition: '2026', number: 19, type: 'foil', isFoil: true, basePrice: 15.0, rackCoordinate: 'L1-ESP', flag: '🇦🇷' },
+];
+
+export const COCA_COLA_2026: StickerItem[] = [
+  { id: '2026-CC1', code: 'CC1', name: 'Lamine Yamal', teamCode: 'ESP', teamName: 'Coca-Cola 2026', edition: '2026', number: 1, type: 'coca', isFoil: false, basePrice: 10.0, flag: '🥤' },
+  { id: '2026-CC2', code: 'CC2', name: 'Joshua Kimmich', teamCode: 'GER', teamName: 'Coca-Cola 2026', edition: '2026', number: 2, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC3', code: 'CC3', name: 'Harry Kane', teamCode: 'ENG', teamName: 'Coca-Cola 2026', edition: '2026', number: 3, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC4', code: 'CC4', name: 'Santiago Giménez', teamCode: 'MEX', teamName: 'Coca-Cola 2026', edition: '2026', number: 4, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC5', code: 'CC5', name: 'Joško Gvardiol', teamCode: 'CRO', teamName: 'Coca-Cola 2026', edition: '2026', number: 5, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC6', code: 'CC6', name: 'Federico Valverde', teamCode: 'URU', teamName: 'Coca-Cola 2026', edition: '2026', number: 6, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC7', code: 'CC7', name: 'Jefferson Lerma', teamCode: 'COL', teamName: 'Coca-Cola 2026', edition: '2026', number: 7, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC8', code: 'CC8', name: 'Enner Valencia', teamCode: 'ECU', teamName: 'Coca-Cola 2026', edition: '2026', number: 8, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC9', code: 'CC9', name: 'Gabriel Magalhães', teamCode: 'BRA', teamName: 'Coca-Cola 2026', edition: '2026', number: 9, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC10', code: 'CC10', name: 'Virgil van Dijk', teamCode: 'NED', teamName: 'Coca-Cola 2026', edition: '2026', number: 10, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC11', code: 'CC11', name: 'Alphonso Davies', teamCode: 'CAN', teamName: 'Coca-Cola 2026', edition: '2026', number: 11, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC12', code: 'CC12', name: 'Emiliano Martínez', teamCode: 'ARG', teamName: 'Coca-Cola 2026', edition: '2026', number: 12, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC13', code: 'CC13', name: 'Raúl Jiménez', teamCode: 'MEX', teamName: 'Coca-Cola 2026', edition: '2026', number: 13, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+  { id: '2026-CC14', code: 'CC14', name: 'Lautaro Martínez', teamCode: 'ARG', teamName: 'Coca-Cola 2026', edition: '2026', number: 14, type: 'coca', isFoil: false, basePrice: 8.0, flag: '🥤' },
+];

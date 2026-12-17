@@ -1,0 +1,404 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { AddressInfo } from 'node:net';
+import type { IncomingMessage } from 'node:http';
+import { hashAdminPassword, LoginRateLimiter, parseCookies, resolveRequestIp } from '../server/auth';
+import { parseBrlToCents } from '../server/csv';
+import { createPricesServer } from '../server/index';
+
+async function startTestServer(options: { autoSeed?: boolean } = {}) {
+  const password = 'senha-segura-teste-2026';
+  const instance = createPricesServer({
+    dbPath: ':memory:',
+    autoSeed: options.autoSeed,
+    auth: {
+      passwordHash: hashAdminPassword(password),
+      sessionSecret: 'test-session-secret-0123456789abcdef',
+      isProduction: false,
+    },
+  });
+  await new Promise<void>((resolve) => instance.server.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = instance.server.address() as AddressInfo;
+  return {
+    baseUrl: `http://127.0.0.1:${port}`,
+    password,
+    close: instance.close,
+    db: instance.db,
+  };
+}
+
+test('GET /api/precos responde com ETag, 304 e nunca expõe custos', async () => {
+  const srv = await startTestServer();
+  try {
+    const res1 = await fetch(`${srv.baseUrl}/api/precos`);
+    assert.equal(res1.status, 200);
+    const etag = res1.headers.get('etag');
+    assert.ok(etag);
+    const text = await res1.text();
+    assert.equal(text.includes('cost'), false);
+    const body = JSON.parse(text) as {
+      showPublicPrices: boolean;
+      items: Record<string, unknown>;
+    };
+    assert.equal(body.showPublicPrices, false);
+    assert.equal(Object.keys(body.items).length, 2693);
+
+    const res304 = await fetch(`${srv.baseUrl}/api/precos`, {
+      headers: { 'If-None-Match': etag },
+    });
+    assert.equal(res304.status, 304);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam regra/item/flag', async () => {
+  const srv = await startTestServer();
+  try {
+    const unauth = await fetch(`${srv.baseUrl}/api/admin/precos/overview`);
+    assert.equal(unauth.status, 401);
+
+    const badLogin = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'errada' }),
+    });
+    assert.equal(badLogin.status, 401);
+
+    const login = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: srv.password, actor: 'operador-teste' }),
+    });
+    assert.equal(login.status, 200);
+    const setCookie = login.headers.get('set-cookie') ?? '';
+    assert.match(setCookie, /ac_prices_session=/);
+    assert.match(setCookie, /HttpOnly/i);
+    const cookie = setCookie.split(';')[0]!;
+
+    // Liga exibição pública
+    const toggleRes = await fetch(`${srv.baseUrl}/api/admin/precos/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ showPublicPrices: true, reason: 'Liberar preços no site' }),
+    });
+    assert.equal(toggleRes.status, 200);
+
+    // Atualiza override individual + status quote_only
+    const itemRes = await fetch(`${srv.baseUrl}/api/admin/precos/items/2026-BRA1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({
+        overridePriceCents: 1890,
+        overrideCompareAtCents: 2490,
+        overrideCostCents: 200,
+        reason: 'Escudo Brasil destaque',
+      }),
+    });
+    assert.equal(itemRes.status, 200);
+    const itemBody = (await itemRes.json()) as { item: { effectivePriceCents: number; marginPercent: number } };
+    assert.equal(itemBody.item.effectivePriceCents, 1890);
+    assert.ok(itemBody.item.marginPercent > 80);
+
+    // Confere refletido em /api/precos sem custo
+    const pub = (await (await fetch(`${srv.baseUrl}/api/precos`)).json()) as {
+      showPublicPrices: boolean;
+      items: Record<string, unknown>;
+    };
+    assert.equal(pub.showPublicPrices, true);
+    assert.deepEqual(pub.items['2026-BRA1'], { r: '2026_foil', p: 1890, c: 2490 });
+
+    // Histórico gravou as duas operações
+    const hist = (await (
+      await fetch(`${srv.baseUrl}/api/admin/precos/history?limit=10`, { headers: { Cookie: cookie } })
+    ).json()) as { entries: Array<{ targetId: string }> };
+    assert.ok(hist.entries.some((e) => e.targetId === '2026-BRA1'));
+    assert.ok(hist.entries.some((e) => e.targetId === 'show_public_prices'));
+  } finally {
+    await srv.close();
+  }
+});
+
+test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', async () => {
+  const srv = await startTestServer();
+  try {
+    const login = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: srv.password }),
+    });
+    const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0]!;
+
+    const exportRes = await fetch(`${srv.baseUrl}/api/admin/precos/export.csv`, {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(exportRes.status, 200);
+    const csv = await exportRes.text();
+    assert.match(csv, /^(\uFEFF)?id;edition;collection;/);
+    assert.ok(csv.includes('2026-COMP-DURA;2026;albums;'));
+
+    // Dry-run com 2 alterações válidas
+    const sampleCsv = [
+      'id;rule_code;override_price_brl;override_compare_at_brl;override_cost_brl;pricing_status',
+      '2026-BRA1;2026_foil;19,90;24,90;1,50;priced',
+      '2026-LM-ouro;2026_legend_ouro;;;;quote_only',
+    ].join('\n');
+
+    const dry = (await (
+      await fetch(`${srv.baseUrl}/api/admin/precos/import.csv?dryRun=1`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/csv', Cookie: cookie },
+        body: sampleCsv,
+      })
+    ).json()) as { success: boolean; changesCount: number; errors: unknown[] };
+    assert.equal(dry.success, true);
+    assert.equal(dry.changesCount, 2);
+    assert.equal(dry.errors.length, 0);
+
+    // Commit
+    const commit = await fetch(`${srv.baseUrl}/api/admin/precos/import.csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/csv', Cookie: cookie },
+      body: sampleCsv,
+    });
+    assert.equal(commit.status, 200);
+    assert.equal(srv.db.getItemById('2026-BRA1')?.effectivePriceCents, 1990);
+    assert.equal(srv.db.getItemById('2026-LM-ouro')?.pricingStatus, 'quote_only');
+
+    // CSV com 1 linha boa e 1 linha ruim falha atomicamente (não aplica a linha boa)
+    const badCsv = [
+      'id;override_price_brl',
+      '2026-BRA2;99,90',
+      '2026-ID-INEXISTENTE;10,00',
+    ].join('\n');
+    const badRes = await fetch(`${srv.baseUrl}/api/admin/precos/import.csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/csv', Cookie: cookie },
+      body: badCsv,
+    });
+    assert.equal(badRes.status, 400);
+    assert.notEqual(srv.db.getItemById('2026-BRA2')?.effectivePriceCents, 9990);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('hardening server: cookies malformados, URI inválida, JSON null/booleanos, weak ETag, CSV zero e rate limit', async () => {
+  assert.deepEqual(parseCookies('bad=%E0%A4%A; ok=abc%201'), { bad: '%E0%A4%A', ok: 'abc 1' });
+  assert.equal(parseBrlToCents('1.2.3,45').ok, false);
+  assert.deepEqual(parseBrlToCents('1.234,56'), { ok: true, value: 123456 });
+
+  const loopbackReq = {
+    socket: { remoteAddress: '127.0.0.1' },
+    headers: { 'x-forwarded-for': '203.0.113.1, 198.51.100.7' },
+  } as unknown as IncomingMessage;
+  assert.equal(resolveRequestIp(loopbackReq), '198.51.100.7');
+
+  const directReq = {
+    socket: { remoteAddress: '198.51.100.9' },
+    headers: { 'x-forwarded-for': '203.0.113.1', 'x-real-ip': '203.0.113.2' },
+  } as unknown as IncomingMessage;
+  assert.equal(resolveRequestIp(directReq), '198.51.100.9');
+
+  const limiter = new LoginRateLimiter();
+  for (let i = 0; i < 10; i++) limiter.recordFailure('10.0.0.1', 1000);
+  assert.equal(limiter.check('10.0.0.1', 1000).allowed, false);
+  assert.equal(limiter.check('10.0.0.1', 1000 + 16 * 60 * 1000).allowed, true);
+
+  const srv = await startTestServer();
+  try {
+    // Weak ETag e lista de ETags retornam 304
+    const pub = await fetch(`${srv.baseUrl}/api/precos`);
+    const etag = pub.headers.get('etag')!;
+    const weakRes = await fetch(`${srv.baseUrl}/api/precos`, {
+      headers: { 'If-None-Match': `W/${etag}` },
+    });
+    assert.equal(weakRes.status, 304);
+
+    // Cookie com % malformado retorna 401 (nunca 500)
+    const badCookieUnauth = await fetch(`${srv.baseUrl}/api/admin/precos/overview`, {
+      headers: { Cookie: 'trash=%E0%A4%A' },
+    });
+    assert.equal(badCookieUnauth.status, 401);
+
+    const login = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: srv.password }),
+    });
+    const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0]!;
+
+    // Cookie válido acompanhado de cookie terceiro malformado autentica normalmente
+    const okWithBadSibling = await fetch(`${srv.baseUrl}/api/admin/precos/me`, {
+      headers: { Cookie: `analytics=%E0%A4%A; ${cookie}` },
+    });
+    assert.equal(okWithBadSibling.status, 200);
+
+    // JSON null/array e validações retornam 400 (nunca 500)
+    const nullLogin = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'null',
+    });
+    assert.equal(nullLogin.status, 400);
+
+    const nullSettings = await fetch(`${srv.baseUrl}/api/admin/precos/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: 'null',
+    });
+    assert.equal(nullSettings.status, 400);
+
+    const boolRulePrice = await fetch(`${srv.baseUrl}/api/admin/precos/rules/1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ priceCents: true, compareAtCents: null, costCents: null }),
+    });
+    assert.equal(boolRulePrice.status, 400);
+
+    const negCompare = await fetch(`${srv.baseUrl}/api/admin/precos/rules/1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ priceCents: 200, compareAtCents: -5, costCents: null }),
+    });
+    assert.equal(negCompare.status, 400);
+
+    const badUri = await fetch(`${srv.baseUrl}/api/admin/precos/items/%E0%A4%A`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ pricingStatus: 'priced' }),
+    });
+    assert.equal(badUri.status, 400);
+
+    const badStatusQuery = await fetch(`${srv.baseUrl}/api/admin/precos/items?pricingStatus=invalido`, {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(badStatusQuery.status, 400);
+
+    // CSV com override_compare_at_brl=0,00 + quote_only retorna 400 (evita CHECK constraint 500)
+    const zeroCompareCsv = [
+      'id;override_compare_at_brl;pricing_status',
+      '2026-BRA1;0,00;quote_only',
+    ].join('\n');
+    const zeroCompareRes = await fetch(`${srv.baseUrl}/api/admin/precos/import.csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/csv', Cookie: cookie },
+      body: zeroCompareCsv,
+    });
+    assert.equal(zeroCompareRes.status, 400);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('GET e HEAD /api/precos/health validam contrato completo, toleram item desativado e não vazam dados internos', async () => {
+  const srv = await startTestServer();
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/precos/health`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const raw = await res.text();
+    assert.equal(raw.includes('cost'), false);
+    assert.equal(raw.includes('margin'), false);
+    assert.equal(raw.includes('sqlite'), false);
+
+    const body = JSON.parse(raw) as {
+      ok: boolean;
+      status: string;
+      service: string;
+      items: number;
+      expectedItems: number;
+      rules: number;
+      version: number;
+      showPublicPrices: boolean;
+      seeded: boolean;
+      uptimeSeconds: number;
+      timestamp: string;
+      reason?: string;
+    };
+    assert.equal(body.ok, true);
+    assert.equal(body.status, 'ok');
+    assert.equal(body.service, 'arenacards-escolher-prices');
+    assert.equal(body.items, 2693);
+    assert.equal(body.expectedItems, 2693);
+    assert.equal(body.rules, 24);
+    assert.equal(body.seeded, true);
+    assert.ok(body.version >= 1);
+    assert.equal(body.showPublicPrices, false);
+    assert.ok(body.uptimeSeconds >= 0);
+    assert.ok(!Number.isNaN(Date.parse(body.timestamp)));
+    assert.equal(body.reason, undefined);
+
+    const headRes = await fetch(`${srv.baseUrl}/api/precos/health`, { method: 'HEAD' });
+    assert.equal(headRes.status, 200);
+    assert.equal(headRes.headers.get('cache-control'), 'no-store');
+    assert.ok(Number(headRes.headers.get('content-length')) > 0);
+    assert.equal(await headRes.text(), '');
+
+    // Desativar 1 item individual reduz activeItems sem invalidar seeded nem derrubar healthcheck
+    srv.db.updateItem('2026-BRA1', { isActive: false, reason: 'Teste desativação unitária' });
+    const afterDeactivate = await fetch(`${srv.baseUrl}/api/precos/health`);
+    assert.equal(afterDeactivate.status, 200);
+    const bodyAfter = (await afterDeactivate.json()) as {
+      ok: boolean;
+      items: number;
+      expectedItems: number;
+      seeded: boolean;
+    };
+    assert.equal(bodyAfter.ok, true);
+    assert.equal(bodyAfter.items, 2692);
+    assert.equal(bodyAfter.expectedItems, 2693);
+    assert.equal(bodyAfter.seeded, true);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('GET /api/precos/health retorna 503 degraded quando catálogo não está semeado', async () => {
+  const srv = await startTestServer({ autoSeed: false });
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/precos/health`);
+    assert.equal(res.status, 503);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const body = (await res.json()) as {
+      ok: boolean;
+      status: string;
+      seeded: boolean;
+      reason?: string;
+      items: number;
+    };
+    assert.equal(body.ok, false);
+    assert.equal(body.status, 'degraded');
+    assert.equal(body.seeded, false);
+    assert.equal(body.reason, 'catalog_unseeded');
+    assert.equal(body.items, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
+test('GET /api/precos/health retorna 503 error sem vazar detalhes internos se o SQLite falhar', async () => {
+  const srv = await startTestServer();
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  try {
+    srv.db.close();
+    const res = await fetch(`${srv.baseUrl}/api/precos/health`);
+    assert.equal(res.status, 503);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const raw = await res.text();
+    assert.equal(raw.includes('SQLITE'), false);
+    assert.equal(raw.includes('DatabaseSync'), false);
+    const body = JSON.parse(raw) as {
+      ok: boolean;
+      status: string;
+      reason?: string;
+    };
+    assert.equal(body.ok, false);
+    assert.equal(body.status, 'error');
+    assert.equal(body.reason, 'database_error');
+  } finally {
+    console.error = originalConsoleError;
+    await srv.close();
+  }
+});

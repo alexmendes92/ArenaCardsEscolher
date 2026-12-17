@@ -1,0 +1,632 @@
+import { destination, positionOf, readPanel, validPanel, type Position } from './journey';
+import { Stepper, JourneyContext } from './Stepper';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
+import { createRoot } from 'react-dom/client';
+import { UserRound } from 'lucide-react';
+import { CollectorIcon } from './CollectorIcons';
+import { ArenaCardsMark } from './ArenaCardsMark';
+import { getSortedTeamsForPicker, stickersById, type Edition, type PickerSticker as StickerItem } from './catalog';
+import { mergePurchase } from './purchase-list';
+import { readRoute } from './store-route';
+import { useStoreHistory } from './useStoreHistory';
+import { recordUX } from './metrics';
+import { CatalogStep, focusResultHeading, PAGE_SIZE, type View } from './CatalogStep';
+import { emptyDelivery, type DeliveryDraft } from './delivery';
+import type { SubmittedOrder } from './OrderConfirmation';
+import { stickerLabel } from './photos';
+import { ProductProvider } from './ProductDialog';
+import { MiniSummary, PricesProvider } from './PricesContext';
+import {
+  attachmentKey,
+  emptyExtras,
+  formatQuoteRequest,
+  maxFiles,
+  selectionSummary,
+  type IntakeMethod,
+} from './request-extras';
+import {
+  changeQuantity,
+  isMercadoLivreChannel,
+  listEntries,
+  readSelectionState,
+  saveSelection,
+  type Selection,
+  type SelectionEntry,
+} from './selection';
+import { plural, type Step } from './shared';
+import { SearchDialog, type SearchDialogHandle } from './SearchDialog';
+import { ToastView } from './ToastView';
+import { useToast } from './useToast';
+import { type ShopCollection as Collection, filtersForEdition, initialFilters, type CatalogTarget } from './shopping';
+import './style.css';
+import './shopping.css';
+import './prices.css';
+import './store.css';
+import './layout.css';
+import './singles.css';
+import './purchase.css';
+
+// These journeys must remain usable if connectivity drops after the catalog loads.
+import { ReviewStep } from './ReviewStep';
+import { SendStep } from './SendStep';
+import { IntakeDialog } from './IntakeDialog';
+
+const AccountDialog = lazy(() =>
+  import('./AccountDialog').then((mod) => ({ default: mod.AccountDialog })),
+);
+const onlyCopy = isMercadoLivreChannel(window.location.search);
+const accountsEnabled = !onlyCopy && (import.meta.env.DEV || import.meta.env.VITE_AC_COUNTS_ENABLED === 'true');
+
+function App() {
+  const [initialStorage] = useState(() => {
+    const { selection, storageOk } = readSelectionState();
+    // Retain legacy products in storage without including them in a new quote.
+    const active: Selection = {}, archived: Selection = {};
+    for (const [id, qty] of Object.entries(selection)) {
+      if (stickersById.get(id)?.collection === 'albums') archived[id] = qty;
+      else active[id] = qty;
+    }
+    return { selection: active, archived, storageOk };
+  });
+  const [initial] = useState(() => readRoute(location.search, onlyCopy, Object.keys(initialStorage.selection).length > 0));
+  const [panel, setPanel] = useState(() => readPanel(location.search));
+  const [step, setStep] = useState<Step>(initial.step);
+  const [edition, setEdition] = useState<Edition>(initial.edition);
+  const [collection, setCollection] = useState<Collection>(initial.collection);
+  const [filters, setFilters] = useState(initial.filters);
+  const [selection, setSelection] = useState<Selection>(initialStorage.selection);
+  const [storageOk, setStorageOk] = useState(initialStorage.storageOk);
+  const [teamCode, setTeamCode] = useState<string | null>(initial.page);
+  const manualView = useRef(false);
+  const [view, setView] = useState<View>('grid');
+  const [resultLimit, setResultLimit] = useState(PAGE_SIZE);
+  const [rawList, setRawList] = useState('');
+  const [intakeMethod, setIntakeMethod] = useState<IntakeMethod | null>(initial.paste ? 'codes' : null);
+  const [intakeEdition, setIntakeEdition] = useState<Edition | null>(null);
+  const [extras, setExtras] = useState(emptyExtras);
+  const [delivery, setDelivery] = useState(emptyDelivery);
+  const [submitted, setSubmitted] = useState<SubmittedOrder | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const [restoreSearch, setRestoreSearch] = useState(() => {
+    const p = new URLSearchParams(location.search);
+    return initial.step === 1 && !initial.paste && (p.has('q') || p.has('busca')) ? location.search : null;
+  });
+  const [paletteOpen, setPaletteOpen] = useState(restoreSearch !== null);
+  const [search, setSearch] = useState('');
+
+  const { toast, showToast, dismissToast, pauseToast, resumeToast } = useToast();
+
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const paletteRef = useRef<SearchDialogHandle>(null);
+  const chooseScrollYRef = useRef(0);
+
+  function returnHome() {
+    setCollection('teams');
+    setTeamCode(null);
+    setFilters(initialFilters);
+    setResultLimit(PAGE_SIZE);
+    setPanel(null);
+    setStep(1);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => document.getElementById('catalog-heading')?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    if (step !== 1) return;
+    function onKey(event: KeyboardEvent) {
+      const shortcut = event.ctrlKey || event.metaKey;
+      if (event.altKey || (shortcut ? event.key.toLowerCase() !== 'k' : event.key !== '/')) return;
+      if (document.querySelector('dialog[open]')) return;
+      const target = event.target as HTMLElement | null;
+      if (!shortcut && target?.closest('input, textarea, select, [contenteditable]')) return;
+      event.preventDefault();
+      paletteRef.current?.open();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [step]);
+
+  useEffect(() => {
+    if (selection === initialStorage.selection) return;
+    setStorageOk(saveSelection({ ...initialStorage.archived, ...selection }));
+  }, [selection, initialStorage.selection]);
+
+  const commitSelection = useCallback((updater: (current: Selection) => Selection) => {
+    const next = updater(selectionRef.current);
+    selectionRef.current = next;
+    setSelection(next);
+  }, []);
+
+  const invalidateDraft = useCallback(() => {
+    setCopyStatus('idle');
+    setSubmitted(null);
+  }, []);
+
+  function goToStep(next: Step) {
+    if (onlyCopy && next === 3) next = 2;
+    if (next === 3 && !ready) next = 1;
+    if (next === step) return;
+    if (step === 1 && next > 1) {
+      chooseScrollYRef.current = window.scrollY;
+    }
+    setPanel(null);
+    setStep(next);
+    if (next === 3) setCopyStatus('idle');
+    const stepLabels: Record<Step, string> = {
+      1: 'Escolher figurinhas.',
+      2: 'Revisar lista.',
+      3: onlyCopy ? 'Copiar lista.' : 'Enviar lista para cotação.',
+    };
+    setAnnouncement(stepLabels[next]);
+    requestAnimationFrame(() => {
+      if (next === 1) {
+        window.scrollTo({ top: chooseScrollYRef.current, behavior: 'auto' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        stepHeading.current?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  const update = useCallback((id: string, delta: number) => {
+    const prevQty = selectionRef.current[id] ?? 0;
+    const nextQty = Math.max(0, prevQty + delta);
+    commitSelection((current) => changeQuantity(current, id, delta));
+    invalidateDraft();
+    const actual = selectionRef.current[id] ?? 0;
+    if (actual === prevQty) return;
+    const product = stickersById.get(id);
+    const code = product ? stickerLabel(product) : id;
+    if (actual > prevQty) {
+      setAnnouncement(code + ' adicionada à lista. Quantidade: ' + actual + '.');
+      showToast('Adicionada à lista', 5500, 'Desfazer', () => {
+        commitSelection(current => changeQuantity(current, id, prevQty - actual));
+        invalidateDraft();
+        setAnnouncement('Adição de ' + code + ' desfeita.');
+      });
+    } else if (prevQty > 0 && nextQty === 0) {
+      const sticker = stickersById.get(id);
+      const label = sticker ? stickerLabel(sticker) : id;
+      setAnnouncement(label + ' removida da lista.');
+      showToast(label + ' removida', 5000, 'Desfazer', () => {
+        commitSelection((current) => {
+          const currentQty = current[id] ?? 0;
+          return currentQty < prevQty ? changeQuantity(current, id, prevQty - currentQty) : current;
+        });
+        invalidateDraft();
+        setAnnouncement(label + ' restaurada na lista.');
+      });
+    } else {
+      dismissToast();
+      setAnnouncement(code + ': quantidade reduzida para ' + actual + '.');
+    }
+  }, [commitSelection, invalidateDraft, showToast, dismissToast]);
+
+  const toggle = useCallback((sticker: StickerItem) => {
+    update(sticker.id, 1);
+  }, [update]);
+
+  function clearList() {
+    const previousSelection = selectionRef.current;
+    const previousExtras = extras;
+    const previousDelivery = delivery;
+    const previousRaw = rawList;
+    setRawList('');
+    commitSelection(() => ({}));
+    setExtras(emptyExtras);
+    setDelivery(emptyDelivery);
+    invalidateDraft();
+    setAnnouncement('Lista limpa.');
+    showToast('Lista limpa', 6000, 'Desfazer', () => {
+      commitSelection(() => previousSelection);
+      setExtras(previousExtras);
+      setDelivery(previousDelivery);
+      setRawList(previousRaw);
+      invalidateDraft();
+      setAnnouncement('Lista restaurada.');
+    });
+    if (step !== 1) requestAnimationFrame(() => stepHeading.current?.focus());
+  }
+
+  function updateDelivery(next: SetStateAction<DeliveryDraft>) {
+    setDelivery(next);
+    invalidateDraft();
+  }
+
+  function chooseEdition(year: Edition) {
+    setEdition(year);
+    setTeamCode(current => getSortedTeamsForPicker(year).some(t => t.code === current) ? current : null);
+    if (collection === 'legends' && year === '2018') {
+      setCollection('specials');
+      setFilters({ ...initialFilters, specials: 'Lendas' });
+    } else {
+      setFilters(current => filtersForEdition(current, year));
+    }
+    setResultLimit(PAGE_SIZE);
+  }
+
+  function navigateCatalog(target: CatalogTarget) {
+    if (target.edition !== edition) chooseEdition(target.edition);
+    setCollection(target.collection);
+    setFilters({ ...initialFilters, ...target.filters });
+    setTeamCode(target.teamCode ?? null);
+    setResultLimit(PAGE_SIZE);
+    requestAnimationFrame(() => focusResultHeading(resultHeading));
+  }
+
+  function applyImport(items: SelectionEntry[], unrecognized: string[] = [], review = false) {
+    const before = selectionRef.current;
+    const pasted = rawList;
+    commitSelection(current => mergePurchase(current, items));
+    showToast('Adicionada à lista', 6500, 'Desfazer', () => {
+      commitSelection(() => before);
+      setRawList(pasted);
+      invalidateDraft();
+      setAnnouncement('Importação desfeita.');
+    });
+    if (review) { // A revisão assume a entrada do diálogo no histórico.
+      setIntakeMethod(null);
+      setIntakeEdition(null);
+      goToStep(2);
+    }
+    invalidateDraft();
+    if (unrecognized.length > 0) {
+      setRawList(unrecognized.join('\n'));
+      recordUX('pending');
+      const addedPart = items.length + (items.length === 1 ? ' adicionado' : ' adicionados');
+      const unrecPart = plural(unrecognized.length, 'pendente', 'pendentes');
+      const msg = addedPart + ' · ' + unrecPart;
+      setAnnouncement(msg + '. Revise as pendências no campo de códigos antes de fechar esta aba.');
+
+      return;
+    }
+    setRawList('');
+    const msg = plural(items.length, 'código adicionado', 'códigos adicionados');
+    setAnnouncement(msg + '.');
+
+  }
+
+  function saveNote(note: string) {
+    setExtras((current) => ({ ...current, note }));
+    invalidateDraft();
+    const message = note ? 'Texto salvo na lista' : 'Texto removido';
+    if (step !== 2) goToStep(2);
+    setAnnouncement(message + '.');
+    showToast(message, 4000);
+  }
+
+  function addFiles(files: File[]) {
+    setExtras((current) => ({ ...current, files: [...current.files, ...files] }));
+    invalidateDraft();
+    const message = plural(files.length, 'arquivo adicionado', 'arquivos adicionados');
+    if (step !== 2) goToStep(2);
+    setAnnouncement(message + ' à lista.');
+    showToast(message, 4000);
+  }
+
+  function removeFile(file: File) {
+    const fileKey = attachmentKey(file);
+    setExtras((current) => ({ ...current, files: current.files.filter((item) => item !== file) }));
+    invalidateDraft();
+    setAnnouncement('Arquivo removido.');
+    showToast('Arquivo removido', 5000, 'Desfazer', () => {
+      setExtras((current) => {
+        if (current.files.length >= maxFiles || current.files.some((item) => attachmentKey(item) === fileKey)) {
+          return current;
+        }
+        return { ...current, files: [...current.files, file] };
+      });
+      invalidateDraft();
+      setAnnouncement('Arquivo restaurado na lista.');
+    });
+  }
+
+  async function copyRequest(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('copied');
+      recordUX('copy');
+      setAnnouncement('Lista copiada para a área de transferência.');
+    } catch {
+      setCopyStatus('manual');
+      setAnnouncement('Copie a lista manualmente no campo exibido.');
+    }
+  }
+
+  const entries = useMemo(() => listEntries(selection), [selection]);
+  const { count, contents } = useMemo(() => selectionSummary(entries, extras), [entries, extras]);
+  const request = useMemo(() => formatQuoteRequest(entries, extras), [entries, extras]);
+  const ready = Boolean(contents);
+
+  const mixedEditions = useMemo(
+    () => new Set(entries.map(({ sticker }) => sticker.edition)).size > 1,
+    [entries],
+  );
+  const hasMobileFooterBar = ready && (step === 1 || step === 2);
+
+  const [accountOpen, setAccountOpen] = useState(false);
+  const usedAccount = useRef(false);
+  const activePanel = validPanel(step, panel, ready, onlyCopy);
+  const position = positionOf(step, activePanel);
+
+  function selectPosition(target: Position) {
+    if (target > 2 && !ready) return;
+    const next = destination(target, onlyCopy);
+    if (next.step !== step) goToStep(next.step);
+    setPanel(next.panel);
+  }
+
+  useStoreHistory({ page: teamCode, edition, collection, filters, step, paste: intakeMethod === 'codes' },
+    onlyCopy, paletteOpen, searching => {
+    const route = readRoute(location.search, onlyCopy, ready);
+    setEdition(route.edition);
+    setCollection(route.collection);
+    setTeamCode(route.page);
+    setFilters(route.filters);
+    setResultLimit(PAGE_SIZE);
+    setPanel(readPanel(location.search));
+    setStep(route.step);
+    setAccountOpen(false);
+    if (searching && route.step === 1) {
+      setRestoreSearch(location.search);
+      setPaletteOpen(true);
+    }
+    else {
+      setPaletteOpen(false);
+      document.querySelector<HTMLDialogElement>('.search-dialog[open]')?.close();
+    }
+    setIntakeMethod(route.paste ? 'codes' : null);
+    setIntakeEdition(null);
+    setCopyStatus('idle');
+  }, activePanel, search);
+  useEffect(() => {
+    if (restoreSearch === null) return;
+    paletteRef.current?.open({ restore: restoreSearch });
+    setRestoreSearch(null);
+  }, [restoreSearch]);
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.shop-checkout, .step-footer, .review-total');
+    if (!bar) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      if (getComputedStyle(bar).position === 'fixed') {
+        root.style.setProperty('--buy-inset', Math.ceil(bar.getBoundingClientRect().height + 12) + 'px');
+      } else root.style.removeProperty('--buy-inset');
+    });
+    observer.observe(bar);
+    return () => { observer.disconnect(); root.style.removeProperty('--buy-inset'); };
+  }, [ready, step, activePanel]);
+  useEffect(() => {
+    const notice = document.querySelector<HTMLElement>('.toast-wrap.above-bar');
+    if (!notice) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--feedback-inset', Math.ceil(notice.getBoundingClientRect().height + 16) + 'px');
+    });
+    observer.observe(notice);
+    return () => { observer.disconnect(); root.style.removeProperty('--feedback-inset'); };
+  }, [toast, hasMobileFooterBar, paletteOpen, intakeMethod]);
+  useEffect(() => {
+    recordUX('landing');
+    if (count) recordUX('items');
+    if (step === 2 && ready) recordUX('review');
+    if (step === 3 && ready) recordUX('quote');
+  }, [step, count, ready]);
+  const accountButton = accountsEnabled && (
+    <button className="shop-account" type="button" aria-label="Minha conta" aria-haspopup="dialog"
+      onClick={() => setAccountOpen(true)}>
+      <UserRound size={19} aria-hidden="true" /><span>Conta</span>
+    </button>
+  );
+  const steps = <Stepper position={position} onlyCopy={onlyCopy} onSelect={selectPosition} />;
+
+  const shopping = (
+    <>
+      <a className="skip" href={step === 1 ? '#catalogo' : '#step-heading'}>Pular para o conteúdo</a>
+      <header className="shop-header">
+        <div className="shop-width shop-inner">
+          <button className="shop-logo" onClick={returnHome} aria-label="ArenaCards · Voltar ao início">
+            <ArenaCardsMark size={38} />ArenaCards
+          </button>
+          {accountButton}
+          <button className="shop-list" onClick={() => goToStep(2)} aria-label={'Minha lista, ' + (contents || 'vazia')}>
+            <CollectorIcon name="album" size={24} /><span>Lista</span>{contents && <b>{contents}</b>}
+          </button>
+        </div>
+      </header>
+      {step > 1 && steps}
+      <JourneyContext.Provider value={{ panel: activePanel, select: selectPosition, message: request, summary: <MiniSummary contents={contents} entries={entries} /> }}>
+      <main data-edition={step === 1 ? edition : undefined}>
+        {step === 1 && (
+          <CatalogStep
+            edition={edition}
+            onSelectEdition={chooseEdition}
+            collection={collection}
+            onSelectCollection={setCollection}
+            filters={filters}
+            onFilterChange={(patch) => setFilters((current) => ({ ...current, ...patch }))}
+            teamCode={teamCode}
+            onSelectTeamCode={code => {
+              if (code && !manualView.current) setView('grid');
+              setTeamCode(code);
+            }}
+            view={view}
+            onViewChange={next => { manualView.current = true; setView(next); }}
+            resultLimit={resultLimit}
+            onResultLimitChange={setResultLimit}
+            selection={selection}
+            count={count}
+            contents={contents}
+            ready={ready}
+            storageOk={storageOk}
+            onToggle={toggle}
+            onUpdate={update}
+            onOpenIntake={() => setIntakeMethod('codes')}
+            onOpenSearch={() => paletteRef.current?.open()}
+            onReview={() => goToStep(2)}
+            resultHeadingRef={resultHeading}
+          />
+        )}
+
+        {step === 2 && (
+          <Suspense fallback={<section className="shell step-shell"><p className="review-note" role="status">Carregando revisão…</p></section>}>
+            <ReviewStep
+              entries={entries}
+              count={count}
+              extras={extras}
+              contents={contents}
+              onlyCopy={onlyCopy}
+              storageOk={storageOk}
+              headingRef={stepHeading}
+              update={update}
+              onClear={clearList}
+              onIntake={setIntakeMethod}
+              onRemoveFile={removeFile}
+              onBack={() => goToStep(1)}
+              request={request}
+              pending={Boolean(rawList.trim())}
+              copyStatus={copyStatus}
+              onNext={() => onlyCopy ? void copyRequest(request) : goToStep(3)}
+            />
+          </Suspense>
+        )}
+
+        {step === 3 && (
+          <Suspense fallback={<section className="shell step-shell"><p className="review-note" role="status">Carregando envio…</p></section>}>
+            <SendStep
+              entries={entries}
+              count={count}
+              edition={edition}
+              extras={extras}
+              contents={contents}
+              mixedEditions={mixedEditions}
+              request={request}
+              delivery={delivery}
+              setDelivery={updateDelivery}
+              onlyCopy={onlyCopy}
+              copyStatus={copyStatus}
+              storageOk={storageOk}
+              submitted={submitted}
+              setSubmitted={setSubmitted}
+              headingRef={stepHeading}
+              onAnnounce={setAnnouncement}
+              onCopy={(message) => void copyRequest(message)}
+              onClear={clearList}
+              onIntake={() => setIntakeMethod('codes')}
+              onChoose={() => goToStep(1)}
+              onBack={() => goToStep(2)}
+            />
+          </Suspense>
+        )}
+      </main>
+      </JourneyContext.Provider>
+    </>
+  );
+
+  return (
+    <>
+      <ProductProvider selection={selection} update={update}>
+      {shopping}
+      {accountsEnabled && accountOpen && (
+        <Suspense fallback={null}>
+          <AccountDialog onClose={() => setAccountOpen(false)}
+            onLogout={() => {
+              if (usedAccount.current) updateDelivery(emptyDelivery);
+              usedAccount.current = false;
+              setAccountOpen(false);
+              showToast('Você saiu da conta.', 3500);
+            }}
+            onUse={(name, phone, address) => {
+              updateDelivery({ ...emptyDelivery, name, phone, address, useAddress: true });
+              usedAccount.current = true;
+              setAccountOpen(false);
+              showToast('Dados de entrega preenchidos para esta lista.', 4500);
+            }}
+          />
+        </Suspense>
+      )}
+      {toast && !intakeMethod && !(step === 1 && paletteOpen) && (
+        <ToastView
+          toast={toast}
+          dismissToast={dismissToast}
+          pauseToast={pauseToast}
+          resumeToast={resumeToast}
+          className={hasMobileFooterBar ? 'above-bar' : ''}
+        />
+      )}
+
+      <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
+
+      {step === 1 && (
+        <SearchDialog
+          ref={paletteRef}
+          collection={collection}
+          edition={edition}
+          selection={selection}
+          count={count}
+          contents={contents}
+          ready={ready}
+          announcement={announcement}
+          toast={toast}
+          dismissToast={dismissToast}
+          pauseToast={pauseToast}
+          resumeToast={resumeToast}
+          onOpenChange={setPaletteOpen}
+          onSearchChange={setSearch}
+          onlyCopy={onlyCopy}
+          onUpdate={update}
+          onNavigate={target => {
+            if (!manualView.current) setView(target.byCode ? 'codes' : 'grid');
+            navigateCatalog(target);
+          }}
+          hasPendingCodes={Boolean(rawList.trim())}
+          onOpenIntake={(codes, targetEdition) => {
+            if (codes) setRawList(codes);
+            setIntakeEdition(targetEdition ?? null);
+            setIntakeMethod('codes');
+          }}
+          onReview={() => goToStep(2)}
+          onAnnounce={setAnnouncement}
+        />
+      )}
+
+      </ProductProvider>
+      {intakeMethod && (
+        <Suspense fallback={null}>
+          <IntakeDialog
+            initialMethod={intakeMethod}
+            feedback={toast && <ToastView toast={toast} className="paste-feedback"
+              dismissToast={dismissToast} pauseToast={pauseToast} resumeToast={resumeToast} />}
+            selection={selection}
+            onlyCopy={onlyCopy}
+            edition={intakeEdition ?? edition}
+            extras={extras}
+            rawList={rawList}
+            onRawList={setRawList}
+            onClose={() => {
+              setIntakeMethod(null);
+              setIntakeEdition(null);
+            }}
+            onCodes={applyImport}
+            onNote={saveNote}
+            onFiles={addFiles}
+          />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+const root = document.getElementById('root');
+if (root) {
+  createRoot(root).render(
+    <PricesProvider onlyCopy={onlyCopy}>
+      <App />
+    </PricesProvider>,
+  );
+}

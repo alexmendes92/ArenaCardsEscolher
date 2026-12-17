@@ -1,0 +1,24 @@
+[Unit]
+Description=ArenaCards - frete e solicitações
+After=network.target
+
+[Service]
+User=accommerce
+Group=accommerce
+WorkingDirectory=/opt/arenacards-commerce/current
+Environment=NODE_ENV=production
+StateDirectory=arenacards-commerce
+StateDirectoryMode=0700
+Environment=AC_COMMERCE_DB=/var/lib/arenacards-commerce/commerce.sqlite
+EnvironmentFile=/etc/arenacards-commerce.env
+ExecStart=/usr/local/bin/node /opt/arenacards-commerce/current/index.mjs
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,353 @@
+import { useProduct, availabilityFor } from './ProductDialog';
+import { useMemo, type RefObject } from 'react';
+import {
+  ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, LayoutGrid, List, Minus,
+  Plus, Search, Hash,
+} from 'lucide-react';
+import {
+  editions, getCocaForPicker, getLegendsForPicker, getSortedTeamsForPicker, getSpecialsForPicker,
+  type Edition, type PickerSticker as StickerItem,
+} from './catalog';
+import { coverPhotos } from './coverPhotos';
+import { useCountrySwipe } from './useCountrySwipe';
+import { CountryFlag } from './CountryFlag';
+import { ItemPriceTag } from './PricesContext';
+import { displayName, stickerLabel } from './photos';
+import { maxQuantity, rarityLabel, type Selection } from './selection';
+import { type ShopCollection as Collection, initialFilters, seriesLabel, type CatalogFilters } from './shopping';
+import { StickerThumb } from './StickerPhoto';
+import { CategoryArt } from './CategoryArt';
+import { CollectorIcon } from './CollectorIcons';
+import { useJustSelected } from './shared';
+import cover18 from './album-2018.webp';
+import cover22 from './album-2022.webp';
+import cover26 from './album-2026.webp';
+
+const covers = { 2018: cover18, 2022: cover22, 2026: cover26 } satisfies Record<Edition, string>;
+
+export type View = 'grid' | 'list' | 'codes';
+export const PAGE_SIZE = 12;
+
+function scrollBehavior(): ScrollBehavior {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
+function scrollToResults(heading: HTMLHeadingElement | null, behavior: ScrollBehavior, keepShortcuts = false) {
+  // A sticky heading stays in sight even deep in the grid. Scroll to its in-flow anchor instead.
+  const anchor = heading?.closest('.shop-shelf')?.querySelector('.country-anchor') ?? heading;
+  if (!anchor) return;
+  if (keepShortcuts && matchMedia('(max-width: 760px)').matches) {
+    // Keep the flag row within reach. A swipe deep in the grid still returns to the first sticker.
+    const top = anchor.getBoundingClientRect().top;
+    if (top >= 0 && top < window.innerHeight * .6) return;
+    behavior = 'instant';
+  }
+  anchor.scrollIntoView({ block: 'start', behavior });
+}
+
+export function focusResultHeading(ref: RefObject<HTMLHeadingElement | null>) {
+  ref.current?.focus({ preventScroll: true });
+  scrollToResults(ref.current, 'auto');
+}
+
+interface Props {
+  edition: Edition;
+  onSelectEdition: (year: Edition) => void;
+  collection: Collection;
+  onSelectCollection: (next: Collection) => void;
+  filters: CatalogFilters;
+  onFilterChange: (patch: Partial<CatalogFilters>) => void;
+  teamCode: string | null;
+  onSelectTeamCode: (code: string | null) => void;
+  view: View;
+  onViewChange: (next: View) => void;
+  resultLimit: number;
+  onResultLimitChange: (next: number) => void;
+  selection: Selection;
+  count: number;
+  contents: string;
+  ready: boolean;
+  storageOk: boolean;
+  onToggle: (sticker: StickerItem) => void;
+  onUpdate: (id: string, delta: number) => void;
+  onOpenIntake: () => void;
+  onOpenSearch: () => void;
+  onReview: () => void;
+  resultHeadingRef: RefObject<HTMLHeadingElement | null>;
+}
+
+const tabs = [
+  ['teams', 'Seleções'], ['specials', 'Especiais'],
+  ['legends', 'Legends'], ['coca', 'Coca-Cola'],
+] as const;
+const layouts = [['grid', 'Grade', LayoutGrid], ['list', 'Lista', List], ['codes', 'Códigos', Hash]] as const;
+const shortcuts = ['BRA', 'ARG', 'POR', 'FRA', 'ESP', 'GER', 'ENG'];
+
+function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
+  sticker: StickerItem;
+  quantity: number;
+  eager: boolean;
+} & Pick<Props, 'view' | 'onToggle' | 'onUpdate'>) {
+  const openProduct = useProduct();
+  const { soldOut } = availabilityFor(sticker);
+  const title = stickerLabel(sticker);
+  const name = displayName(sticker);
+  const justSelected = useJustSelected(quantity > 0, sticker.id);
+  const label = title + ' · ' + name;
+  return (
+    <li className={'single-item' + (quantity ? ' in-list' : '')} data-rarity={sticker.rarity}
+      data-just-selected={justSelected} data-foil={sticker.isFoil}>
+      {view !== 'codes' && (
+        <span className="single-photo" aria-hidden="true">
+          <span className="single-placeholder">
+            <CountryFlag eager teamCode={sticker.teamCode} flag={sticker.flag} />{sticker.code}
+          </span>
+          <StickerThumb sticker={sticker} eager={eager} grid={view === 'grid'} sizes={view === 'grid' ? '168px' : '56px'} />
+          {quantity > 0 && <span className="single-check"><Check size={16} strokeWidth={3} /></span>}
+        </span>
+      )}
+      <button type="button" className="single-title product-open" aria-haspopup="dialog" aria-label={'Ver detalhes de ' + label}
+        onClick={() => openProduct(sticker)}>
+        <strong>{title}</strong>
+        <span>{name}</span>
+        {soldOut && <span className="stock-label">Esgotado</span>}
+      </button>
+      <div className="single-actions">
+        <ItemPriceTag itemId={sticker.id} variant="tile" quantity={view === 'grid' ? 1 : quantity || 1} />
+        {quantity ? (
+          <div className="single-quantity" role="group" aria-label={'Quantidade de ' + label}>
+            <button onClick={() => onUpdate(sticker.id, -1)} aria-label={'Diminuir ' + label}><Minus size={16} /></button>
+            <b>{quantity}</b>
+            <button onClick={() => onUpdate(sticker.id, 1)} disabled={soldOut || quantity >= maxQuantity}
+              aria-label={'Aumentar ' + label}><Plus size={16} /></button>
+          </div>
+        ) : (
+          <button className="single-add" disabled={soldOut} aria-label={'Adicionar ' + label} onClick={() => onToggle(sticker)}>
+            <Plus size={21} strokeWidth={2.4} />
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function CatalogStep({
+  edition, onSelectEdition, collection, onSelectCollection, filters, onFilterChange,
+  teamCode, onSelectTeamCode, view, onViewChange, resultLimit, onResultLimitChange,
+  selection, contents, ready, storageOk, onToggle, onUpdate, onOpenIntake,
+  onOpenSearch, onReview, resultHeadingRef,
+}: Props) {
+  const teams = getSortedTeamsForPicker(edition);
+  const countries = collection === 'teams';
+  const teamIndex = teams.findIndex(t => t.code === teamCode);
+  const team = teams[teamIndex];
+  const allCountries = useMemo(() => teams.flatMap(t => t.stickers), [teams]);
+  const featured = shortcuts.map(code => teams.find(t => t.code === code)).filter(t => t !== undefined);
+  const theme = collection === 'specials' || collection === 'coca' ? filters[collection] : '';
+  const legends = getLegendsForPicker(edition);
+  const colors = [...new Set(legends.map(item => item.rarity).filter(c => c !== undefined))];
+  const items = countries ? team?.stickers ?? allCountries : collection === 'legends' ? legends
+    : collection === 'coca' ? getCocaForPicker(edition) : getSpecialsForPicker(edition);
+  const cocaSeries = collection === 'coca' ? [...new Set(items.map(seriesLabel))] : [];
+  const shields = collection === 'specials'
+    ? teams.flatMap(t => t.stickers.filter(s => s.isFoil && /escudo/i.test(s.name))) : [];
+  const results = collection === 'legends' ? legends.filter(s =>
+    (!filters.player || filters.player === s.edition + '-' + s.code) &&
+    (filters.color === 'all' || s.rarity === filters.color))
+    : theme === 'Escudos' ? shields
+    : theme ? items.filter(s => seriesLabel(s) === theme)
+    : shields.length ? [...items, ...shields] : items;
+  const title = countries ? team?.name ?? teams.length + ' seleções' : theme || tabs.find(([key]) => key === collection)?.[1];
+
+  const art = edition === '2018' ? [cover18] : coverPhotos(edition, collection, team?.code ?? 'BRA', filters.color);
+  const chosen = results.filter(sticker => selection[sticker.id] > 0).length;
+
+  const previous = teams[teamIndex < 0 ? teams.length - 1 : teamIndex - 1];
+  const next = teams[teamIndex + 1];
+
+  function chooseCountry(code: string | null, focus = false) {
+    onSelectTeamCode(code);
+    onResultLimitChange(PAGE_SIZE);
+    requestAnimationFrame(() => {
+      const heading = resultHeadingRef.current;
+      if (focus) heading?.focus({ preventScroll: true });
+      scrollToResults(heading, scrollBehavior(), true);
+    });
+  }
+
+  const swipe = useCountrySwipe(direction => chooseCountry((direction === 1 ? next : previous)?.code ?? null));
+  const viewControls = (
+    <div className="shop-views" role="group" aria-label="Exibição">
+      {layouts.map(([key, label, Icon]) =>
+        <button key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => onViewChange(key)}>
+          <Icon size={17} aria-hidden="true" />{label}
+        </button>
+      )}
+    </div>
+  );
+
+  function showMore() {
+    onResultLimitChange(resultLimit + PAGE_SIZE);
+    requestAnimationFrame(() => {
+      const firstNew = document.getElementById('shop-products')?.children[resultLimit];
+      firstNew?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+      firstNew?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    });
+  }
+
+  function filter(patch: Partial<CatalogFilters>) {
+    onFilterChange(patch);
+    onResultLimitChange(PAGE_SIZE);
+  }
+
+  return (
+    <section id="catalogo" className="singles" aria-labelledby="catalog-heading">
+      <div className={'shop-hero' + (!countries || edition !== '2026' ? ' compact-hero' : '')}>
+        <div className="shop-width shop-cover">
+          <div className="shop-art" aria-hidden="true">
+            {art.map(src =>
+              <img key={src} src={src} width="352" height="468" alt="" />
+            )}
+          </div>
+          <div className="shop-kicker"><CollectorIcon name="trophy" size={24} /> Copa do Mundo</div>
+          <label className="shop-edition-picker">
+            <CollectorIcon name="trophy" size={19} /> Copa {edition}
+            <ChevronDown size={16} aria-hidden="true" />
+            <select aria-label="Edição da Copa" value={edition} onChange={e => onSelectEdition(e.target.value as Edition)}>
+              {editions.map(year => <option key={year} value={year}>Copa do Mundo {year}</option>)}
+            </select>
+          </label>
+          <h1 id="catalog-heading" tabIndex={-1}>Complete <span>seu <em>álbum</em></span></h1>
+          <p>Encontre as figurinhas avulsas que faltam na sua coleção.</p>
+          <div className="shop-tools">
+            <button id="catalog-search" className="shop-search" aria-label="Buscar por jogador, código ou seleção" onClick={onOpenSearch} aria-haspopup="dialog" aria-keyshortcuts="/ Control+k Meta+k">
+              <Search size={21} aria-hidden="true" /><span>Buscar <span>por </span>jogador, código<span> ou seleção</span></span><kbd>/</kbd>
+            </button>
+            <button className="shop-paste" onClick={onOpenIntake} aria-haspopup="dialog">
+              <CollectorIcon name="paste" size={24} />Colar lista
+            </button>
+          </div>
+        </div>
+      </div>
+      {!storageOk && <p className="shop-width" role="alert">Não foi possível salvar neste navegador. Copie sua lista antes de sair.</p>}
+      <div className="shop-filters">
+        <div className="shop-width shop-filter-inner">
+          <div className="shop-tabs" role="group" aria-label="Categorias">
+            {tabs.map(([key, label]) => key === 'legends' && !legends.length ? null : (
+              <button key={key} aria-pressed={collection === key} onClick={() => {
+                onSelectCollection(key);
+                filter(initialFilters);
+              }}><CategoryArt kind={key} />{label}</button>
+            ))}
+          </div>
+          <div className="shop-years" role="group" aria-label="Edição da Copa">
+            {editions.map(year => (
+              <button key={year} aria-pressed={edition === year} onClick={() => onSelectEdition(year)}>
+                <img width="23" height="27" src={covers[year]} alt="" />{year}
+              </button>
+            ))}
+          </div>
+          {countries && (
+            <div className="country-options">
+              <div className="shop-countries" role="group" aria-label="Atalhos de seleções">
+                <button aria-label="Todos os países" title="Todos os países" aria-pressed={!team} onClick={() => chooseCountry(null, true)}>
+                  <Globe2 size={21} aria-hidden="true" /><span>Todos os países</span>
+                </button>
+                {featured.map(t => (
+                  <button key={t.code} aria-label={t.name} title={t.name}
+                  aria-pressed={team?.code === t.code} onClick={() => chooseCountry(t.code, true)}>
+                    <CountryFlag eager teamCode={t.code} flag={t.flag} /><small>{t.code}</small>
+                  </button>
+                ))}
+              </div>
+              {viewControls}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="shop-width shop-shelf" {...(countries ? swipe : {})}>
+        {cocaSeries.length > 1 && (
+          <div className="shop-tags" role="group" aria-label="Filtrar série">
+            {['', ...cocaSeries].map(name => (
+              <button key={name} aria-pressed={theme === name} onClick={() => filter({ coca: name })}>{name || 'Todas'}</button>
+            ))}
+          </div>
+        )}
+        {collection === 'legends' && (
+          <div className="shop-tags shop-colors" role="group" aria-label="Cores das Legends">
+            <button aria-label="Todas as cores" aria-pressed={filters.color === 'all'} onClick={() => filter({ color: 'all' })}>Todas</button>
+            {colors.map(color => (
+              <button key={color} data-rarity={color} aria-pressed={filters.color === color}
+                onClick={() => filter({ color })}>{rarityLabel(color)}</button>
+            ))}
+          </div>
+        )}
+        {collection === 'legends' && filters.player && (
+          <button className="shop-more" onClick={() => filter({ player: '' })}>Ver todos os jogadores</button>
+        )}
+        {countries && <div className="country-anchor" aria-hidden="true" />}
+        <div className={countries ? 'shop-results country-nav' : 'shop-results'}>
+          {countries && (
+            <button className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
+              onClick={() => chooseCountry(previous?.code ?? null)}>
+              <ChevronLeft aria-hidden="true" />
+              {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <Globe2 aria-hidden="true" />}
+              <span>{previous?.name ?? 'Todos os países'}</span>
+            </button>
+          )}
+          <h2 id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
+            {countries ? (
+              <label className="shop-country-picker">
+                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <Globe2 size={22} aria-hidden="true" />}
+                <span key={team?.code ?? 'all'}>{title}</span><ChevronDown size={18} aria-hidden="true" />
+                <select aria-label="Escolher seleção" value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
+                  <option value="">Todos os países</option>
+                  {teams.map(t => <option key={t.code} value={t.code}>{t.name} ({t.code})</option>)}
+                </select>
+              </label>
+            ) : <span>{title}</span>}
+            <small>
+              {!countries && <span className="result-divider" aria-hidden="true">· </span>}{results.length + (results.length === 1 ? ' figurinha' : ' figurinhas')}
+              {contents && <strong className="shelf-summary">{contents}</strong>}
+              {chosen > 0 && <span className="selection-meter" aria-hidden="true">
+                <span style={{ transform: 'scaleX(' + chosen / results.length + ')' }} />
+              </span>}
+            </small>
+          </h2>
+          {countries && (
+            <button className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
+              onClick={() => chooseCountry(next?.code ?? null)}>
+              <span>{next?.name ?? 'Todos os países'}</span>
+              {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <Globe2 aria-hidden="true" />}
+              <ChevronRight aria-hidden="true" />
+            </button>
+          )}
+          {viewControls}
+        </div>
+        {!results.length && <p role="status">Nenhuma figurinha encontrada. <button className="shop-more" onClick={() => filter(initialFilters)}>Limpar filtros</button></p>}
+        <ul id="shop-products" className={'shop-products as-' + view}>
+          {results.slice(0, resultLimit).map((sticker, i) => (
+            <Product key={sticker.id} sticker={sticker} view={view} eager={i < 6}
+              quantity={selection[sticker.id] ?? 0} onToggle={onToggle} onUpdate={onUpdate} />
+          ))}
+        </ul>
+        {results.length > resultLimit && (
+          <div className="shop-pagination">
+            <span role="status">{resultLimit} de {results.length} figurinhas</span>
+            <button className="shop-more" aria-controls="shop-products" onClick={showMore}>
+              Ver mais figurinhas <ChevronDown size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {ready && (
+          <div className="shop-checkout">
+            <button onClick={onReview} aria-label={'Revisar lista, ' + contents}>
+              <CollectorIcon name="album" size={26} /><span>{contents}</span>
+              Revisar lista <ArrowRight size={20} />
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,56 @@
+/* Passo 2 (Revisão): ajustes de layout carregados com o chunk lazy de ReviewStep.
+   Complementa as regras base de style.css; todas as classes são exclusivas do Passo 2. */
+
+.review-shell .step-head { margin-bottom: 20px; }
+.review-cards { gap: 16px; }
+.review-card-head { min-height: 52px; padding: 12px 16px; }
+.review-card-edition { color: var(--ac-ink-muted); }
+.review-card-head small { padding: 4px 10px; }
+
+.review-intake h2 { margin-bottom: 12px; }
+.review-intake { padding: 16px; border-color: var(--ac-border); background: var(--ac-surface-muted); }
+
+/* Zona de risco separada do conteúdo, alinhada ao ritmo de 8px. */
+.step-danger-zone { display: flex; justify-content: flex-start; padding-top: 8px; border-top: 1px dashed var(--ac-border); }
+
+/* Resumo por grupo (visível só no painel lateral desktop). */
+.review-total-groups { display: none; }
+
+@media (min-width: 1024px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+  .review-shell .step-footer { padding: 20px; border-radius: 18px; }
+  .review-total { gap: 4px; margin-bottom: 16px; }
+  .review-total > strong { font: 700 20px/1.15 var(--ac-font-display); letter-spacing: -.01em; }
+  .review-total-groups {
+    display: grid;
+    gap: 2px;
+    margin: 8px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid #ffffff38;
+    list-style: none;
+    max-height: 40vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .review-total-groups li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: #d2e2cf;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .review-total-flag { display: grid; place-items: center; width: 20px; }
+  .review-total-groups .country-flag { display: block; width: 20px; border-radius: 2px; }
+  .review-total-groups li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .review-total-groups small { color: #b9cdb8; font-size: 12px; }
+  .review-total-groups b { min-width: 28px; padding: 2px 8px; border-radius: 999px; background: #ffffff1f; color: #fff; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* CTA principal dominante pela largura (1fr) e altura; ordem visual = ordem do DOM/Tab. */
+  .review-shell .step-footer-inner { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .review-shell .step-footer-inner .primary { min-height: 52px; font-size: 15px; }
+  .review-shell .step-footer-inner .secondary { min-height: 52px; }
+  .review-shell .review-next-note { margin-top: 12px; }
+}

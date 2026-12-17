@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/api/prazo-entrega", "/api/solicitar-contato"],
+  "exclude": []
+}

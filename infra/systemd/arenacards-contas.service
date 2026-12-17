@@ -1,0 +1,30 @@
+[Unit]
+Description=ArenaCards - contas de clientes
+After=docker.service network.target
+Wants=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=accontas
+Group=accontas
+WorkingDirectory=/opt/arenacards-contas/current
+EnvironmentFile=/etc/arenacards-contas/service.env
+ExecStart=/usr/local/bin/node /opt/arenacards-contas/current/index.mjs
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

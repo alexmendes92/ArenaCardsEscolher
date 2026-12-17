@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 208" fill="none">
+  <defs>
+    <linearGradient id="ac-empty-paper" x2="1" y2=".12">
+      <stop stop-color="#eadab1"/>
+      <stop offset=".12" stop-color="#fffefa"/>
+      <stop offset=".53" stop-color="#fffbee"/>
+      <stop offset=".9" stop-color="#f6e9c8"/>
+      <stop offset="1" stop-color="#cebb86"/>
+    </linearGradient>
+    <linearGradient id="ac-empty-metal" x1=".3" x2=".6" y2="1">
+      <stop stop-color="#ffed9f"/>
+      <stop offset=".25" stop-color="#d28a0b"/>
+      <stop offset=".42" stop-color="#fff2ae"/>
+      <stop offset=".7" stop-color="#da8c13"/>
+      <stop offset="1" stop-color="#ffec92"/>
+    </linearGradient>
+    <linearGradient id="ac-empty-field" x1=".15" x2=".84" y2="1">
+      <stop stop-color="#34a767"/>
+      <stop offset=".53" stop-color="#106047"/>
+      <stop offset="1" stop-color="#092e25"/>
+    </linearGradient>
+    <radialGradient id="ac-empty-halo">
+      <stop stop-color="#d2e294"/>
+      <stop offset="1" stop-color="#edf2dc"/>
+    </radialGradient>
+    <g id="ac-empty-spread">
+      <path d="M112 110Q76 91 24 94L6 170Q59 163 105 184h7Z" fill="#0f3527" stroke="#0f3527" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M112 107Q74 86 25 91L9 166Q65 161 106 180h6Z" fill="#378462"/>
+      <path d="M112 103Q78 83 27 84L12 161q54-5 100 17Z" fill="#d2ae62" stroke="#143f31" stroke-width="1.7"/>
+      <path d="M112 102Q75 79 28 81L14 157q51-5 98 18Z" fill="#f8e8bd"/>
+      <path d="M112 99Q75 73 28 77L16 153q56-4 96 19Z" fill="#fffefa" stroke="#c7a968" stroke-width="1.4"/>
+      <path d="M112 97Q72 65 30 73L18 148q56-3 94 21Z" fill="url(#ac-empty-paper)" stroke="#b69652" stroke-width="1.7"/>
+      <path d="M33 76q37-5 73 21" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      <path d="M40 88q26-1 53 11l-4 46q-26-10-56-9Z" fill="#edead7" stroke="#8fa08a" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+    </g>
+    <path id="ac-empty-shine" d="M0-12Q1-1 10 0 1 1 0 12-1 1-10 0-1-1 0-12Z"/>
+  </defs>
+  <circle cx="112" cy="105" r="91" fill="url(#ac-empty-halo)"/>
+  <path d="M22 109Q59 40 190 43q-108 0-151 77M53 169q96 19 146-83-25 98-140 96" fill="#d8e4a6"/>
+  <ellipse cx="112" cy="179" rx="102" ry="10" fill="#122a19" opacity=".09"/>
+  <path d="M103 138h18v47q-9 6-18 0Z" fill="#0c3026"/>
+  <use href="#ac-empty-spread"/>
+  <use href="#ac-empty-spread" transform="translate(224) scale(-1 1)"/>
+  <path d="M112 99v78" stroke="#ab874a" stroke-width="2.3"/>
+  <path d="m51 114 23 3m-10-13-3 23" stroke="#467453" stroke-width="5" stroke-linecap="round"/>
+  <path d="m147 130 30-3m-29 8 22-2" stroke="#cac19d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M40 162q10 0 19 2l-4 25-8-10-11 6Z" fill="#ba4426"/>
+  <path d="m45 162-3 15 6-4 4 5 2-15Z" fill="#ed7441"/>
+  <path d="M34 62C4 25 57 19 56 40S21 25 67 15C88 10 98 17 116 30"
+    stroke="#44745a" stroke-dasharray="4 6" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="m150 107 30 8-11 5-47-6Z" fill="#684519" opacity=".13"/>
+  <g transform="rotate(13 136 67)">
+    <rect x="99" y="16" width="75" height="100" rx="7" fill="#633e09"/>
+    <rect x="99" y="14" width="75" height="100" rx="7" fill="url(#ac-empty-metal)" stroke="#9f6514" stroke-width="1.5"/>
+    <rect x="104" y="19" width="65" height="90" rx="4" fill="url(#ac-empty-field)"/>
+    <path d="m104 58 65-37v15l-65 37Zm0 21 65-37v4l-65 37Z" fill="white" opacity=".13"/>
+    <path d="M126 39h21l8 4 9 11-9 8-4-3v27h-29V59l-4 3-9-8 9-11Z" fill="#cce854" stroke="#ffffd7" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M128 39q8 16 17 0ZM116 47l6 10-4 4-8-7Zm41 0-6 10 4 4 8-7Z" fill="#0a5541"/>
+    <path d="m127 60 5-3v16m7-16h7v16h-7Z" stroke="#103629" stroke-linejoin="round" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M120 96h33" stroke="#f9d36c" stroke-linecap="round" stroke-width="3"/>
+    <use href="#ac-empty-shine" transform="translate(159 31) scale(.6)" fill="white"/>
+  </g>
+  <use href="#ac-empty-shine" transform="translate(75 49) scale(1.14)" fill="#ce8816"/>
+  <use href="#ac-empty-shine" transform="translate(196 68)" fill="#c98214"/>
+  <use href="#ac-empty-shine" transform="translate(199 45) scale(.5)" fill="#176c43"/>
+</svg>

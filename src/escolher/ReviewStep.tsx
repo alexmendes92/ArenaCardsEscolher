@@ -1,0 +1,306 @@
+import { ChevronRight, Mic } from 'lucide-react';
+import { JourneyPage, useJourney } from './Stepper';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { ArrowLeft, ArrowRight, FileText, Paperclip } from 'lucide-react';
+import { CountryFlag } from './CountryFlag';
+import { getCountryStyle, getCountryTheme } from './country-themes';
+import { AttachmentList, IntakeOptions } from './RequestMaterials';
+import { formatPriceBrl } from './pricing';
+import { usePrices } from './PricesContext';
+import { selectionSummary, type IntakeMethod, type RequestExtras } from './request-extras';
+import type { SelectionEntry } from './selection';
+import { ClearListControl, groupEntries, plural, StickerRow, StorageBadge } from './shared';
+import { MAX_DIRECT_MESSAGE_LENGTH, MAX_DIRECT_ORDER_ITEMS } from './delivery';
+import './review.css';
+
+export function ReviewStep({
+  entries,
+  count,
+  extras,
+  contents,
+  onlyCopy, request, copyStatus, pending,
+  storageOk,
+  headingRef,
+  update,
+  onClear,
+  onIntake,
+  onRemoveFile,
+  onBack,
+  onNext,
+}: {
+  entries: SelectionEntry[];
+  count: number;
+  extras: RequestExtras;
+  contents: string;
+  onlyCopy: boolean;
+  request: string;
+  copyStatus: 'idle' | 'copied' | 'manual';
+  pending: boolean;
+  storageOk: boolean;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  update: (id: string, delta: number) => void;
+  onClear: () => void;
+  onIntake: (method: IntakeMethod) => void;
+  onRemoveFile: (file: File) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const groups = useMemo(() => groupEntries(entries), [entries]);
+  const prices = usePrices();
+  const priceSummary = useMemo(() => prices.summarize(entries), [prices, entries]);
+  const ready = Boolean(contents);
+  const oversized = request.length > MAX_DIRECT_MESSAGE_LENGTH || entries.length > MAX_DIRECT_ORDER_ITEMS;
+  useEffect(() => {
+    if (onlyCopy && copyStatus === 'manual') document.querySelector<HTMLTextAreaElement>('#manual-list-copy')?.select();
+  }, [onlyCopy, copyStatus]);
+
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, [headingRef]);
+
+  function updateQuantity(id: string, delta: number, quantity: number) {
+    if (quantity === 1 && delta < 0 && cardsRef.current?.contains(document.activeElement)) {
+      const removeButtons = Array.from(cardsRef.current.querySelectorAll<HTMLButtonElement>('.quantity > button:first-child'));
+      const focusedIndex = removeButtons.findIndex((button) => button === document.activeElement);
+      if (focusedIndex !== -1) {
+        const neighbor = removeButtons[focusedIndex + 1] ?? removeButtons[focusedIndex - 1];
+        requestAnimationFrame(() => {
+          const target = neighbor?.isConnected ? neighbor : headingRef.current;
+          target?.focus();
+        });
+      }
+    }
+    update(id, delta);
+  }
+
+  function removeAttachment(file: File) {
+    const focused = document.activeElement?.closest('.review-materials .attachment-action');
+    const row = focused?.closest('li');
+    const neighbor = (row?.nextElementSibling ?? row?.previousElementSibling)
+      ?.querySelector<HTMLButtonElement>('.attachment-action');
+    onRemoveFile(file);
+    if (focused) requestAnimationFrame(() => (neighbor?.isConnected ? neighbor : headingRef.current)?.focus());
+  }
+
+  const journey = useJourney();
+  const materialsPanel = (
+    <section className="review-materials" aria-labelledby="review-materials-title">
+          <div className="materials-heading">
+            <Paperclip size={19} aria-hidden="true" />
+            <h2 id="review-materials-title">Texto e arquivos</h2>
+          </div>
+          {extras.note && <div className="review-message">
+            <div className="review-message-head">
+              <span><FileText size={17} aria-hidden="true" /> Sua mensagem</span>
+              <button type="button" className="text-button" onClick={() => onIntake('text')}>Editar texto</button>
+            </div>
+            <p>{extras.note}</p>
+          </div>}
+          {extras.files.length > 0 && <AttachmentList files={extras.files} onRemove={removeAttachment} />}
+          <p className="review-note">Texto e arquivos ficam nesta aba. Nada é enviado nesta etapa.</p>
+        </section>
+  );
+
+  if (journey?.panel === 'copiar') {
+    return (
+      <JourneyPage
+        title="Copie sua lista"
+        hint="Copie a mensagem abaixo e cole na conversa do pedido no Mercado Livre."
+        back="Voltar à lista"
+        next="Copiar lista"
+        copy
+        onBack={() => journey.select(2)}
+        onNext={onNext}
+      >
+        {journey.message && (
+          <textarea className="journey-copy" aria-label="Mensagem para copiar" readOnly
+            value={journey.message} rows={8} onFocus={event => event.currentTarget.select()} />
+        )}
+      </JourneyPage>
+    );
+  }
+
+  if (journey?.panel === 'detalhes') {
+    return (
+      <JourneyPage
+        title="Quer acrescentar algo?"
+        hint="Esta etapa é opcional. Se a lista já está completa, siga para a entrega."
+        back="Voltar à lista"
+        next="Ir para entrega"
+        onBack={() => journey.select(2)}
+        onNext={() => journey.select(4)}
+      >
+        {((extras.files.length > 0 || extras.note)) && materialsPanel}
+        <div className="journey-options">
+          <button type="button" onClick={() => onIntake('text')}>
+            <FileText size={22} aria-hidden="true" />
+            <span><strong>Observação</strong><small>Escreva uma preferência ou um pedido especial.</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => onIntake('audio')}>
+            <Mic size={22} aria-hidden="true" />
+            <span><strong>Gravar áudio</strong><small>Explique o que precisa com uma mensagem de voz.</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </JourneyPage>
+    );
+  }
+
+  return (
+    <section className={'shell step-shell review-shell' + (ready ? ' has-step-footer' : '')} aria-labelledby="step-heading">
+      <header className="step-head">
+        <div className="step-head-text">
+          <h1 ref={headingRef} id="step-heading" tabIndex={-1}>Revise sua lista</h1>
+          <p className="step-subtitle">
+            {count
+              ? contents + ' · ' + plural(groups.length, 'grupo', 'grupos')
+              : contents || 'Escolha no catálogo ou adicione sua lista abaixo.'}
+          </p>
+        </div>
+        {count > 0 && <StorageBadge storageOk={storageOk} savedLabel="Lista salva automaticamente" />}
+      </header>
+
+      <div className={ready ? 'review-layout' : undefined}>
+        <div className="review-main">
+          {onlyCopy && copyStatus === 'manual' && <label className="store-note">
+            Selecione e copie a lista para colar no Mercado Livre.
+            <textarea id="manual-list-copy" readOnly value={request} rows={6} />
+          </label>}
+          {pending && <div className="store-note" role="status">Há códigos pendentes que não entram na mensagem.
+            <button className="text-button" type="button" onClick={() => onIntake('codes')}>Revisar pendências</button>
+          </div>}
+          {!onlyCopy && ready && <p className="store-note">{oversized
+            ? 'Lista grande demais para gerar protocolo. No envio, use a cópia manual para compartilhar a lista inteira.'
+            : 'A cotação não gera cobrança. Confirmamos estoque, frete e pagamento pelo WhatsApp.'}</p>}
+          {!ready && (
+            <div className="empty-step">
+
+              <h2>Sua lista ainda está vazia</h2>
+              <p>Escolha figurinhas avulsas ou cole sua lista de códigos para começar.</p>
+              <div className="empty-step-actions">
+                <button type="button" className="primary" onClick={onBack}>
+                  Escolher figurinhas <ArrowRight size={19} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {groups.length > 0 && (
+            <div className="review-cards" ref={cardsRef}>
+              {groups.map((group) => {
+                const groupTheme = getCountryTheme(group.teamCode);
+                const groupSummary = selectionSummary(group.items);
+                return (
+                  <section
+                    key={group.edition + '|' + group.title}
+                    className={'review-card' + (groupTheme ? ' is-country' : '')}
+                    style={getCountryStyle(groupTheme)}
+                  >
+                    <h2 className="review-card-head">
+                      {groupTheme && <span className="review-ribbon" aria-hidden="true" />}
+                      <CountryFlag flag={group.flag} teamCode={group.teamCode} />
+                      <span className="review-card-title">
+                        <span>{group.title}</span>
+                        <span className="review-card-edition">Copa {group.edition}</span>
+                      </span>
+                      <small>{groupSummary.contents}</small>
+                    </h2>
+                    <ul className="sticker-list review-list">
+                      {group.items.map(({ sticker, quantity }) => (
+                        <StickerRow
+                          key={sticker.id}
+                          sticker={sticker}
+                          quantity={quantity}
+                          showTeam={false}
+                          update={(id, delta) => updateQuantity(id, delta, quantity)}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+
+          {(extras.files.length > 0 || extras.note) && (
+            materialsPanel
+          )}
+
+          <section className="review-intake" aria-labelledby="review-add-title">
+            <h2 id="review-add-title">{ready ? 'Adicionar mais à lista' : 'Adicionar à lista'}</h2>
+            <IntakeOptions onlyCopy={onlyCopy} onSelect={onIntake} />
+          </section>
+
+          {ready && (
+            <div className="step-danger-zone">
+              <ClearListControl contents={contents} onClear={onClear} />
+            </div>
+          )}
+        </div>
+        {ready && (
+          <nav className="step-footer" aria-label="Ações da revisão">
+            <div className="review-total">
+              <strong>Resumo da lista</strong>
+              <span>{contents}</span>
+              {groups.length > 1 && (
+                <ul className="review-total-groups" aria-label="Itens por grupo">
+                  {groups.map((group) => (
+                    <li key={group.edition + '|' + group.title}>
+                      <span className="review-total-flag" aria-hidden="true"><CountryFlag flag={group.flag} teamCode={group.teamCode} /></span>
+                      <span>{group.title} <small>· {group.edition}</small></span>
+                      <b>{selectionSummary(group.items).contents}</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!onlyCopy && prices.enabled && (priceSummary.hasAnyPriced || priceSummary.quoteOnlyItems > 0) && (
+                <>
+                  <div className="price-subtotal-line">
+                    <span>Subtotal estimado</span>
+                    <strong>
+                      {priceSummary.hasAnyPriced ? formatPriceBrl(priceSummary.pricedSubtotalCents) : 'Sob consulta'}
+                    </strong>
+                  </div>
+                  <p className="price-subtotal-note">
+                    {priceSummary.quoteOnlyItems > 0 && priceSummary.hasAnyPriced
+                      ? `+ ${priceSummary.quoteOnlyItems} ${priceSummary.quoteOnlyItems === 1 ? 'item' : 'itens'} sob consulta · frete a calcular`
+                      : 'Frete a calcular · sujeito a confirmação no atendimento'}
+                  </p>
+                </>
+              )}
+            </div>
+            {!onlyCopy && prices.enabled && (priceSummary.hasAnyPriced || priceSummary.quoteOnlyItems > 0) && (
+              <div className="shell review-mobile-subtotal">
+                <span>
+                  Subtotal estimado
+                  {priceSummary.quoteOnlyItems > 0 && priceSummary.hasAnyPriced
+                    ? ` (+ ${priceSummary.quoteOnlyItems} sob consulta)`
+                    : ' · frete a calcular'}
+                </span>
+                <strong>
+                  {priceSummary.hasAnyPriced ? formatPriceBrl(priceSummary.pricedSubtotalCents) : 'Sob consulta'}
+                </strong>
+              </div>
+            )}
+            <div className="shell step-footer-inner">
+              <button type="button" className="secondary" onClick={onBack}>
+                <ArrowLeft size={18} aria-hidden="true" /> Catálogo
+              </button>
+              <button type="button" className="primary" onClick={() => journey ? journey.select(3) : onNext()}>
+            {onlyCopy ? 'Conferir mensagem' : 'Ir para detalhes'} <ArrowRight size={19} aria-hidden="true" />
+          </button>
+            </div>
+            <p className="review-next-note">
+              {onlyCopy
+                ? 'Você vai copiar a mensagem para colar no Mercado Livre.'
+                : oversized ? 'No próximo passo, copie a lista completa.'
+                : 'Depois dos detalhes, você pode consultar o prazo de entrega.'}
+            </p>
+          </nav>
+        )}
+      </div>
+    </section>
+  );
+}

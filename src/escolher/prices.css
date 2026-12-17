@@ -1,0 +1,207 @@
+/* Preços do canal direto (ocultos quando ?canal=ml ou show_public_prices=false). */
+
+.item-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.item-price-now {
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.item-price-old {
+  font-size: 0.78em;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.item-price.is-quote {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--violet-ink);
+}
+
+/* Grade de seleção (desktop StickerTile e mobile AlbumTile) */
+.item-price.is-tile {
+  margin-top: 2px;
+  font-size: 0.74rem;
+}
+
+.tile[aria-pressed="true"] .item-price-now,
+.album-card.is-selected .item-price-now {
+  color: var(--team-solid-ink, var(--lime));
+}
+
+.tile[aria-pressed="true"] .item-price.is-quote,
+.album-card.is-selected .item-price.is-quote {
+  color: var(--team-solid-muted, #d5e4d2);
+}
+
+.legend-card.is-single.is-selected .item-price-now,
+.rarity[aria-pressed="true"] .item-price-now,
+.rarity-group .item-price-now {
+  color: var(--lime);
+}
+
+.legend-card.is-single.is-selected .item-price.is-quote,
+.rarity[aria-pressed="true"] .item-price.is-quote,
+.rarity-group .item-price.is-quote {
+  color: #e6dcf7;
+}
+
+/* Linha de lista (StickerRow / Review / Summary / SearchDialog) */
+.item-price.is-inline {
+  margin-top: 2px;
+  font-size: 0.82rem;
+}
+
+/* Pílulas de cor das Legends */
+.item-price.is-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.legend-variant-label:has(.item-price) {
+  flex-wrap: wrap;
+  row-gap: 1px;
+  padding-block: 3px;
+  white-space: normal;
+}
+
+.legend-variant-label .item-price.is-pill {
+  flex-basis: 100%;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.legend-variant[aria-pressed="true"] .item-price-now {
+  color: inherit;
+}
+
+/* Cartões de Álbuns e Coleções */
+.album-offer-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 6px;
+}
+
+.item-price.is-album .item-price-now {
+  font-family: var(--ac-font-display);
+  font-size: 1.2rem;
+  color: var(--forest);
+}
+
+.item-price.is-album.is-quote {
+  font-size: 0.92rem;
+}
+
+/* Subtotais no resumo lateral, barra inferior, revisão e envio */
+.price-subtotal-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-subtotal-line span {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.price-subtotal-line strong {
+  font-family: var(--ac-font-display);
+  font-size: 1.12rem;
+  color: var(--forest);
+}
+
+.price-subtotal-note {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Contraste sobre o cartão verde-escuro (.review-total) no desktop do Passo 2 */
+.review-total .price-subtotal-line {
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+
+.review-total .price-subtotal-line span,
+.review-total .price-subtotal-note {
+  color: #d2e2cf;
+}
+
+.review-total .price-subtotal-line strong {
+  color: var(--lime);
+}
+
+.review-mobile-subtotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-mobile-subtotal span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.review-mobile-subtotal strong {
+  font-family: var(--ac-font-display);
+  font-size: 1.08rem;
+  color: var(--forest);
+}
+
+@media (min-width: 1024px) {
+  .review-mobile-subtotal {
+    display: none;
+  }
+}
+
+.bottom-price-pill {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--ac-font-display);
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest);
+}
+
+.send-price-summary {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.send-price-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.send-price-summary-row strong {
+  font-family: var(--ac-font-display);
+  font-size: 1.18rem;
+  color: var(--forest);
+}

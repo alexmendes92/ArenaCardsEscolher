@@ -1,0 +1,306 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Plus, Upload, X } from 'lucide-react';
+import { AudioRecorder } from './AudioRecorder';
+import { editions, type Edition } from './catalog';
+import { parsePurchaseList } from './purchase-list';
+import { useDialogViewport } from './useDialogViewport';
+import { displayName, stickerLabel } from './photos';
+import { AttachmentList, IntakeOptions } from './RequestMaterials';
+import { filterAttachments, maxFiles, maxNoteLength, type IntakeMethod, type RequestExtras } from './request-extras';
+import type { SelectionEntry, Selection } from './selection';
+import { plural } from './shared';
+import { StickerPhoto } from './StickerPhoto';
+
+function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; existing: File[]; onAdd: (files: File[]) => void }) {
+  const [pending, setPending] = useState<File[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  const inputId = useId();
+  const documents = type === 'documents';
+  return (
+    <div className="sheet-content file-intake">
+      <label className="file-drop" htmlFor={inputId}>
+        <Upload size={20} aria-hidden="true" />
+        <span>{documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}</span>
+        <small>Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total.</small>
+      </label>
+      <input
+        id={inputId}
+        className="file-picker"
+        type="file"
+        multiple={documents}
+        accept={documents ? 'image/*,application/pdf,.pdf' : 'audio/*,.m4a,.weba'}
+        onChange={(event) => {
+          const incoming = Array.from(event.currentTarget.files ?? []);
+          setPending((current) => {
+            const result = filterAttachments(incoming, [...existing, ...current], type);
+            setErrors(result.rejected);
+            return [...current, ...result.files];
+          });
+          event.currentTarget.value = '';
+        }}
+      />
+      {errors.length > 0 && <ul className="intake-error" role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
+      {pending.length > 0 && <>
+        <AttachmentList files={pending} onRemove={(file) => setPending((current) => current.filter((item) => item !== file))} />
+        <button type="button" className="primary" onClick={() => onAdd(pending)}>
+          <Plus size={18} aria-hidden="true" /> Adicionar {plural(pending.length, 'arquivo', 'arquivos')}
+        </button>
+      </>}
+    </div>
+  );
+}
+
+export function IntakeDialog({ feedback, initialMethod, edition, extras, rawList, onRawList, onClose, onCodes, onNote, onFiles, selection, onlyCopy }: {
+  onlyCopy: boolean;
+  selection: Selection;
+  initialMethod: IntakeMethod;
+  edition: Edition;
+  extras: RequestExtras;
+  rawList: string;
+  onRawList: (value: string) => void;
+  feedback?: ReactNode;
+  onClose: () => void;
+  onCodes: (items: SelectionEntry[], unrecognized: string[], review?: boolean) => void;
+  onNote: (note: string) => void;
+  onFiles: (files: File[]) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const navigatedRef = useRef(false);
+  const movedUnrecognizedToNoteRef = useRef(false);
+  const [method, setMethod] = useState(initialMethod);
+  const [codesEdition, setCodesEdition] = useState<Edition>(edition);
+  const [cleared, setCleared] = useState('');
+  const [note, setNote] = useState(extras.note);
+  useDialogViewport();
+  const parse = (value: string, year: Edition) => parsePurchaseList(value, year, selection);
+  const [parsed, setParsed] = useState<ReturnType<typeof parsePurchaseList> | null>(
+    () => rawList.trim() ? parse(rawList, edition) : null,
+  );
+  const units = parsed?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+
+  useEffect(() => {
+    if (method !== 'codes' || parsed || !rawList.trim()) return;
+    const timer = window.setTimeout(() => setParsed(parse(rawList, codesEdition)), 350);
+    return () => window.clearTimeout(timer);
+  }, [method, parsed, rawList, codesEdition]);
+
+  function resolveToken(token: string, year: Edition, code: string, quantity: number) {
+    // Só mover o código sugerido antes do primeiro cabeçalho.
+    const end = rawList.search(/^\s*Copa\s+\d{4}\s*:/im);
+    const prefix = end < 0 ? rawList : rawList.slice(0, end);
+    const literal = token.replace(/[^a-z0-9 ]/gi, char => '\\' + char);
+    const rest = prefix.replace(new RegExp('\\b' + literal + '\\b', 'i'), '');
+    if (rest === prefix) return;
+    const next = rest + (end < 0 ? '' : rawList.slice(end)) + '\nCopa ' + year + ':\n' +
+      (quantity > 1 ? quantity + 'x ' : '') + code;
+    onRawList(next);
+    setParsed(parse(next, codesEdition));
+  }
+
+  useEffect(() => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    navigatedRef.current = false;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  function handleDialogClose() {
+    const opener = openerRef.current;
+    openerRef.current = null;
+    onClose();
+    if (!navigatedRef.current && opener && opener.isConnected) {
+      requestAnimationFrame(() => opener.focus());
+    }
+  }
+
+  function addFiles(files: File[]) {
+    navigatedRef.current = true;
+    dialogRef.current?.close();
+    onFiles(files);
+  }
+
+  function changeCodesEdition(nextEdition: Edition) {
+    setCodesEdition(nextEdition);
+    if (parsed && rawList.trim()) {
+      setParsed(parse(rawList, nextEdition));
+    } else {
+      setParsed(null);
+    }
+  }
+
+  function includeUnrecognizedAsNote(tokens: string[]) {
+    const joined = tokens.join(', ');
+    movedUnrecognizedToNoteRef.current = true;
+    setNote((current) => (current.trim() ? current.trim() + '\n' + joined : joined));
+    setMethod('text');
+  }
+
+  return (
+    <dialog className="sheet intake-dialog" aria-labelledby="intake-title" ref={dialogRef} onClose={handleDialogClose}
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="sheet-head">
+        <div><h2 id="intake-title">Adicionar à lista</h2><p>{method === 'codes' ? 'Escolha a Copa e confira os códigos antes de adicionar.'
+          : method === 'text' ? 'Descreva as figurinhas que procura.'
+          : method === 'audio' ? 'Grave uma mensagem ou escolha um áudio.'
+          : 'Anexe sua lista em foto ou PDF.'}</p></div>
+        <button type="button" className="close" aria-label="Fechar" onClick={() => dialogRef.current?.close()}>
+          <X size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="intake-dialog-options"><IntakeOptions active={method} onSelect={setMethod} onlyCopy={onlyCopy} /></div>
+      {(method === 'documents' || method === 'audio') &&
+        <p className="media-warning">Arquivos ficam nesta aba. Não há leitura automática. Você vai compartilhá-los na conversa com o atendimento.</p>}
+
+      {method === 'codes' && (
+        <form className="sheet-content" onSubmit={(event) => { event.preventDefault(); setParsed(parse(rawList, codesEdition)); }}>
+          <fieldset className="intake-edition">
+            <legend>De qual Copa são os códigos?</legend>
+            <div className="intake-edition-options">
+              {editions.map((year) => (
+                <label key={year} className="intake-edition-pill">
+                  <input
+                    type="radio"
+                    name="intake-edition"
+                    value={year}
+                    checked={codesEdition === year}
+                    onChange={() => changeCodesEdition(year)}
+                  />
+                  <span>Copa {year}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="codes-heading">
+            <label htmlFor="pasted-list">Códigos · Copa {codesEdition}</label>
+            {rawList ? <button type="button" onClick={() => {
+              setCleared(rawList);
+              onRawList('');
+              setParsed(null);
+              document.getElementById('pasted-list')?.focus();
+            }}>Limpar campo</button> : cleared && <button type="button" onClick={() => {
+              onRawList(cleared);
+              setParsed(parse(cleared, codesEdition));
+              setCleared('');
+            }}>Desfazer limpeza</button>}
+          </div>
+          <p className="paste-help" id="paste-help">Cole os códigos que faltam, um por linha ou separados por vírgula. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}.</p>
+          <textarea id="pasted-list" aria-describedby="paste-help" rows={3} spellCheck={false} value={rawList}
+            placeholder="Cole os códigos aqui"
+            onChange={(event) => {
+              const value = event.target.value;
+              setCleared('');
+              onRawList(value);
+              setParsed((event.nativeEvent as InputEvent).inputType === 'insertFromPaste'
+                ? parse(value, codesEdition) : null);
+            }} />
+          {parsed && <div className={'import-status' + (parsed.items.length ? '' : ' is-error')} role="status">
+            <p><strong>{parsed.items.length || !parsed.limits.length ? plural(parsed.items.length, 'código reconhecido', 'códigos reconhecidos') : 'Nenhuma unidade a adicionar'}</strong>
+              {units > 0 && <> · {plural(units, 'unidade', 'unidades')}</>}</p>
+            {parsed.unrecognized.length > 0 && (
+              <p className="unrecognized">
+                Não encontrados ({parsed.unrecognized.length}): {parsed.unrecognized.join(', ')}
+                {parsed.items.length > 0 ? ' — permanecerão no campo para você revisar.' : ''}
+              </p>
+            )}
+            {parsed.limits.length > 0 && <p role="alert">Limite de 99 unidades por item. O excedente não será adicionado: {parsed.limits.join(', ')}.</p>}
+            {parsed.suggestions.map(({ token, edition: year, item }) =>
+              <button className="secondary" key={token + year} type="button" onClick={() => resolveToken(token, year, item.sticker.code, item.quantity)}>
+                Incluir {item.quantity > 1 ? item.quantity + '× ' : ''}{item.sticker.code} da Copa {year}
+              </button>)}
+            {parsed.items.length > 0 && <ul className="chips">{parsed.items.map((item) => (
+              <li key={item.sticker.id}>
+                <StickerPhoto sticker={item.sticker} />
+                <span>{item.sticker.edition} · {stickerLabel(item.sticker)}{item.quantity > 1 ? ' ×' + item.quantity : ''}
+                  <span className="chip-name">{displayName(item.sticker)}</span>
+                  {!!selection[item.sticker.id] && <small className="paste-existing">Já na lista: {selection[item.sticker.id]} · Ficará: {selection[item.sticker.id] + item.quantity}</small>}
+                </span>
+              </li>
+            ))}</ul>}
+            {!parsed.items.length && !parsed.limits.length && <p>Confira se os códigos pertencem à Copa {codesEdition} ou troque a edição acima.</p>}
+          </div>}
+          {parsed?.items.length ? (
+            <div className="intake-actions">
+              <button className="primary" type="button" onClick={() => {
+                navigatedRef.current = true;
+                dialogRef.current?.close();
+                onCodes(parsed.items, parsed.unrecognized, true);
+              }}>Adicionar e revisar <ArrowRight size={18} aria-hidden="true" /></button>
+              <button className="secondary" type="button" onClick={() => {
+                dialogRef.current?.close();
+                onCodes(parsed.items, parsed.unrecognized);
+              }}>
+                Adicionar {plural(parsed.items.length, 'código', 'códigos')} <Plus size={19} aria-hidden="true" />
+              </button>
+              {parsed.unrecognized.length > 0 && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    onCodes(parsed.items, parsed.unrecognized);
+                    setParsed(null);
+                    includeUnrecognizedAsNote(parsed.unrecognized);
+                  }}
+                >
+                  Adicionar e levar pendentes para texto
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="intake-actions">
+              <button className="primary" type="submit" disabled={!rawList.trim() || Boolean(parsed)}>
+                {!rawList.trim() ? 'Cole os códigos para continuar' : parsed ? 'Confira os códigos acima' : 'Conferir códigos'}
+              </button>
+              {parsed && parsed.unrecognized.length > 0 && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => includeUnrecognizedAsNote(parsed.unrecognized)}
+                >
+                  Incluir como texto
+                </button>
+              )}
+            </div>
+          )}
+        </form>
+      )}
+
+      {method === 'text' && feedback}
+      {method === 'text' && (
+        <form className="sheet-content" onSubmit={(event) => {
+          event.preventDefault();
+          navigatedRef.current = true;
+          if (movedUnrecognizedToNoteRef.current) {
+            movedUnrecognizedToNoteRef.current = false;
+            onRawList('');
+          }
+          dialogRef.current?.close();
+          onNote(note.trim());
+        }}>
+          <label htmlFor="intake-note">Sua mensagem</label>
+          <textarea id="intake-note" rows={5} maxLength={maxNoteLength} value={note}
+            placeholder="Ex.: Procuro a figurinha do Neymar da Copa 2018."
+            aria-describedby="intake-note-help" onChange={(event) => setNote(event.target.value)} />
+          <p className="review-note" id="intake-note-help">O texto acompanha sua lista, sem converter o que você escreveu em códigos.</p>
+          <button type="submit" className="primary" disabled={note.trim() === extras.note}>
+            {extras.note ? 'Salvar alterações' : 'Adicionar texto'} <ArrowRight size={19} aria-hidden="true" />
+          </button>
+        </form>
+      )}
+
+      {method === 'documents' && <FileIntake type="documents" existing={extras.files} onAdd={addFiles} />}
+      {method === 'audio' && (
+        <>
+          <div className="sheet-content intake-audio">
+            <AudioRecorder onAdd={(file) => {
+              const result = filterAttachments([file], extras.files, 'audio');
+              if (!result.files.length) return result.rejected[0];
+              addFiles(result.files);
+            }} />
+          </div>
+          <FileIntake type="audio" existing={extras.files} onAdd={addFiles} />
+        </>
+      )}
+    </dialog>
+  );
+}

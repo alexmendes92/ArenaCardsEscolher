@@ -1,0 +1,8 @@
+interface:
+  display_name: "Akita | ArenaCards Escolher"
+  short_description: "Refine o prompt e compare soluções para o Escolher"
+  brand_color: "#0F3527"
+  default_prompt: "Use $akita-arenacards para revisar minha ideia no Escolher. Aplique um precedente do acervo ao código atual, compare alternativas e devolva a recomendação e o prompt melhorado com um caso de sucesso e uma falha a evitar."
+
+policy:
+  allow_implicit_invocation: true

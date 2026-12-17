@@ -1,0 +1,24 @@
+[Unit]
+Description=ArenaCards Escolher - Independent SQLite Prices API
+After=network.target
+
+[Service]
+Type=simple
+User=alex
+Group=antigravity
+WorkingDirectory=/var/workspaces/arenacards-escolher
+Environment=NODE_ENV=production
+Environment=PRICES_HOST=127.0.0.1
+Environment=PRICES_PORT=3202
+Environment=PRICES_DB_PATH=/var/workspaces/arenacards-escolher/data/prices.sqlite
+EnvironmentFile=/etc/arenacards-escolher-prices.env
+ExecStart=/usr/local/bin/node /var/workspaces/arenacards-escolher/dist-server/index.mjs
+ExecStartPost=/bin/sh -c 'for _ in $$(seq 1 40); do /usr/bin/curl -fsS --max-time 1 "http://$${PRICES_HOST:-127.0.0.1}:$${PRICES_PORT:-3202}/api/precos/health" >/dev/null 2>&1 && exit 0; sleep 0.15; done; exit 1'
+TimeoutStopSec=10
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+# Banco SQLite operacional local e backups
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+backups/
+
+# Builds e artefatos locais
+dist/
+dist-server/
+dist-accounts/
+node_modules/
+*.log
+
+# Área de trabalho temporária e dados privados do CRM
+/scratch/
+base_clientes_consolidada.json
+base_clientes_consolidada.csv
+base_clientes_whatsapp_validos.csv
+key.dpapi
+/.arenacards/
+
+/data/*
+!/data/.gitkeep
+/.wrangler/
+/.codex-attachments/
+/dist-commerce/
+/private/
+/imports/
+/coverage/
+/.env*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db*
+*.dump
+*.bak
+*.tar*
+*.zip
+*.csv
+*.pid
+*.local
+*.tsbuildinfo
