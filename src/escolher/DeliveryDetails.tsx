@@ -1,3 +1,5 @@
+import { isPickup, PICKUP_NAME } from './pickup';
+import { recordUX } from './metrics';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { CheckCircle2, Truck } from 'lucide-react';
 import {
@@ -82,6 +84,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
   valueRef.current = value;
   const address = value.address;
   const quote = quoteFor(value, quantity);
+  const pickup = isPickup(quote?.options.find(option => option.id === value.serviceId));
   const addressReady = isCompleteAddress(address);
   const missingAddress = !addressReady;
   const isDeliveryCleared =
@@ -149,6 +152,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
     const controller = new AbortController();
     activeRequest.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 8000);
+    recordUX('delivery_lookup');
     const shipmentQuantity = Math.max(1, quantity);
     setBusy(true);
     setCepError('');
@@ -243,7 +247,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
         <div className="checkout-heading-row">
           <h2 id="delivery-title" tabIndex={-1}><Truck size={20} aria-hidden="true" />Endereço e prazo</h2>
         </div>
-        <p className="review-note">Use o CEP para consultar o prazo. O frete é calculado no atendimento.</p>
+        <p className="review-note">Consulte as opções pelo CEP. O atendimento confirma o frete ou combina a retirada em São Paulo/SP.</p>
       </header>
 
       <div className="delivery-lookup">
@@ -266,19 +270,28 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
       {!busy && quote && (
         <fieldset className="delivery-options">
           <legend>Opções de entrega</legend>
-          <p className="review-note" id="delivery-estimate">Estimativas em dias úteis após a postagem, sujeitas a confirmação.</p>
+          <p className="review-note" id="delivery-estimate">Para envio, os prazos são estimativas em dias úteis após a postagem.</p>
           <div className="delivery-option-list" aria-describedby="delivery-estimate">
             {quote.options.map((option) => (
               <label className="delivery-option" key={option.id}>
                 <input type="radio" name="delivery-option" value={option.id} checked={value.serviceId === option.id}
-                  onChange={() => setValue((previous) => ({ ...previous, serviceId: option.id }))} />
-                <span>{option.name}</span><strong>{formatDays(option.deliveryDays)}</strong>
+                  onChange={() => {
+                    const collect = isPickup(option);
+                    if (collect) recordUX('pickup');
+                    setValue(previous => ({
+                      ...previous, serviceId: option.id,
+                      ...(collect ? { useAddress: false, addressIntent: 'omit' as const } : {}),
+                    }));
+                  }} />
+                <span>{isPickup(option) ? PICKUP_NAME : option.name}</span>
+                <strong>{isPickup(option) ? 'A combinar' : formatDays(option.deliveryDays)}</strong>
               </label>
             ))}
           </div>
         </fieldset>
       )}
 
+      {pickup ? <p role="status" className="review-note">Combine o horário e o local com o atendimento. Seu endereço não será enviado.</p> : <>
       {!value.addressIntent && (value.useAddress || addressReady) && (
         <div className="delivery-selected" role="status">
           <CheckCircle2 size={19} aria-hidden="true" />
@@ -330,6 +343,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
         )}
         {!onConfirmed && <button type="submit" className="secondary delivery-confirm">Confirmar endereço</button>}
       </form>
+      </>}
     </section>
   );
 }

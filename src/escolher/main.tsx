@@ -55,7 +55,7 @@ const AccountDialog = lazy(() =>
   import('./AccountDialog').then((mod) => ({ default: mod.AccountDialog })),
 );
 const onlyCopy = isMercadoLivreChannel(window.location.search);
-const accountsEnabled = !onlyCopy && (import.meta.env.DEV || import.meta.env.VITE_AC_COUNTS_ENABLED === 'true');
+const accountsEnabled = !onlyCopy && !window.location.hostname.endsWith('.pages.dev') && (import.meta.env.DEV || import.meta.env.VITE_AC_COUNTS_ENABLED === 'true');
 
 function App() {
   const [initialStorage] = useState(() => {
@@ -83,6 +83,16 @@ function App() {
   const [intakeMethod, setIntakeMethod] = useState<IntakeMethod | null>(initial.paste ? 'codes' : null);
   const [intakeEdition, setIntakeEdition] = useState<Edition | null>(null);
   const [extras, setExtras] = useState(emptyExtras);
+  const hasLocalFiles = extras.files.length > 0;
+  useEffect(() => {
+    if (!hasLocalFiles) return;
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [hasLocalFiles]);
   const [delivery, setDelivery] = useState(emptyDelivery);
   const [submitted, setSubmitted] = useState<SubmittedOrder | null>(null);
   const [announcement, setAnnouncement] = useState('');

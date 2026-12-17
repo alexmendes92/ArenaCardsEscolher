@@ -31,8 +31,7 @@ export async function onRequestPost({ request }: { request: Request }) {
   }
   const { toCep, quantity } = body;
   const forwardHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
-  const clientIp = request.headers.get('CF-Connecting-IP');
-  if (clientIp) forwardHeaders['X-Forwarded-For'] = clientIp;
+  // O IP é determinado na origem pelo proxy confiável, nunca por X-Forwarded-For do cliente.
 
   try {
     const upstream = await fetch(quoteUrl, {

@@ -295,3 +295,23 @@ test('relay opt-in: só recibo válido confirma; resposta ambígua exige revisã
   assert.equal(mock.mock.calls.length,2);
   assert.equal(db.prepare("SELECT external_id FROM requests WHERE state='sent'").get()?.external_id,'dest');
 });
+
+test('contato: retirada não persiste endereço, prazo, nome de arquivo ou serviço inventado', async t => {
+  const db = openStore(':memory:');
+  t.after(() => db.close());
+  const app = commerce(db);
+  for (const delivery of [
+    { serviceId: 'retirada', deliveryDays: 3 },
+    ...[0, 181, -1, '2'].map(deliveryDays => ({ serviceId: 'pac', deliveryDays })),
+  ]) assert.equal((await post(app, { ...data, delivery })).status, 400);
+  const res = await post(app, {
+    ...data, attachmentNames: ['documento-privado.pdf'],
+    delivery: { serviceId: 'retirada', deliveryDays: 0, cep: '01310100', addressText: 'Paulista', serviceName: 'injetado' },
+  });
+  assert.ok(res.ok);
+  const row = db.prepare('SELECT payload FROM requests').get()!;
+  const stored = JSON.parse(String(row.payload));
+  assert.deepEqual(stored.delivery, { serviceId: 'retirada', serviceName: 'Retirada presencial em São Paulo/SP · A combinar' });
+  assert.deepEqual(stored.attachmentNames, ['Anexo local 1']);
+  assert.doesNotMatch(String(row.payload), /privado|Paulista|01310100|injetado/);
+});

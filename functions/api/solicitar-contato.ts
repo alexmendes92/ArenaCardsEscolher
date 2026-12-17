@@ -72,15 +72,15 @@ export async function onRequestPost({ request }: { request: Request }) {
       .filter((name): name is string => typeof name === 'string')
       .map((name) => name.trim().slice(0, 120))
       .filter(Boolean)
-      .slice(0, 8);
+      .slice(0, 8)
+      .map((_, index) => `Anexo local ${index + 1}`);
   }
   if (typeof body.idempotencyKey === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(body.idempotencyKey)) {
     payload.idempotencyKey = body.idempotencyKey;
   }
 
   const forwardHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
-  const clientIp = request.headers.get('CF-Connecting-IP');
-  if (clientIp) forwardHeaders['X-Forwarded-For'] = clientIp;
+  // O IP é determinado na origem pelo proxy confiável, nunca por X-Forwarded-For do cliente.
 
   try {
     const upstream = await fetch(requestUrl, {

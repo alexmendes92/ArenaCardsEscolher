@@ -79,8 +79,9 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
   outline-offset: 2px;
 }
 .shell { width: min(100% - 32px, 1040px); margin-inline: auto; }
-.sr-only, .skip:not(:focus) { clip-path: inset(50%); position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-.skip:focus { position: absolute; z-index: 10; padding: 12px; background: var(--lime); color: var(--forest); font-weight: 700; }
+.sr-only { clip-path: inset(50%); position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 16px; min-height: 44px; border-radius: 8px; background: var(--lime); color: var(--forest); font-weight: 700; }
+.skip:not(:focus) { transform: translateY(calc(-100% - 16px)); }
 html:has(.bottom-bar.is-visible, .step-footer) { scroll-padding-bottom: var(--bar-h); }
 
 /* Topo */

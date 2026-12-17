@@ -98,7 +98,7 @@ export function ReviewStep({
             <p>{extras.note}</p>
           </div>}
           {extras.files.length > 0 && <AttachmentList files={extras.files} onRemove={removeAttachment} />}
-          <p className="review-note">Texto e arquivos ficam nesta aba. Nada é enviado nesta etapa.</p>
+          <p className="review-note">Texto e arquivos ficam só nesta aba. Recarregar ou fechar a página apaga esses dados. Os arquivos devem ser enviados na conversa.</p>
         </section>
   );
 
@@ -113,8 +113,11 @@ export function ReviewStep({
         onBack={() => journey.select(2)}
         onNext={onNext}
       >
+        {copyStatus === 'manual' && <p className="store-note" role="status">
+          Cópia automática indisponível. Use Ctrl+C, ⌘+C ou toque e segure o texto para copiar.
+        </p>}
         {journey.message && (
-          <textarea className="journey-copy" aria-label="Mensagem para copiar" readOnly
+          <textarea id="manual-list-copy" className="journey-copy" aria-label="Mensagem para copiar" readOnly
             value={journey.message} rows={8} onFocus={event => event.currentTarget.select()} />
         )}
       </JourneyPage>

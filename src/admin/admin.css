@@ -861,3 +861,11 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
   .admin-shell .admin-kpi span { font-size: .72rem; }
   .admin-shell .admin-table-wrap.is-scroll { max-height: none; }
 }
+
+.admin-publication {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 16px; margin-block: 16px; padding: 16px; border-radius: 12px;
+  color: #663700; background: #fff3d0; border: 1px solid #986212;
+}
+.admin-publication p { margin: 4px 0 0; }
+.admin-publication .admin-btn { min-height: 44px; }

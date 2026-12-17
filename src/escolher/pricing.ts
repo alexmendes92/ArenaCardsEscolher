@@ -130,15 +130,16 @@ export function summarizeSelectionPricing(
   };
 }
 
-export function formatDirectPriceFooter(summary: SelectionPriceSummary): string {
+export function formatDirectPriceFooter(summary: SelectionPriceSummary, pickup = false): string {
+  const note = pickup ? 'retirada a combinar, a confirmar no atendimento' : 'frete a calcular, a confirmar no atendimento';
   if (!summary.hasAnyPriced && summary.quoteOnlyItems === 0) return '';
   if (!summary.hasAnyPriced) {
-    return 'Valores sob consulta (frete a calcular, a confirmar no atendimento).';
+    return `Valores sob consulta (${note}).`;
   }
   const formatted = formatPriceBrl(summary.pricedSubtotalCents);
   if (summary.quoteOnlyItems > 0) {
     const label = summary.quoteOnlyItems === 1 ? '1 item sob consulta' : `${summary.quoteOnlyItems} itens sob consulta`;
-    return `Subtotal estimado: ${formatted} + ${label} (frete a calcular, a confirmar no atendimento).`;
+    return `Subtotal estimado: ${formatted} + ${label} (${note}).`;
   }
-  return `Subtotal estimado: ${formatted} (frete a calcular, a confirmar no atendimento).`;
+  return `Subtotal estimado: ${formatted} (${note}).`;
 }

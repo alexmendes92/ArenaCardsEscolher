@@ -1,3 +1,4 @@
+import { PICKUP_ID, PICKUP_LABEL } from '../../../src/escolher/pickup';
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { isIP } from 'node:net';
@@ -145,14 +146,19 @@ function sanitizeDelivery(
       ? sanitizeSingleLine(obj.serviceName).slice(0, 120) || undefined
       : undefined;
 
+  if (serviceId === PICKUP_ID) {
+    if (obj.deliveryDays !== undefined && obj.deliveryDays !== 0) return { ok: false };
+    return { ok: true, value: { serviceId: PICKUP_ID, serviceName: PICKUP_LABEL } };
+  }
   const deliveryDays =
     typeof obj.deliveryDays === "number" &&
     Number.isInteger(obj.deliveryDays) &&
-    obj.deliveryDays >= 0 &&
+    obj.deliveryDays >= 1 &&
     obj.deliveryDays <= 180
       ? obj.deliveryDays
       : undefined;
 
+  if (obj.deliveryDays !== undefined && deliveryDays === undefined) return { ok: false };
   if (
     cep === undefined &&
     addressText === undefined &&
@@ -184,7 +190,7 @@ function sanitizeAttachmentNames(rawNames: unknown): string[] | null {
     if (result.length >= MAX_ATTACHMENTS) break;
     if (typeof entry !== "string") continue;
     const clean = sanitizeSingleLine(entry).slice(0, MAX_ATTACHMENT_NAME_LENGTH);
-    if (clean) result.push(clean);
+    if (clean) result.push(`Anexo local ${result.length + 1}`);
   }
   return result;
 }

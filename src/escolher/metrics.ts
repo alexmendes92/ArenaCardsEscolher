@@ -3,7 +3,7 @@ import type { UXEvent } from './events';
 
 const seen = new Set<UXEvent>();
 const enabled = import.meta.env.VITE_AC_UX_METRICS === 'true' && typeof window !== 'undefined' &&
-  !isMercadoLivreChannel(window.location.search);
+  !window.location.hostname.endsWith('.pages.dev') && !isMercadoLivreChannel(window.location.search);
 
 export function recordUX(event: UXEvent) {
   if (!enabled || seen.has(event) || isMercadoLivreChannel(window.location.search)) return;

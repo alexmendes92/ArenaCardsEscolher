@@ -245,8 +245,8 @@ test('P0-5 Canal direto: payload preserva id/rarity/cor sem valores fictícios, 
   const sendSource = readFileSync(new URL('../src/escolher/SendStep.tsx', import.meta.url), 'utf8');
   assert.match(sendSource, /MAX_DIRECT_MESSAGE_LENGTH/);
   assert.match(sendSource, /DIRECT_REQUEST_TIMEOUT_MS/);
-  assert.match(sendSource, /if \(timedOut\)/);
-  assert.match(sendSource, /onClick=\{\(\) => onCopy\(message\)\}/);
+  assert.match(sendSource, /timedOut\s*\|\|\s*!controller\.signal\.aborted\)\s*uncertainSubmission\(\)/);
+  assert.match(sendSource, /onCopy\(message\)/);
 });
 
 test('P0-6 Acessibilidade: SearchDialog e IntakeDialog restauram foco ao fechar sem navegação', () => {

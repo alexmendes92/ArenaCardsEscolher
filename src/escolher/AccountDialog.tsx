@@ -146,7 +146,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 } else {
                   await request('solicitar', 'POST', { phone });
                   setMessage(
-                    'Solicitação registrada. O atendimento enviará o código pelo WhatsApp após a conferência.'
+                    'Solicitação registrada. Após conferir os dados, o atendimento poderá enviar um código pelo WhatsApp. Você pode continuar a cotação sem esperar.'
                   );
                   setHasCode(true);
                 }
@@ -230,6 +230,9 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 <LogOut size={16} /> Sair
               </button>
             </div>
+            <p className="account-scope-note">
+              Sua conta guarda seus dados e até 20 endereços. A lista não é sincronizada com a conta. Ela fica neste navegador se o armazenamento estiver disponível.
+            </p>
             <h3>Endereços</h3>
             {profile.legacyAddress && (
               <div className="account-location">
@@ -417,8 +420,11 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
           </form>
         )}
         {message && <p role="status">{message}</p>}
+        {!profile && hasCode && message && (
+          <button type="button" disabled={busy} onClick={onClose}>Continuar cotação sem entrar</button>
+        )}
         {error && <p role="alert">{error}</p>}
-        {!profile && <button onClick={close}>Continuar sem entrar</button>}
+        {!profile && !(hasCode && message) && <button onClick={close}>Continuar sem entrar</button>}
       </fieldset>
     </dialog>
   );

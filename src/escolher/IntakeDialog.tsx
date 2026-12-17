@@ -22,7 +22,7 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
       <label className="file-drop" htmlFor={inputId}>
         <Upload size={20} aria-hidden="true" />
         <span>{documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}</span>
-        <small>Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total.</small>
+        <small>Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total. Ficam só nesta aba. Recarregar ou fechar a página remove os anexos.</small>
       </label>
       <input
         id={inputId}

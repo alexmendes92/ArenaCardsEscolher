@@ -8,7 +8,8 @@ const contract = 'server/accounts/README.md';
 const documents = [
   'catalog/README.md', 'docs/servicos.md', 'docs/deploy.md', 'README.md', 'AGENTS.md', 'GEMINI.md', '.agents/skills/akita-arenacards/references/arena.md',
   'docs/manutencao.md', 'docs/plano-acesso-whatsapp-crm.md', 'docs/plano-evolucao-funil.md',
-  'docs/arquitetura-escala-web-apk.md', 'docs/visao-geral-do-sistema.md', contract,
+  'docs/arquitetura-escala-web-apk.md', 'docs/visao-geral-do-sistema.md',
+  'docs/service-blueprint.md', contract,
 ];
 const scripts = new Set(Object.keys(JSON.parse(read('package.json')).scripts));
 const errors = [];
@@ -20,6 +21,7 @@ for (const file of documents) {
   for (const [index, line] of lines.entries()) {
     const at = file + ':' + (index + 1);
     for (const [, href] of line.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^https?:\/\/(?:www\.)?google\.com\/search\?/i.test(href)) errors.push(at + ': substitua a busca por um link direto');
       if (/^(?:[a-z]+:|#|\/)/i.test(href)) continue;
       const target = decodeURIComponent(href.split(/[?#]/, 1)[0]);
       const dest = resolve(app, dirname(file), target);

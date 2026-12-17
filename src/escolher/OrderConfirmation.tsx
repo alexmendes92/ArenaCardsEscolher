@@ -54,7 +54,7 @@ export function OrderConfirmationCard({
             Recebemos sua lista!
           </h2>
           <p className="confirmation-lead">
-            Entraremos em contato pelo WhatsApp informado para confirmar estoque, valores, frete e pagamento. Nenhuma cobrança foi feita.
+            Entraremos em contato pelo WhatsApp informado para confirmar estoque, valores, entrega ou retirada e pagamento. Não houve cobrança nem reserva.
           </p>
           {submitted.deduplicated && (
             <p className="confirmation-note">
@@ -92,7 +92,7 @@ export function OrderConfirmationCard({
                 <h3 id="confirmation-files-title">Anexos locais ({files.length})</h3>
               </div>
               <p className="review-note">
-                Seus anexos ({files.length}) não foram enviados junto com o formulário. Baixe-os se precisar e envie na conversa quando chamarmos no WhatsApp.
+                Seus anexos ({files.length}) ficam apenas na memória desta aba e não foram enviados com o formulário. Baixe-os antes de fechar a página para enviar quando chamarmos no WhatsApp.
               </p>
               <AttachmentList files={files} download />
             </section>

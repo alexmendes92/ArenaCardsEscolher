@@ -50,6 +50,7 @@ test('formatação e validação de CEP, telefone e opções de entrega', () => 
       success: true,
       cep: '01310100',
       options: [
+        { id: 'retirada', name: 'Retirada em Balcão', service: 'BALCAO', deliveryDays: 0 },
         { id: 'pac', name: 'PAC', service: '03298', deliveryDays: 7 },
         { id: 'sedex', name: 'SEDEX', service: '03220', deliveryDays: 2 },
         { id: 'invalid', name: 'Bad', service: '000', deliveryDays: 0 },
@@ -59,7 +60,7 @@ test('formatação e validação de CEP, telefone e opções de entrega', () => 
   );
   assert.deepEqual(
     options.map((item) => item.id),
-    ['sedex', 'pac'],
+    ['retirada', 'sedex', 'pac'],
   );
 
   const draft: DeliveryDraft = {
@@ -80,6 +81,16 @@ test('formatação e validação de CEP, telefone e opções de entrega', () => 
     quote: { cep: '01310100', quantity: 3, options },
     serviceId: 'sedex',
   };
+
+  const pickup = { ...draft, serviceId: 'retirada' };
+  const pickupLabel = 'Retirada presencial em São Paulo/SP · A combinar';
+  assert.deepEqual(buildDeliveryPayload(pickup, 3), {
+    payload: { serviceId: 'retirada', serviceName: pickupLabel }, summary: pickupLabel,
+  });
+  const pickupMessage = formatDirectRequest('Lista teste', pickup, 3);
+  assert.ok(pickupMessage.includes(pickupLabel));
+  assert.doesNotMatch(pickupMessage, /CEP|01310|Paulista|postagem|dia[s]? úteis|endereço/i);
+  assert.equal(buildDeliveryPayload({ ...pickup, addressIntent: 'omit', useAddress: false }, 4).payload?.serviceId, undefined);
 
   assert.ok(quoteFor(draft, 3));
   assert.equal(quoteFor(draft, 4), null);
@@ -202,4 +213,19 @@ test('anexos, resumos e compliance textual em request-extras', () => {
   assert.equal(sendSource.includes("behavior: 'instant'"), false);
   assert.match(sendSource, /MAX_DIRECT_ORDER_ITEMS/);
   assert.match(sendSource, /canShareFilesSafely/);
+});
+
+test('retirada exige cotação real e identificação exata; frete nunca aceita prazo zero', () => {
+  const cep = '01310100';
+  const pickup = { id: 'retirada', service: 'BALCAO', name: 'Balcão', deliveryDays: 0 };
+  const pac = { id: 'pac', service: '03298', name: 'PAC', deliveryDays: 7 };
+  const quote = { success: true, cep, options: [pickup, pac] };
+  for (const invalid of [{ fallback: true }, { success: false }, { cep: '01111111' }]) {
+    assert.deepEqual(readDeliveryOptions({ ...quote, ...invalid }, cep), []);
+  }
+  assert.deepEqual(readDeliveryOptions({ ...quote, options: [
+    { ...pickup, id: 'pac' }, { ...pickup, service: '03298' }, { ...pickup, deliveryDays: 1 },
+    ...[0, -1, 0.5, 181, '2', null, undefined].map(deliveryDays => ({ ...pac, deliveryDays })),
+  ] }, cep), []);
+  assert.equal(readDeliveryOptions({ ...quote, options: [pac, pickup, pickup, pac] }, cep).length, 2);
 });

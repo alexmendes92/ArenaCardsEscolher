@@ -1,3 +1,4 @@
+import { isPickup, PICKUP_ID, PICKUP_LABEL, PICKUP_NAME, PICKUP_SERVICE } from './pickup';
 export type Address = {
   cep: string;
   street: string;
@@ -70,7 +71,12 @@ export function readDeliveryOptions(value: unknown, cep: string): DeliveryOption
     if (!value || typeof value !== 'object') continue;
     const { id, name, service, deliveryDays } = value as Partial<DeliveryOption>;
     if (typeof id !== 'string' || typeof name !== 'string' || typeof service !== 'string' ||
-      typeof deliveryDays !== 'number' || !Number.isInteger(deliveryDays) || deliveryDays < 1) continue;
+      typeof deliveryDays !== 'number' || !Number.isInteger(deliveryDays) || !id.trim() || !name.trim() || !service.trim() || options.has(id)) continue;
+    if (id === PICKUP_ID || service === PICKUP_SERVICE) {
+      if (isPickup({ id, service, deliveryDays })) options.set(id, { id, name: PICKUP_NAME, service, deliveryDays });
+      continue;
+    }
+    if (deliveryDays < 1 || deliveryDays > 180) continue;
     options.set(id, { id, name, service, deliveryDays });
   }
   return [...options.values()].sort((a, b) => a.deliveryDays - b.deliveryDays);
@@ -122,6 +128,9 @@ export function buildDeliveryPayload(delivery: DeliveryDraft, count: number) {
   const cepDigits = digits(address.cep);
   const cepValid = cepDigits.length === 8 && cepDigits !== rejectedCep;
   const option = quoteFor(delivery, count)?.options.find((item) => item.id === serviceId);
+  if (isPickup(option)) {
+    return { payload: { serviceId: PICKUP_ID, serviceName: PICKUP_LABEL }, summary: PICKUP_LABEL };
+  }
   const addressText = delivery.addressIntent ? '' : formatConfirmedAddress(address, useAddress);
 
   const payload: {
@@ -230,7 +239,7 @@ export function formatDirectRequest(
   const cep = digits(address.cep);
   const zip = cep.length === 8 && cep !== draft.rejectedCep ? 'CEP: ' + address.cep : '';
   const addressSummary = draft.addressIntent ? '' : formatConfirmedAddress(address, useAddress);
-  const delivery = [
+  const delivery = isPickup(option) ? PICKUP_LABEL : [
     zip,
     addressSummary,
     option && 'Opção de envio: ' + option.name + ' (' + formatDays(option.deliveryDays) + ' após a postagem, a confirmar)',

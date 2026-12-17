@@ -6,7 +6,10 @@ import type {
   PricingStatus,
 } from '../../server/db/types';
 
+import type { SnapshotStatus } from '../../server/db/snapshot-publisher';
+
 export interface OverviewResponse {
+  snapshot: SnapshotStatus;
   settings: AppSettingsState;
   totals: {
     totalItems: number;
@@ -97,9 +100,12 @@ export const adminApi = {
       body: JSON.stringify({ password, actor }),
     }),
   logout: () => requestJson<{ success: boolean }>('/api/admin/precos/logout', { method: 'POST', body: '{}' }),
+  publishSnapshot: () => requestJson<{ snapshot: SnapshotStatus }>('/api/admin/precos/snapshot', {
+    method: 'POST', body: '{}',
+  }),
   overview: () => requestJson<OverviewResponse>('/api/admin/precos/overview'),
   togglePublicPrices: (showPublicPrices: boolean, reason: string) =>
-    requestJson<{ success: boolean; settings: AppSettingsState }>('/api/admin/precos/settings', {
+    requestJson<{ success?: boolean; saved?: boolean; snapshot: SnapshotStatus; settings: AppSettingsState }>('/api/admin/precos/settings', {
       method: 'PATCH',
       body: JSON.stringify({ showPublicPrices, reason }),
     }),
@@ -107,7 +113,7 @@ export const adminApi = {
     ruleId: number,
     payload: { priceCents: number; compareAtCents: number | null; costCents: number | null; reason: string },
   ) =>
-    requestJson<{ success: boolean; rule: PriceRuleWithStats }>(`/api/admin/precos/rules/${ruleId}`, {
+    requestJson<{ success?: boolean; saved?: boolean; snapshot: SnapshotStatus; rule: PriceRuleWithStats }>(`/api/admin/precos/rules/${ruleId}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
@@ -126,7 +132,7 @@ export const adminApi = {
       reason?: string;
     },
   ) =>
-    requestJson<{ success: boolean; item: CatalogItemRecord }>(
+    requestJson<{ success?: boolean; saved?: boolean; snapshot: SnapshotStatus; item: CatalogItemRecord }>(
       `/api/admin/precos/items/${encodeURIComponent(id)}`,
       {
         method: 'PATCH',
@@ -141,7 +147,7 @@ export const adminApi = {
       body: JSON.stringify({ csv }),
     }),
   applyCsv: (csv: string, reason: string) =>
-    requestJson<{ success: boolean; appliedCount: number; unchangedCount: number }>(
+    requestJson<{ success?: boolean; saved?: boolean; snapshot: SnapshotStatus; appliedCount: number; unchangedCount: number }>(
       '/api/admin/precos/import.csv',
       {
         method: 'POST',

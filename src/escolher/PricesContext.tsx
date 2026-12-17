@@ -39,7 +39,6 @@ function shouldRevalidateLivePrices(): boolean {
   if (new URLSearchParams(window.location.search).get('precos') === 'live') return true;
   const host = window.location.hostname.toLowerCase();
   if (!host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return false;
-  if (host.endsWith('.pages.dev')) return false;
   return true;
 }
 
@@ -54,6 +53,7 @@ export function PricesProvider({ onlyCopy, children }: { onlyCopy: boolean; chil
     if (onlyCopy) return;
     let cancelled = false;
     const snapshotController = new AbortController();
+    const snapshotTimeout = window.setTimeout(() => snapshotController.abort(), LIVE_PRICES_TIMEOUT_MS);
     let liveController: AbortController | null = null;
     let liveTimeoutId: number | undefined;
 
@@ -80,7 +80,7 @@ export function PricesProvider({ onlyCopy, children }: { onlyCopy: boolean; chil
       // 1. Snapshot estático primeiro (offline-first, instantâneo e sem 404 em preview/Pages).
       let loadedSnapshot = false;
       try {
-        const snap = await fetch('/precos.snapshot.json', { signal: snapshotController.signal });
+        const snap = await fetch('/precos.snapshot.json', { cache: 'no-store', signal: snapshotController.signal });
         if (snap.ok) {
           const data: unknown = await snap.json();
           if (!cancelled && isValidPublicPricesPayload(data)) {
@@ -92,9 +92,10 @@ export function PricesProvider({ onlyCopy, children }: { onlyCopy: boolean; chil
         // Snapshot indisponível: tenta API viva se aplicável.
       }
 
+      window.clearTimeout(snapshotTimeout);
       if (cancelled) return;
       // 2. Em produção com backend /api/precos (ou quando snapshot falhou), revalida com timeout curto.
-      if (shouldRevalidateLivePrices() || !loadedSnapshot) {
+      if (!window.location.hostname.toLowerCase().endsWith('.pages.dev') && (shouldRevalidateLivePrices() || !loadedSnapshot)) {
         await fetchLivePrices();
       }
     }
@@ -102,6 +103,7 @@ export function PricesProvider({ onlyCopy, children }: { onlyCopy: boolean; chil
     void loadOfflineFirst();
     return () => {
       cancelled = true;
+      window.clearTimeout(snapshotTimeout);
       snapshotController.abort();
       window.clearTimeout(liveTimeoutId);
       liveController?.abort();

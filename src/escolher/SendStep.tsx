@@ -1,3 +1,4 @@
+import { PICKUP_ID } from './pickup';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { AlertCircle, ArrowRight, Check, ChevronDown, Copy, ListChecks, UserRound, MessageCircle, Paperclip, Plus, Send, Share2, ShieldCheck } from 'lucide-react';
@@ -158,23 +159,26 @@ export function SendStep({
   const editionsSummary = mixedEditions ? ' · ' + formatEditionList(entries) : '';
   const nameOk = delivery.name.trim().length > 1;
   const phoneOk = validPhone(delivery.phone);
+  useEffect(() => {
+    if (!onlyCopy && nameOk && phoneOk) recordUX('contact_valid');
+  }, [onlyCopy, nameOk, phoneOk]);
   const prices = usePrices();
   const priceSummary = useMemo(
     () => (onlyCopy ? { pricedSubtotalCents: 0, pricedUnits: 0, quoteOnlyUnits: 0, quoteOnlyItems: 0, hasAnyPriced: false } : prices.summarize(entries)),
     [onlyCopy, prices, entries],
   );
+  const { payload: deliveryPayload, summary: deliverySummary } = useMemo(
+    () => buildDeliveryPayload(delivery, count),
+    [delivery, count],
+  );
   const priceFooter = useMemo(
-    () => (!onlyCopy && prices.enabled ? formatDirectPriceFooter(priceSummary) : ''),
-    [onlyCopy, prices.enabled, priceSummary],
+    () => (!onlyCopy && prices.enabled ? formatDirectPriceFooter(priceSummary, deliveryPayload?.serviceId === PICKUP_ID) : ''),
+    [onlyCopy, prices.enabled, priceSummary, deliveryPayload?.serviceId],
   );
   const oversized = request.length > MAX_DIRECT_MESSAGE_LENGTH || entries.length > MAX_DIRECT_ORDER_ITEMS;
   const message = useMemo(
     () => (onlyCopy || oversized ? request : formatDirectRequest(request, delivery, count, priceFooter)),
     [onlyCopy, oversized, request, delivery, count, priceFooter],
-  );
-  const { payload: deliveryPayload, summary: deliverySummary } = useMemo(
-    () => buildDeliveryPayload(delivery, count),
-    [delivery, count],
   );
   const attachmentNames = files.map((_, index) => `Anexo local ${index + 1}`);
   const primaryEdition: Edition = entries[0]?.sticker.edition ?? edition;
@@ -229,6 +233,11 @@ export function SendStep({
     return false;
   }
 
+  function uncertainSubmission() {
+    recordUX('submit_failed');
+    setSubmitError('Não recebemos o protocolo. A cotação pode ter sido registrada. Tente novamente sem alterar os dados. Se usar o WhatsApp, peça para verificar a solicitação anterior.');
+  }
+
   async function submitDirectRequest() {
     if (onlyCopy || submitting) return;
     if (!validateContact()) return;
@@ -268,6 +277,7 @@ export function SendStep({
       timedOut = true;
       controller.abort();
     }, DIRECT_REQUEST_TIMEOUT_MS);
+    recordUX('submit_attempt');
     setSubmitting(true);
     setSubmitError('');
 
@@ -313,7 +323,7 @@ export function SendStep({
         onAnnounce(
           'Cotação registrada com sucesso. Protocolo #' +
             confirmed.protocol +
-            '. Entraremos em contato pelo WhatsApp informado para finalizar a compra.',
+            '. O atendimento verifica estoque e valores pelo WhatsApp.',
         );
         window.requestAnimationFrame(() => {
           window.scrollTo({ top: 0, behavior: 'auto' });
@@ -322,17 +332,17 @@ export function SendStep({
         return;
       }
 
+      if (response.ok || response.status >= 500 || response.status === 408) {
+        uncertainSubmission();
+        return;
+      }
+      recordUX('submit_failed');
       const apiError = typeof data?.error === 'string' && data.error.trim()
         ? data.error.trim()
         : 'Não foi possível registrar sua cotação agora. Tente novamente ou use uma das opções abaixo.';
       setSubmitError(apiError);
     } catch {
-      if (timedOut) {
-        setSubmitError('A solicitação demorou mais que o esperado. Tente novamente ou use uma das opções abaixo.');
-        return;
-      }
-      if (controller.signal.aborted) return;
-      setSubmitError('Não foi possível registrar sua cotação agora. Tente novamente ou use uma das opções abaixo.');
+      if (timedOut || !controller.signal.aborted) uncertainSubmission();
     } finally {
       window.clearTimeout(timeoutId);
       if (requestAbortRef.current === controller) {
@@ -400,7 +410,7 @@ export function SendStep({
         title="Confira a entrega"
         hint="Você pode preencher os dados agora ou seguir para o envio."
         back="Voltar aos detalhes"
-        next={delivery.addressIntent === 'editing' ? 'Confirmar endereço e continuar' : delivery.useAddress ? 'Conferir envio' : 'Continuar sem endereço'}
+        next={delivery.addressIntent === 'editing' ? 'Confirmar endereço e continuar' : deliveryPayload?.serviceId === PICKUP_ID ? 'Conferir retirada' : delivery.useAddress ? 'Conferir envio' : 'Continuar sem endereço'}
         nextForm={delivery.addressIntent === 'editing' ? 'delivery-address' : undefined}
         onBack={() => journey.select(3)}
         onNext={() => {
@@ -493,7 +503,8 @@ export function SendStep({
                 </div>
                 <p className="price-subtotal-note">
                   {priceSummary.quoteOnlyItems > 0 && priceSummary.hasAnyPriced
-                    ? `+ ${priceSummary.quoteOnlyItems} ${priceSummary.quoteOnlyItems === 1 ? 'item' : 'itens'} sob consulta · frete calculado no atendimento`
+                    ? `+ ${priceSummary.quoteOnlyItems} ${priceSummary.quoteOnlyItems === 1 ? 'item' : 'itens'} sob consulta · ${deliveryPayload?.serviceId === PICKUP_ID ? 'retirada a combinar' : 'frete calculado no atendimento'}`
+                    : deliveryPayload?.serviceId === PICKUP_ID ? 'Retirada a combinar · valores confirmados no WhatsApp'
                     : 'Frete a calcular · valores confirmados no WhatsApp'}
                 </p>
               </section>
@@ -530,14 +541,14 @@ export function SendStep({
                       {onlyCopy
                         ? 'Use o campo de perguntas ou mensagens. Para ver o prazo, consulte o CEP no anúncio.'
                         : oversized ? 'Copie o texto e cole na conversa com a ArenaCards para pedir sua cotação.'
-                        : 'Você recebe um protocolo agora, sem cobrança. Confirmamos estoque, valores, frete e pagamento pelo WhatsApp.'}
+                        : 'O protocolo confirma o registro, sem cobrança nem reserva. O atendimento verifica estoque, valores e entrega pelo WhatsApp.'}
                     </p>
                   </header>
 
                   {onlyCopy || oversized ? (
                     <button type="button"
                       className={'primary send-cta' + (copied ? ' is-copied' : '')}
-                      onClick={() => onCopy(message)}>
+                      onClick={() => { if (!onlyCopy) recordUX('manual_copy'); onCopy(message); }}>
                       {copied ? <><Check size={19} aria-hidden="true" /> Mensagem copiada</> : <><Copy size={19} aria-hidden="true" /> Copiar mensagem</>}
                     </button>
                   ) : (
@@ -566,7 +577,7 @@ export function SendStep({
                         <p className="send-attachments-note">
                           <Paperclip size={16} aria-hidden="true" />
                           <span>
-                            Seus anexos locais ({files.length}) ficam apenas neste aparelho. Você poderá enviá-los na conversa quando nossa equipe chamar no WhatsApp.
+                            Os arquivos ({files.length}) ficam só nesta aba e não acompanham a cotação. Baixe-os antes de sair e envie-os na conversa pelo WhatsApp.
                           </span>
                         </p>
                       )}
@@ -583,7 +594,7 @@ export function SendStep({
                         <button
                           type="button"
                           className={'secondary' + (copied ? ' is-copied' : '')}
-                          onClick={() => onCopy(message)}
+                          onClick={() => { if (!onlyCopy) recordUX('manual_copy'); onCopy(message); }}
                         >
                           {copied ? <><Check size={18} aria-hidden="true" /> Mensagem copiada</> : <><Copy size={18} aria-hidden="true" /> Copiar mensagem</>}
                         </button>

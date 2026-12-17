@@ -65,6 +65,12 @@ test('summarizeSelectionPricing calcula subtotal misto e formatDirectPriceFooter
   assert.equal(summary.quoteOnlyUnits, 1);
 
   const footer = formatDirectPriceFooter(summary);
+  assert.match(footer, /frete a calcular/);
+  for (const pickupSummary of [summary, { ...summary, quoteOnlyItems: 0 }, { ...summary, hasAnyPriced: false }]) {
+    const pickup = formatDirectPriceFooter(pickupSummary, true);
+    assert.match(pickup, /retirada a combinar/);
+    assert.doesNotMatch(pickup, /frete|postagem|mesmo dia/);
+  }
   assert.match(footer, /Subtotal estimado: R\$\s*24,90 \+ 1 item sob consulta/);
 
   // formatRequest (usado em ?canal=ml) nunca contém preços

@@ -590,6 +590,8 @@ export function PricesAdminApp() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>('rules');
+  const [publishing, setPublishing] = useState(false);
+  const [publicationError, setPublicationError] = useState('');
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [banner, setBanner] = useState<{ kind: 'ok' | 'err'; text: string; id: number } | null>(null);
   const [pendingToggle, setPendingToggle] = useState<boolean | null>(null);
@@ -735,13 +737,13 @@ export function PricesAdminApp() {
     setBanner(null);
     setToggling(true);
     try {
-      await adminApi.togglePublicPrices(
+      const res = await adminApi.togglePublicPrices(
         nextState,
         nextState ? 'Ativado via /admin/precos' : 'Desativado via /admin/precos',
       );
       setPendingToggle(null);
       await loadOverview();
-      notify(
+      if (res.snapshot?.state !== 'pending') notify(
         'ok',
         nextState
           ? 'Preços públicos LIGADOS no canal direto (arenacards.com.br). ?canal=ml permanece 100% oculto.'
@@ -797,7 +799,7 @@ export function PricesAdminApp() {
         setCsvPlan(null);
         setCsvConfirm(false);
         await loadOverview();
-        notify('ok', `CSV aplicado com sucesso: ${res.appliedCount} item(ns) atualizado(s).`);
+        if (res.snapshot?.state !== 'pending') notify('ok', `CSV aplicado com sucesso: ${res.appliedCount} item(ns) atualizado(s).`);
       })
       .catch((err: unknown) => notify('err', err instanceof Error ? err.message : 'Erro ao aplicar CSV.'))
       .finally(() => setCsvBusy('idle'));
@@ -957,6 +959,27 @@ export function PricesAdminApp() {
           </div>
         )}
 
+        {overview?.snapshot?.state === 'pending' && (
+          <section className="admin-publication" role="alert">
+            <div><strong>Preços salvos. Publicação do arquivo pendente.</strong>
+              <p>O site usa o banco atualizado. Não repita a alteração de preço.</p>
+              {publicationError && <p>{publicationError}</p>}
+            </div>
+            <button type="button" className="admin-btn is-primary" disabled={publishing}
+              onClick={async () => {
+                setPublicationError('');
+                setPublishing(true);
+                try {
+                  await adminApi.publishSnapshot();
+                  await loadOverview();
+                } catch (error) {
+                  setPublicationError(error instanceof Error ? error.message : 'Falha ao publicar.');
+                } finally {
+                  setPublishing(false);
+                }
+              }}>{publishing ? 'Publicando…' : 'Publicar novamente'}</button>
+          </section>
+        )}
         <section className="admin-kpis" aria-label="Resumo do catálogo" aria-busy={!overview}>
           {overview
             ? kpis.map((kpi) => (
@@ -1041,9 +1064,9 @@ export function PricesAdminApp() {
                           onSave={async (ruleId, payload) => {
                             setBanner(null);
                             try {
-                              await adminApi.updateRule(ruleId, payload);
+                              const res = await adminApi.updateRule(ruleId, payload);
                               await loadOverview();
-                              notify('ok', `Regra ${rule.code} atualizada com sucesso.`);
+                              if (res.snapshot?.state !== 'pending') notify('ok', `Regra ${rule.code} atualizada com sucesso.`);
                               return true;
                             } catch (err) {
                               notify('err', err instanceof Error ? err.message : 'Erro ao salvar regra.');
@@ -1181,9 +1204,9 @@ export function PricesAdminApp() {
                       onSave={async (id, payload) => {
                         setBanner(null);
                         try {
-                          await adminApi.updateItem(id, payload);
+                          const res = await adminApi.updateItem(id, payload);
                           await Promise.all([loadItems(), loadOverview()]);
-                          notify('ok', `Item ${id} salvo.`);
+                          if (res.snapshot?.state !== 'pending') notify('ok', `Item ${id} salvo.`);
                           return true;
                         } catch (err) {
                           notify('err', err instanceof Error ? err.message : 'Erro ao salvar item.');

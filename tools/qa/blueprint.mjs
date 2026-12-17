@@ -1,0 +1,312 @@
+// Executar a partir da raiz, após instalar as dependências da raiz e de tools/qa.
+// Navegadores usam perfis descartáveis. Nenhuma API real ou sessão de cliente.
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { createServer } from 'vite';
+import { chromium } from 'playwright';
+
+const output = await mkdtemp(join(tmpdir(), 'ac-blueprint-'));
+console.log('QA_DIR=' + output);
+const app = await createServer({
+  configFile: false, envFile: false,
+  server: { host: '127.0.0.1', port: 0, hmr: false },
+  plugins: [{
+    name: 'qa-offline',
+    configureServer(server) {
+      server.middlewares.use('/api/metricas-ux', (_req, res) => { res.statusCode = 204; res.end(); });
+      server.middlewares.use('/fixtures-cdn', (_req, res) => {
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.end('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="200"><rect width="100%" height="100%" fill="#eee"/><text x="22" y="100">Amostra local</text></svg>');
+      });
+    },
+    transform(code, id) {
+      if (id.endsWith('/escolher/photos.ts')) return code.replace('https://imagens.arenacards.com.br', '/fixtures-cdn');
+    },
+  }],
+  define: { 'import.meta.env.VITE_AC_UX_METRICS': '"true"' },
+});
+const prices = {
+  version: 1, generatedAt: '2026-01-01T00:00:00Z', showPublicPrices: true,
+  rules: { base: [800] }, items: { '2026-BRA1': 'base' },
+};
+const options = [
+  { id: 'retirada', service: 'BALCAO', name: 'Retirada', deliveryDays: 0 },
+  { id: 'pac', service: '03298', name: 'PAC', deliveryDays: 5 },
+];
+const profiles = [[390, 844], [1440, 900], [360, 800], [1366, 860]];
+const preview = 'https://preview.pages.dev';
+let base, browser;
+const failures = [];
+
+async function check([width, height], scenario, fn) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const errors = [], requests = [], orders = [], events = [];
+  const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
+  const checkLayout = async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(overflow <= 0, 'Overflow de ' + overflow + 'px');
+  };
+  const shot = async name => {
+    await checkLayout();
+    if (width === 390 || width === 1440) {
+      await page.screenshot({ path: join(output, name + '-' + width + '.jpg'), quality: 78 });
+    }
+  };
+  const go = async query => {
+    await page.goto((scenario === 'pages' ? preview : base) + '/escolher/?' + query, { waitUntil: 'domcontentloaded' });
+  };
+  let pending = true;
+  try {
+    page.setDefaultTimeout(7000);
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text() + ' ' + message.location().url); });
+    await page.addInitScript(scenario => {
+      if (scenario === 'temporary') {
+        Object.defineProperty(window, 'localStorage', { get() { throw new Error('indisponível'); } });
+      } else {
+        localStorage.setItem('arenacards:lista-do-cliente:v1', JSON.stringify({ '2026-BRA1': 1 }));
+      }
+    }, scenario);
+    // Neutraliza o WebSocket de desenvolvimento do Vite, inclusive no host simulado.
+    await page.routeWebSocket('**/*', () => {});
+    await page.route('**/*', async route => {
+      const req = route.request();
+      const { origin, hostname, pathname } = new URL(req.url());
+      const json = (json, status = 200) => route.fulfill({ json, status });
+      if (hostname === 'viacep.com.br') return json({ logradouro: 'Paulista', localidade: 'São Paulo', uf: 'SP' });
+      const pages = origin === preview && scenario === 'pages';
+      if (origin !== base && !pages) {
+        errors.push('Solicitação externa bloqueada: ' + hostname);
+        return route.abort();
+      }
+      if (!pathname.startsWith('/api/') && pathname !== '/precos.snapshot.json') {
+        if (!pages) return route.continue();
+        const url = new URL(req.url());
+        const response = await route.fetch({ url: base + url.pathname + url.search, maxRedirects: 0 });
+        return route.fulfill({ response });
+      }
+      requests.push(pathname);
+      switch (pathname) {
+        case '/precos.snapshot.json': return json(['fallback', 'pages'].includes(scenario) ? {} : prices);
+        case '/api/precos': return json(prices);
+        case '/api/metricas-ux': events.push(req.postDataJSON()); return json({});
+        case '/api/prazo-entrega': return json({ success: true, fallback: scenario === 'fallback', cep: '01310100', options });
+        case '/api/solicitar-contato':
+          orders.push(req.postDataJSON());
+          if (orders.length === 1) {
+            if (width === 390) {
+              // Espera pelo cancelamento do cliente: timeout real de 15 s.
+              await page.waitForEvent('requestfailed', { predicate: request => request === req, timeout: 19000 }).catch(() => {});
+              return route.abort().catch(() => {});
+            }
+            return json({ success: true });
+          }
+          return json({ success: true, id: 'local-id', protocol: 'LOCAL123', deduplicated: true });
+        case '/api/conta/sair': return json({});
+        case '/api/conta/eu': return json({ profile: scenario === 'customer' ? {
+          name: 'Cliente Teste', phone: '11987654321', version: 1,
+          addresses: [{ id: 'a', cep: '01310100', street: 'Paulista', number: '123',
+            complement: '', neighborhood: 'Centro', city: 'São Paulo', uf: 'SP' }],
+        } : null });
+        case '/api/conta/solicitar': return json({}, 202);
+        case '/api/admin/precos/me': return json({ authenticated: true, actor: 'teste' });
+        case '/api/admin/precos/overview':
+          return json({ settings: { showPublicPrices: true, catalogVersion: 1 },
+            totals: { totalItems: 1, pricedItems: 1, quoteOnlyItems: 0, overriddenItems: 0, withCostItems: 0, withPromoItems: 0 },
+            rules: [], snapshot: { state: pending ? 'pending' : 'current' } });
+        case '/api/admin/precos/snapshot': pending = false; return json({ snapshot: { state: 'current' } });
+        default: errors.push('API não prevista: ' + pathname); return json({});
+      }
+    });
+    await fn({ page, go, shot, button, orders, events, requests });
+    await checkLayout();
+    assert.deepEqual(errors, []);
+    console.log('OK', width, scenario);
+  } catch (error) {
+    const detail = await page.locator('body').innerText({ timeout: 1000 }).catch(() => '');
+    console.error('ERRO', width, scenario, error.message.slice(0, 300), errors.slice(0, 2), detail.slice(-300));
+    failures.push([width, scenario]);
+  } finally {
+    await page.close();
+  }
+}
+
+async function delivery({ go, page }) {
+  await go('etapa=enviar&fase=entrega');
+  await page.locator('#delivery-cep').fill('01310100');
+  await page.locator('.delivery-calculate').click();
+}
+
+async function journey(args) {
+  const { page, shot, button, orders, events } = args;
+  await delivery(args);
+  const pickup = page.locator('input[value="retirada"]');
+  await pickup.focus();
+  await pickup.press('Space');
+  assert.ok(await pickup.isChecked());
+  assert.equal(await page.locator('.checkout-disclosure:visible').count(), 0);
+  await shot('retirada');
+  await button('Conferir retirada').click();
+  await page.locator('#checkout-name').fill('Cliente Teste');
+  await page.locator('#checkout-phone').fill('11987654321');
+  const submit = button('Solicitar cotação');
+  assert.ok((await submit.boundingBox()).height >= 44);
+  await submit.click();
+  const alert = page.getByRole('alert').filter({ hasText: 'Não recebemos o protocolo' });
+  await alert.waitFor({ timeout: 20000 });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'alert');
+  await shot('tentar');
+  assert.equal(orders.length, 1);
+  await submit.click();
+  await page.locator('.protocol-badge').filter({ hasText: 'LOCAL123' }).waitFor();
+  assert.equal(orders.length, 2);
+  assert.ok(orders[0].idempotencyKey);
+  assert.deepEqual(orders[0], orders[1]);
+  assert.deepEqual(orders[0].delivery, { serviceId: 'retirada', serviceName: 'Retirada presencial em São Paulo/SP · A combinar' });
+  assert.doesNotMatch(orders[0].message, /Paulista|01310|postagem|frete/i);
+  await shot('protocolo');
+  assert.ok(events.every(item => Object.keys(item).join() === 'event'));
+  for (const event of ['pickup', 'contact_valid', 'submit_attempt', 'submit_failed', 'protocol']) {
+    assert.equal(events.filter(item => item.event === event).length, 1, event);
+  }
+}
+
+const cases = {
+  pages: async ({ page, go, requests }) => {
+    const response = page.waitForResponse(r => r.url().endsWith('/precos.snapshot.json'));
+    await go('precos=live');
+    await response;
+    await page.locator('.single-add').first().waitFor();
+    await page.waitForLoadState('networkidle');
+    assert.ok(requests.length > 0 && requests.every(x => x === '/precos.snapshot.json'));
+    assert.equal(await page.locator('.shop-account,.item-price').count(), 0);
+  },
+  customer: async ({ go, page, button, requests }) => {
+    await go('etapa=enviar&fase=entrega');
+    await button('Minha conta').first().click();
+    await page.locator('.account-scope-note').waitFor();
+    await button('Usar na minha lista').click();
+    await button('Confirmar entrega neste endereço').click();
+    await page.waitForFunction(() => document.querySelector('#delivery-cep')?.value.includes('01310'));
+    await button('Minha conta').first().click();
+    await button('Sair').click();
+    await page.waitForFunction(() => document.querySelector('#delivery-cep')?.value === '');
+    assert.ok(requests.includes('/api/conta/sair'));
+  },
+  mlManual: async ({ page, go, button, requests }) => {
+    await go('canal=ml&etapa=revisar&fase=copiar');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new Error('bloqueado'); } },
+    }));
+    await button('Copiar lista').click();
+    const manual = page.getByLabel('Mensagem para copiar');
+    assert.match(await manual.inputValue(), /BRA\s*1/i);
+    await page.waitForFunction(() => {
+      const field = document.querySelector('.journey-copy');
+      return field && field.selectionStart === 0 && field.selectionEnd === field.value.length;
+    });
+    assert.deepEqual(requests, []);
+  },
+  ml: async ({ page, go, button, requests }) => {
+    await go('canal=direto&canal=%20ML%20&etapa=revisar&fase=copiar');
+    await button('Copiar lista').waitFor();
+    assert.equal(await page.locator('a[href*="wa.me"], .shop-account, .item-price').count(), 0);
+    assert.doesNotMatch(await page.locator('body').innerText(), /R\$|WhatsApp/i);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async text => { window.testCopied = text; } },
+    }));
+    // O cenário offline começa após carregar a tela, inclusive o ícone do navegador.
+    await page.waitForLoadState('networkidle');
+    await page.context().setOffline(true);
+    await button('Copiar lista').click();
+    assert.match(await page.evaluate(() => window.testCopied), /BRA\s*1/i);
+    assert.deepEqual(requests, []);
+  },
+  guest: async ({ page, go, shot, button }) => {
+    await go('');
+    await page.locator('.single-add').first().waitFor();
+    await button('Minha conta').first().click();
+    await page.locator('dialog input[type=tel]').fill('11987654321');
+    await button('Solicitar código pelo WhatsApp').click();
+    await page.getByText(/Solicitação registrada/).waitFor();
+    await shot('conta');
+    await button('Continuar cotação sem entrar').click();
+    assert.equal(await page.locator('dialog:visible').count(), 0);
+  },
+  fallback: async args => {
+    await delivery(args);
+    await args.page.getByText(/Não foi possível calcular/).waitFor();
+    assert.equal(await args.page.locator('[name=delivery-option]').count(), 0);
+    assert.ok(args.requests.includes('/api/precos'));
+    await args.button('Continuar sem endereço').click();
+    await args.page.locator('#checkout-name').waitFor();
+  },
+  temporary: async ({ go, page }) => {
+    await go('');
+    await page.getByRole('alert').filter({ hasText: 'Não foi possível salvar neste navegador' }).waitFor();
+    await page.locator('.skip').focus();
+    assert.ok((await page.locator('.skip').boundingBox()).height >= 44);
+    await page.locator('.single-add').first().click();
+    await page.locator('.shop-header .shop-list').click();
+    await page.getByText(/Modo temporário/).first().waitFor();
+  },
+  attachments: async ({ page, go, button }) => {
+    const warned = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+    await go('etapa=revisar');
+    await button(/Imagem ou PDF/i).first().click();
+    assert.equal(await warned(), false);
+    await page.locator('input[type=file]').first().setInputFiles({
+      name: 'privado.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4'),
+    });
+    await button('Adicionar 1 arquivo').click();
+    await page.waitForFunction(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /privado.pdf/);
+  },
+  admin: async ({ page, shot, requests }) => {
+    await page.goto(base + '/admin/precos/');
+    const warning = page.locator('.admin-publication');
+    await warning.waitFor();
+    await shot('admin');
+    await warning.getByRole('button').click();
+    await warning.waitFor({ state: 'detached' });
+    assert.equal(requests.filter(path => path.endsWith('/snapshot')).length, 1);
+  },
+  photos: async ({ page, go }) => {
+    await go('');
+    await page.locator('.single-add').first().waitFor();
+    const photos = await page.evaluate(async () => {
+      const sample = Array.from(document.images);
+      for (let start = 0; start < sample.length; start += 80) {
+        const batch = sample.slice(start, start + 80);
+        for (const img of batch) img.loading = 'eager';
+        await Promise.all(batch.map(img => img.decode().catch(() => {})));
+      }
+      return { count: sample.length, broken: sample.filter(img => !img.naturalWidth).length };
+    });
+    assert.ok(photos.count > 0 && photos.broken === 0, JSON.stringify(photos));
+    console.log('Imagens locais decodificadas:', photos.count);
+  },
+};
+
+try {
+  await app.listen();
+  base = 'http://127.0.0.1:' + app.httpServer.address().port;
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  await Promise.all(profiles.map(async (size, i) => {
+    await check(size, 'pickup', journey);
+    if (i < 2) for (const [name, fn] of Object.entries(cases)) await check(size, name, fn);
+  }));
+  if (process.argv[2]) {
+    const { stdout } = await promisify(execFile)(process.execPath,
+      [process.argv[2], base + '/escolher/', '--wait', '2000', '--out-dir', output]);
+    console.log(stdout);
+  }
+  assert.deepEqual(failures, []);
+} finally {
+  await browser?.close();
+  await app.close();
+}

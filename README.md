@@ -92,3 +92,5 @@ Este app usa a marca **ArenaCards T2 v2 ("Cromo Descolado")**. Consulte `src/esc
 - `src/escolher/style.css` declara os tokens `--ac-*` e mantém os nomes legados (`--forest`, `--lime`...) como aliases; cores de conteúdo (países, camisas, Legends, edições) não fazem parte da marca.
 - Fontes **self-host** em `public/fonts/` (Space Grotesk 700 para títulos + Plus Jakarta Sans 400–700, `latin`, `swap`; licença OFL). Sem Google Fonts/CDN.
 - Ícones/OG/manifest em `public/` (`favicon.svg|ico`, `apple-touch-icon.png`, `og-1200x630.png`, `icons/`, `manifest.webmanifest`). O símbolo `ArenaCardsMark` no cabeçalho é decorativo e nunca é link (compatível com `?canal=ml`).
+
+Jornada, contratos, falhas e responsáveis: [Service Blueprint](docs/service-blueprint.md).

@@ -64,3 +64,19 @@ test('CRM v1 valida campos, simula em memória e reaplica sem duplicar candidato
   assert.equal((await importOperational(db,vault,projected)).state,'imported');
   assert.equal((await importOperational(db,vault,projected)).state,'unchanged');
 });
+
+test('proxy HTTPS confia somente em redes Cloudflare, substitui IPs e não serve o snapshot do release', async () => {
+  const { readFileSync } = await import('node:fs');
+  const conf = readFileSync(new URL('../infra/nginx/arenacards-escolher.conf', import.meta.url), 'utf8');
+  const trusted = [...conf.matchAll(/set_real_ip_from\s+(\S+);/g)].map(match => match[1]);
+  assert.equal(new Set(trusted).size, 22);
+  assert.equal(trusted.filter(cidr => cidr?.includes(':')).length, 7);
+  assert.doesNotMatch(conf, /\/0;|\$proxy_add_x_forwarded_for|\$http_x_forwarded_for/);
+  assert.equal(conf.match(/real_ip_header CF-Connecting-IP;/g)?.length, 1);
+  for (const route of ['/api/conta/', '/api/admin/precos/', '/api/solicitar-contato', '/api/prazo-entrega']) {
+    const block = conf.split(route + ' {')[1]?.split('}')[0] ?? '';
+    assert.ok(block.includes('proxy_set_header X-Forwarded-For $remote_addr;'));
+    assert.ok(block.includes('proxy_set_header X-Real-IP $remote_addr;'));
+  }
+  assert.match(conf, /location = \/precos\.snapshot\.json\s*\{\s*proxy_pass http:\/\/127\.0\.0\.1:3202\/api\/precos\/snapshot;/);
+});

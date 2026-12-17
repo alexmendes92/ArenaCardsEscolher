@@ -1,4 +1,7 @@
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import type { IncomingMessage } from 'node:http';
@@ -6,11 +9,22 @@ import { hashAdminPassword, LoginRateLimiter, parseCookies, resolveRequestIp } f
 import { parseBrlToCents } from '../server/csv';
 import { createPricesServer } from '../server/index';
 
-async function startTestServer(options: { autoSeed?: boolean } = {}) {
+function snapshotFixture(t: TestContext) {
+  const dir = mkdtempSync(join(tmpdir(), 'ac-prices-'));
+  const file = join(dir, 'precos.json');
+  t.after(() => {
+    if (existsSync(file)) unlinkSync(file);
+    if (existsSync(dir)) rmdirSync(dir);
+  });
+  return { dir, file, read: () => JSON.parse(readFileSync(file, 'utf8')) };
+}
+
+async function startTestServer(options: { autoSeed?: boolean; snapshotPath?: string } = {}) {
   const password = 'senha-segura-teste-2026';
   const instance = createPricesServer({
     dbPath: ':memory:',
     autoSeed: options.autoSeed,
+    snapshotPath: options.snapshotPath ?? null,
     auth: {
       passwordHash: hashAdminPassword(password),
       sessionSecret: 'test-session-secret-0123456789abcdef',
@@ -52,8 +66,9 @@ test('GET /api/precos responde com ETag, 304 e nunca expõe custos', async () =>
   }
 });
 
-test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam regra/item/flag', async () => {
-  const srv = await startTestServer();
+test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam regra/item/flag', async t => {
+  const snapshot = snapshotFixture(t);
+  const srv = await startTestServer({ snapshotPath: snapshot.file });
   try {
     const unauth = await fetch(`${srv.baseUrl}/api/admin/precos/overview`);
     assert.equal(unauth.status, 401);
@@ -83,6 +98,15 @@ test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam reg
       body: JSON.stringify({ showPublicPrices: true, reason: 'Liberar preços no site' }),
     });
     assert.equal(toggleRes.status, 200);
+    assert.equal(snapshot.read().showPublicPrices, true);
+    const version = snapshot.read().version;
+    const rule = await fetch(srv.baseUrl + '/api/admin/precos/rules/1', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ priceCents: 1280, compareAtCents: null, costCents: null, reason: 'Teste de snapshot' }),
+    });
+    assert.equal(rule.status, 200);
+    assert.ok(snapshot.read().version > version);
+    assert.ok(Object.values(snapshot.read().rules).some(entry => Array.isArray(entry) && entry[0] === 1280));
 
     // Atualiza override individual + status quote_only
     const itemRes = await fetch(`${srv.baseUrl}/api/admin/precos/items/2026-BRA1`, {
@@ -96,6 +120,14 @@ test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam reg
       }),
     });
     assert.equal(itemRes.status, 200);
+    const published = snapshot.read();
+    assert.equal(published.version, srv.db.getSettingsState().catalogVersion);
+    assert.equal(published.items['2026-BRA1'].p, 1890);
+    assert.doesNotMatch(JSON.stringify(published), /cost|margin|actor/i);
+    const publicSnapshot = await fetch(srv.baseUrl + '/api/precos/snapshot');
+    assert.equal(publicSnapshot.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await publicSnapshot.json(), published);
+    assert.deepEqual(readdirSync(snapshot.dir), ['precos.json']);
     const itemBody = (await itemRes.json()) as { item: { effectivePriceCents: number; marginPercent: number } };
     assert.equal(itemBody.item.effectivePriceCents, 1890);
     assert.ok(itemBody.item.marginPercent > 80);
@@ -119,8 +151,10 @@ test('rotas admin exigem sessão, autenticam com cookie HttpOnly e atualizam reg
   }
 });
 
-test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', async () => {
-  const srv = await startTestServer();
+test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', async t => {
+  const snapshot = snapshotFixture(t);
+  const srv = await startTestServer({ snapshotPath: snapshot.file });
+  const initial = snapshot.read();
   try {
     const login = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
       method: 'POST',
@@ -154,6 +188,7 @@ test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', a
     assert.equal(dry.success, true);
     assert.equal(dry.changesCount, 2);
     assert.equal(dry.errors.length, 0);
+    assert.deepEqual(snapshot.read(), initial);
 
     // Commit
     const commit = await fetch(`${srv.baseUrl}/api/admin/precos/import.csv`, {
@@ -162,6 +197,9 @@ test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', a
       body: sampleCsv,
     });
     assert.equal(commit.status, 200);
+    const published = snapshot.read();
+    assert.ok(published.version > initial.version);
+    assert.equal(published.items['2026-BRA1'].p, 1990);
     assert.equal(srv.db.getItemById('2026-BRA1')?.effectivePriceCents, 1990);
     assert.equal(srv.db.getItemById('2026-LM-ouro')?.pricingStatus, 'quote_only');
 
@@ -177,6 +215,7 @@ test('CSV export -> dryRun -> commit atômico -> rejeição atômica em erro', a
       body: badCsv,
     });
     assert.equal(badRes.status, 400);
+    assert.deepEqual(snapshot.read(), published);
     assert.notEqual(srv.db.getItemById('2026-BRA2')?.effectivePriceCents, 9990);
   } finally {
     await srv.close();
@@ -399,6 +438,55 @@ test('GET /api/precos/health retorna 503 error sem vazar detalhes internos se o 
     assert.equal(body.reason, 'database_error');
   } finally {
     console.error = originalConsoleError;
+    await srv.close();
+  }
+});
+
+test('falha de publicação preserva commit e expõe pendência; só admin republica sem alterar versão', async t => {
+  const snapshot = snapshotFixture(t);
+  const srv = await startTestServer({ snapshotPath: snapshot.file });
+  try {
+    const request = (path: string, init?: RequestInit) => fetch(srv.baseUrl + '/api/' + path, init);
+    const publish = 'admin/precos/snapshot';
+    assert.equal((await request(publish, { method: 'POST' })).status, 401);
+    const login = await request('admin/precos/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: srv.password, actor: 'admin' }),
+    });
+    const headers = { Cookie: login.headers.get('set-cookie')!.split(';')[0]!, 'Content-Type': 'application/json' };
+    // Simula perda do diretório gravável depois de publicar com sucesso.
+    unlinkSync(snapshot.file);
+    rmdirSync(snapshot.dir);
+    writeFileSync(snapshot.dir, 'bloqueado', { flag: 'wx' });
+    try {
+      const result = await request('admin/precos/settings', {
+        method: 'PATCH', headers, body: JSON.stringify({ showPublicPrices: true, reason: 'Teste de falha' }),
+      });
+      assert.equal(result.status, 202);
+      const body = await result.json();
+      assert.equal(body.saved, true);
+      assert.equal(body.success, undefined);
+      assert.equal(body.snapshot.state, 'pending');
+      assert.equal(srv.db.getSettingsState().showPublicPrices, true);
+      for (const path of ['precos/health', 'admin/precos/overview']) {
+        const res = await request(path, { headers });
+        assert.equal((await res.json()).snapshot.state, 'pending');
+      }
+      assert.equal((await (await request('precos/snapshot')).json()).showPublicPrices, true);
+      const failed = await request(publish, { method: 'POST', headers });
+      assert.equal(failed.status, 503);
+      assert.ok(!(await failed.text()).includes(snapshot.dir));
+    } finally {
+      unlinkSync(snapshot.dir);
+    }
+    const version = srv.db.getSettingsState().catalogVersion;
+    const retry = await request(publish, { method: 'POST', headers });
+    assert.equal(retry.status, 200);
+    assert.equal((await retry.json()).snapshot.state, 'current');
+    assert.equal(snapshot.read().version, version);
+    assert.equal(srv.db.getSettingsState().catalogVersion, version);
+    assert.deepEqual(snapshot.read(), await (await request('precos/snapshot')).json());
+  } finally {
     await srv.close();
   }
 });

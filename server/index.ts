@@ -1,3 +1,4 @@
+import { createSnapshotPublisher } from './db/snapshot-publisher';
 import { createMetrics } from './metrics';
 import { realpathSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -110,6 +111,7 @@ function parseNullableCents(value: unknown, fieldName: string): number | null {
 export interface PricesServerOptions {
   db?: PricesDatabase;
   dbPath?: string;
+  snapshotPath?: string | null;
   auth?: Partial<AdminAuthConfig>;
   autoSeed?: boolean;
   expectedItems?: number;
@@ -128,6 +130,20 @@ export function createPricesServer(options: PricesServerOptions = {}): {
   }
   const expectedItems = options.expectedItems ?? stickersById.size;
   const expectedRules = options.expectedRules ?? DEFAULT_PRICE_RULES.length;
+  const target = options.snapshotPath === undefined
+    ? (options.db || options.dbPath ? null : process.env.PRICES_SNAPSHOT_PATH?.trim() || null)
+    : options.snapshotPath;
+  const snapshot = createSnapshotPublisher(db, target);
+
+  function afterCommit(res: ServerResponse, data: Record<string, unknown>) {
+    const publication = snapshot.publish();
+    if (publication.state === 'pending') {
+      sendNoStoreJson(res, 202, { ...data, saved: true, snapshot: publication });
+      return;
+    }
+    sendNoStoreJson(res, 200, { ...data, success: true, snapshot: publication });
+  }
+
   const authConfig = resolveAuthConfig(options.auth);
   const rateLimiter = new LoginRateLimiter();
   let shuttingDown = false;
@@ -221,7 +237,12 @@ export function createPricesServer(options: PricesServerOptions = {}): {
       // --- Rotas públicas ---
       if ((method === 'GET' || method === 'HEAD') && pathname === '/api/precos/health') {
         const { httpStatus, body } = evaluateHealth();
-        sendNoStoreJson(res, httpStatus, body, {}, method === 'HEAD');
+        sendNoStoreJson(res, httpStatus, { ...body, snapshot: snapshot.status() }, {}, method === 'HEAD');
+        return;
+      }
+
+      if ((method === 'GET' || method === 'HEAD') && pathname === '/api/precos/snapshot') {
+        sendNoStoreJson(res, 200, snapshot.payload(), {}, method === 'HEAD');
         return;
       }
 
@@ -231,7 +252,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         if (matchesIfNoneMatch(req.headers['if-none-match'], etag)) {
           res.writeHead(304, {
             ETag: etag,
-            'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
+            'Cache-Control': 'public, no-cache, must-revalidate',
           });
           res.end();
           return;
@@ -239,7 +260,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         const payload = db.buildPublicPricesPayload();
         sendJson(res, 200, payload, {
           ETag: etag,
-          'Cache-Control': 'public, max-age=30, stale-while-revalidate=300',
+          'Cache-Control': 'public, no-cache, must-revalidate',
         });
         return;
       }
@@ -313,8 +334,16 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         const session = requireSession(req, res);
         if (!session) return;
 
+        if (method === 'POST' && pathname === '/api/admin/precos/snapshot') {
+          const state = snapshot.publish();
+          if (state.state === 'current') sendNoStoreJson(res, 200, { snapshot: state });
+          else sendNoStoreJson(res, state.state === 'disabled' ? 409 : 503,
+            { snapshot: state, error: 'Publicação indisponível. Confira a configuração e as permissões do serviço.' });
+          return;
+        }
+
         if (method === 'GET' && pathname === '/api/admin/precos/overview') {
-          sendNoStoreJson(res, 200, db.getOverviewStats());
+          sendNoStoreJson(res, 200, { ...db.getOverviewStats(), snapshot: snapshot.status() });
           return;
         }
 
@@ -327,7 +356,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
           }
           const reason = typeof body.reason === 'string' ? body.reason : '';
           const settings = db.updateShowPublicPrices(body.showPublicPrices, reason, session.actor);
-          sendNoStoreJson(res, 200, { success: true, settings });
+          afterCommit(res, { settings });
           return;
         }
 
@@ -352,7 +381,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
             reason,
             actor: session.actor,
           });
-          sendNoStoreJson(res, 200, { success: true, rule: updated });
+          afterCommit(res, { rule: updated });
           return;
         }
 
@@ -425,7 +454,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
             reason: typeof body.reason === 'string' ? body.reason : undefined,
             actor: session.actor,
           });
-          sendNoStoreJson(res, 200, { success: true, item: updated });
+          afterCommit(res, { item: updated });
           return;
         }
 
@@ -482,8 +511,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
           }
 
           const applied = applyCsvImportPlan(db, plan, reason, session.actor);
-          sendNoStoreJson(res, 200, {
-            success: true,
+          afterCommit(res, {
             dryRun: false,
             appliedCount: applied.appliedCount,
             unchangedCount: plan.unchangedCount,

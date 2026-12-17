@@ -1,10 +1,11 @@
+import { PICKUP_ID, PICKUP_SERVICE } from '../../../src/escolher/pickup';
 import { z } from 'zod';
 
 const DEFAULT_SHIPPING_OPTIONS = [
   {
-    id: "retirada",
+    id: PICKUP_ID,
     name: "Retirada em Balcão",
-    service: "BALCAO",
+    service: PICKUP_SERVICE,
     price: 0.0,
     formattedPrice: "Grátis",
     deliveryDays: 0,
@@ -100,11 +101,12 @@ export async function quote(raw: unknown, token?: string) {
       console.warn('SuperFrete indisponível; usando estimativa local.');
     }
   }
-  const options = services.map(s => ({
+  const options = services.filter(s => s.delivery_time != null && Number.isInteger(s.delivery_time) &&
+    s.delivery_time > 0 && s.delivery_time <= 180 && String(s.id) !== PICKUP_ID).map(s => ({
     id:String(s.id), name:s.name, service:s.company?.name || 'Correios', price:s.price,
     formattedPrice:s.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
-    deliveryDays:s.delivery_time ?? 5,
-    description:s.name+' via '+(s.company?.name || 'Correios')+' ('+(s.delivery_time ?? 5)+' dias úteis)',
+    deliveryDays:s.delivery_time!,
+    description:s.name+' via '+(s.company?.name || 'Correios')+' ('+s.delivery_time+' dias úteis)',
   }));
   options.unshift(DEFAULT_SHIPPING_OPTIONS[0]);
   return Response.json({success:true, cep, options, ...(fallback && {fallback})});
