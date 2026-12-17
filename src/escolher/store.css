@@ -149,9 +149,19 @@
   .intake-dialog .sheet-head, .intake-dialog .intake-actions, .toolbar { position: static; }
 }
 
-.intake-dialog .intake-dialog-options { background: var(--bg); border-bottom: 1px solid var(--line); }
-.intake-dialog .intake-options button { border-radius: 11px; min-height: 46px; }
-.intake-dialog .sheet-content { gap: 15px; }
+.intake-dialog .intake-dialog-options { padding-block: 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.intake-dialog .intake-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.intake-dialog .intake-options button {
+  flex-direction: column; min-width: 0; min-height: 64px; gap: 6px; border-radius: 12px;
+  text-wrap: balance; transition: background-color .15s, border-color .15s, transform .15s;
+}
+.intake-dialog .intake-options button:active { transform: scale(.97); }
+.intake-dialog .intake-options button:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+.intake-dialog .intake-options:has(> :nth-child(2):last-child) button { flex-direction: row; min-height: 48px; }
+.intake-dialog .sheet-content { gap: 12px; }
+@media (max-width: 460px) {
+  .intake-dialog .intake-options:has(> :nth-child(4)) span { max-width: 5em; }
+}
 .intake-dialog .sheet-content textarea, .album-import textarea { padding: 13px; border-radius: 12px; line-height: 1.5; }
 .intake-dialog .intake-edition-options { gap: 8px; }
 .intake-dialog .intake-actions > button { min-height: 48px; }

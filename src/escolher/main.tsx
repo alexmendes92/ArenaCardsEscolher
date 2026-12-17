@@ -79,7 +79,6 @@ function App() {
   const [teamCode, setTeamCode] = useState<string | null>(initial.page);
   const manualView = useRef(false);
   const [view, setView] = useState<View>('grid');
-  const [pagesShown, setPagesShown] = useState(1);
   const [rawList, setRawList] = useState('');
   const [intakeMethod, setIntakeMethod] = useState<IntakeMethod | null>(initial.paste ? 'codes' : null);
   const [intakeEdition, setIntakeEdition] = useState<Edition | null>(null);
@@ -109,7 +108,6 @@ function App() {
     setCollection('teams');
     setTeamCode(null);
     setFilters(initialFilters);
-    setPagesShown(1);
     setPanel(null);
     setStep(1);
     window.scrollTo(0, 0);
@@ -247,7 +245,6 @@ function App() {
     } else {
       setFilters(current => filtersForEdition(current, year));
     }
-    setPagesShown(1);
   }
 
   function navigateCatalog(target: CatalogTarget) {
@@ -255,7 +252,6 @@ function App() {
     setCollection(target.collection);
     setFilters({ ...initialFilters, ...target.filters });
     setTeamCode(target.teamCode ?? null);
-    setPagesShown(1);
     requestAnimationFrame(() => focusResultHeading(resultHeading));
   }
 
@@ -368,7 +364,6 @@ function App() {
     setCollection(route.collection);
     setTeamCode(route.page);
     setFilters(route.filters);
-    setPagesShown(1);
     setPanel(readPanel(location.search));
     setStep(route.step);
     setAccountOpen(false);
@@ -457,8 +452,6 @@ function App() {
             }}
             view={view}
             onViewChange={next => { manualView.current = true; setView(next); }}
-            pagesShown={pagesShown}
-            onPagesShownChange={setPagesShown}
             selection={selection}
             count={count}
             contents={contents}

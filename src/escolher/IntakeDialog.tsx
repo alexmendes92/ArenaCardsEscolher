@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Plus, Upload, X } from 'lucide-react';
 import { AudioRecorder } from './AudioRecorder';
+import { ALBUM_EDITION_SPECS } from './albums';
 import { editions, type Edition } from './catalog';
 import { parsePurchaseList } from './purchase-list';
 import { useDialogViewport } from './useDialogViewport';
@@ -166,6 +167,7 @@ export function IntakeDialog({ feedback, initialMethod, edition, extras, rawList
                     checked={codesEdition === year}
                     onChange={() => changeCodesEdition(year)}
                   />
+                  <img width="30" height="38" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />
                   <span>Copa {year}</span>
                 </label>
               ))}
