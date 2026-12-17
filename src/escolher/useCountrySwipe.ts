@@ -5,10 +5,8 @@ export function useCountrySwipe(change: (direction: -1 | 1) => void) {
 
   return {
     onTouchStart(event: TouchEvent) {
-      const target = event.target;
       const finger = event.touches[0];
-      start.current = event.touches.length === 1 && target instanceof Element
-        && target.closest('.shop-products, .country-nav')
+      start.current = event.touches.length === 1
         ? { x: finger.clientX, y: finger.clientY } : null;
     },
     onTouchMove(event: TouchEvent) {

@@ -26,21 +26,20 @@ import cover26 from './album-2026.webp';
 const covers = { 2018: cover18, 2022: cover22, 2026: cover26 } satisfies Record<Edition, string>;
 
 export type View = 'grid' | 'list' | 'codes';
-export const PAGE_SIZE = 12;
+const PAGE_SIZE = 12;
 
 function scrollBehavior(): ScrollBehavior {
   return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 }
 
 function scrollToResults(heading: HTMLHeadingElement | null, behavior: ScrollBehavior, keepShortcuts = false) {
-  // A sticky heading stays in sight even deep in the grid. Scroll to its in-flow anchor instead.
-  const anchor = heading?.closest('.shop-shelf')?.querySelector('.country-anchor') ?? heading;
+  const anchor = heading?.closest('.country-options') ?? heading;
   if (!anchor) return;
-  if (keepShortcuts && matchMedia('(max-width: 760px)').matches) {
+  if (keepShortcuts) {
     // Keep the flag row within reach. A swipe deep in the grid still returns to the first sticker.
     const top = anchor.getBoundingClientRect().top;
     if (top >= 0 && top < window.innerHeight * .6) return;
-    behavior = 'instant';
+    if (matchMedia('(max-width: 760px)').matches) behavior = 'instant';
   }
   anchor.scrollIntoView({ block: 'start', behavior });
 }
@@ -61,8 +60,8 @@ interface Props {
   onSelectTeamCode: (code: string | null) => void;
   view: View;
   onViewChange: (next: View) => void;
-  resultLimit: number;
-  onResultLimitChange: (next: number) => void;
+  pagesShown: number;
+  onPagesShownChange: (next: number) => void;
   selection: Selection;
   count: number;
   contents: string;
@@ -91,7 +90,9 @@ function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
   const openProduct = useProduct();
   const { soldOut } = availabilityFor(sticker);
   const title = stickerLabel(sticker);
-  const name = displayName(sticker);
+  const fullName = displayName(sticker);
+  const suffix = ' (' + sticker.code + ')';
+  const name = fullName.endsWith(suffix) ? fullName.slice(0, -suffix.length) : fullName;
   const justSelected = useJustSelected(quantity > 0, sticker.id);
   const label = title + ' · ' + name;
   return (
@@ -133,7 +134,7 @@ function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
 
 export function CatalogStep({
   edition, onSelectEdition, collection, onSelectCollection, filters, onFilterChange,
-  teamCode, onSelectTeamCode, view, onViewChange, resultLimit, onResultLimitChange,
+  teamCode, onSelectTeamCode, view, onViewChange, pagesShown, onPagesShownChange,
   selection, contents, ready, storageOk, onToggle, onUpdate, onOpenIntake,
   onOpenSearch, onReview, resultHeadingRef,
 }: Props) {
@@ -159,15 +160,18 @@ export function CatalogStep({
     : shields.length ? [...items, ...shields] : items;
   const title = countries ? team?.name ?? teams.length + ' seleções' : theme || tabs.find(([key]) => key === collection)?.[1];
 
+  // Uma página de seleções corresponde a um país inteiro, inclusive nas edições com extras.
+  const visibleResults = !countries ? results.slice(0, pagesShown * PAGE_SIZE)
+    : team ? results : teams.slice(0, pagesShown).flatMap(t => t.stickers);
   const art = edition === '2018' ? [cover18] : coverPhotos(edition, collection, team?.code ?? 'BRA', filters.color);
-  const chosen = results.filter(sticker => selection[sticker.id] > 0).length;
+  const chosen = countries ? 0 : results.filter(sticker => selection[sticker.id] > 0).length;
 
   const previous = teams[teamIndex < 0 ? teams.length - 1 : teamIndex - 1];
   const next = teams[teamIndex + 1];
 
   function chooseCountry(code: string | null, focus = false) {
     onSelectTeamCode(code);
-    onResultLimitChange(PAGE_SIZE);
+    onPagesShownChange(1);
     requestAnimationFrame(() => {
       const heading = resultHeadingRef.current;
       if (focus) heading?.focus({ preventScroll: true });
@@ -187,9 +191,9 @@ export function CatalogStep({
   );
 
   function showMore() {
-    onResultLimitChange(resultLimit + PAGE_SIZE);
+    onPagesShownChange(pagesShown + 1);
     requestAnimationFrame(() => {
-      const firstNew = document.getElementById('shop-products')?.children[resultLimit];
+      const firstNew = document.getElementById('shop-products')?.children[visibleResults.length];
       firstNew?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
       firstNew?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
     });
@@ -197,7 +201,7 @@ export function CatalogStep({
 
   function filter(patch: Partial<CatalogFilters>) {
     onFilterChange(patch);
-    onResultLimitChange(PAGE_SIZE);
+    onPagesShownChange(1);
   }
 
   return (
@@ -249,23 +253,31 @@ export function CatalogStep({
           </div>
           {countries && (
             <div className="country-options">
+              <label className="shop-country-picker">
+                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <Globe2 size={22} aria-hidden="true" />}
+                <span>{team?.name ?? 'Todos os países'}</span><ChevronDown size={18} aria-hidden="true" />
+                <select aria-label="Escolher seleção" value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
+                  <option value="">Todos os países</option>
+                  {teams.map(t => <option key={t.code} value={t.code}>{t.name} ({t.code})</option>)}
+                </select>
+              </label>
               <div className="shop-countries" role="group" aria-label="Atalhos de seleções">
-                <button aria-label="Todos os países" title="Todos os países" aria-pressed={!team} onClick={() => chooseCountry(null, true)}>
-                  <Globe2 size={21} aria-hidden="true" /><span>Todos os países</span>
-                </button>
                 {featured.map(t => (
                   <button key={t.code} aria-label={t.name} title={t.name}
-                  aria-pressed={team?.code === t.code} onClick={() => chooseCountry(t.code, true)}>
+                    aria-pressed={team?.code === t.code} onClick={() => chooseCountry(t.code)}>
                     <CountryFlag eager teamCode={t.code} flag={t.flag} /><small>{t.code}</small>
                   </button>
                 ))}
               </div>
               {viewControls}
+              <h2 className="sr-only" id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
+                {title}, {results.length} figurinhas
+              </h2>
             </div>
           )}
         </div>
       </div>
-      <div className="shop-width shop-shelf" {...(countries ? swipe : {})}>
+      <div className={'shop-width shop-shelf' + (countries ? ' country-shelf' : '')}>
         {cocaSeries.length > 1 && (
           <div className="shop-tags" role="group" aria-label="Filtrar série">
             {['', ...cocaSeries].map(name => (
@@ -285,55 +297,48 @@ export function CatalogStep({
         {collection === 'legends' && filters.player && (
           <button className="shop-more" onClick={() => filter({ player: '' })}>Ver todos os jogadores</button>
         )}
-        {countries && <div className="country-anchor" aria-hidden="true" />}
-        <div className={countries ? 'shop-results country-nav' : 'shop-results'}>
-          {countries && (
-            <button className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
-              onClick={() => chooseCountry(previous?.code ?? null)}>
-              <ChevronLeft aria-hidden="true" />
-              {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <Globe2 aria-hidden="true" />}
-              <span>{previous?.name ?? 'Todos os países'}</span>
-            </button>
-          )}
-          <h2 id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
-            {countries ? (
-              <label className="shop-country-picker">
-                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <Globe2 size={22} aria-hidden="true" />}
-                <span key={team?.code ?? 'all'}>{title}</span><ChevronDown size={18} aria-hidden="true" />
-                <select aria-label="Escolher seleção" value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
-                  <option value="">Todos os países</option>
-                  {teams.map(t => <option key={t.code} value={t.code}>{t.name} ({t.code})</option>)}
-                </select>
-              </label>
-            ) : <span>{title}</span>}
-            <small>
-              {!countries && <span className="result-divider" aria-hidden="true">· </span>}{results.length + (results.length === 1 ? ' figurinha' : ' figurinhas')}
-              {contents && <strong className="shelf-summary">{contents}</strong>}
-              {chosen > 0 && <span className="selection-meter" aria-hidden="true">
-                <span style={{ transform: 'scaleX(' + chosen / results.length + ')' }} />
-              </span>}
-            </small>
-          </h2>
-          {countries && (
-            <button className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
-              onClick={() => chooseCountry(next?.code ?? null)}>
-              <span>{next?.name ?? 'Todos os países'}</span>
-              {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <Globe2 aria-hidden="true" />}
-              <ChevronRight aria-hidden="true" />
-            </button>
-          )}
-          {viewControls}
-        </div>
+        {!countries && (
+          <div className="shop-results">
+            <h2 id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
+              <span>{title}</span>
+              <small>
+                <span className="result-divider" aria-hidden="true">· </span>{results.length + (results.length === 1 ? ' figurinha' : ' figurinhas')}
+                {contents && <strong className="shelf-summary">{contents}</strong>}
+                {chosen > 0 && <span className="selection-meter" aria-hidden="true">
+                  <span style={{ transform: 'scaleX(' + chosen / results.length + ')' }} />
+                </span>}
+              </small>
+            </h2>
+            {viewControls}
+          </div>
+        )}
         {!results.length && <p role="status">Nenhuma figurinha encontrada. <button className="shop-more" onClick={() => filter(initialFilters)}>Limpar filtros</button></p>}
-        <ul id="shop-products" className={'shop-products as-' + view}>
-          {results.slice(0, resultLimit).map((sticker, i) => (
+        <ul id="shop-products" className={'shop-products as-' + view} data-team={countries ? team?.code ?? 'all' : undefined}
+          {...(countries ? swipe : {})}>
+          {visibleResults.map((sticker, i) => (
             <Product key={sticker.id} sticker={sticker} view={view} eager={i < 6}
               quantity={selection[sticker.id] ?? 0} onToggle={onToggle} onUpdate={onUpdate} />
           ))}
         </ul>
-        {results.length > resultLimit && (
+        {countries && team && (
+          <nav className="country-pagination" aria-label="Navegar entre seleções">
+            <button className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
+              onClick={() => chooseCountry(previous?.code ?? null, true)}>
+              <ChevronLeft aria-hidden="true" />
+              {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <Globe2 aria-hidden="true" />}
+              <span>{previous?.name ?? 'Todos os países'}</span>
+            </button>
+            <button className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
+              onClick={() => chooseCountry(next?.code ?? null, true)}>
+              <span>{next?.name ?? 'Todos os países'}</span>
+              {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <Globe2 aria-hidden="true" />}
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </nav>
+        )}
+        {visibleResults.length < results.length && (
           <div className="shop-pagination">
-            <span role="status">{resultLimit} de {results.length} figurinhas</span>
+            <span role="status">{visibleResults.length} de {results.length} figurinhas</span>
             <button className="shop-more" aria-controls="shop-products" onClick={showMore}>
               Ver mais figurinhas <ChevronDown size={18} aria-hidden="true" />
             </button>
