@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, realpathSync, existsSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { plan } from '../scripts/deploy/plan';
+import { publishedRevision } from '../scripts/deploy/revision';
 import { projectOperational } from '../server/accounts/operational';
 import { openAccountsDb } from '../server/accounts/db';
 import { createVault } from '../server/accounts/vault';
@@ -27,6 +28,22 @@ test('publicação e reversão não executam por padrão nem aceitam destinos ar
   }
   for (const args of [['rollback'],['site','--apply','--dry-run'],['__proto__'],['unknown']])
     assert.throws(()=>plan(args));
+});
+
+test('deploy exige main limpa no repositório oficial e o mesmo commit remoto', () => {
+  const head = 'a'.repeat(40);
+  const responses: Record<string, string> = {
+    branch: 'main', status: '', remote: 'https://github.com/alexmendes92/ArenaCardsEscolher.git',
+    'rev-parse': head, 'ls-remote': head + '\trefs/heads/main',
+  };
+  const read = (name: string) => responses[name];
+  assert.equal(publishedRevision(read), head);
+  for (const [command, result] of [
+    ['branch', 'teste'], ['status', '?? local'], ['remote', 'git@github.com:outro/clone'],
+    ['ls-remote', 'b'.repeat(40) + '\trefs/heads/main'], ['rev-parse', 'inválido'],
+  ]) {
+    assert.throws(() => publishedRevision(name => name === command ? result : read(name)));
+  }
 });
 
 test('CRM v1 valida campos, simula em memória e reaplica sem duplicar candidatos',async t=>{

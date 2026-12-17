@@ -9,6 +9,17 @@ O [orquestrador](../scripts/deploy/index.ts) valida o projeto, compila só o art
 | `npm run deploy:accounts` | /opt/arenacards-contas/current | :3203/api/conta/eu sem sessão |
 | `npm run deploy:commerce` | /opt/arenacards-commerce/current | :3204/health |
 
+## Pasta local, GitHub e VPS
+
+O [repositório privado](https://github.com/alexmendes92/ArenaCardsEscolher) executa [validação](../.github/workflows/validar.yml) no GitHub Actions em pushes na main e em pull requests. O GitHub não recebe chaves da VPS e não publica automaticamente. Rode os comandos na raiz do clone independente, nunca a partir do painel.
+
+Configure uma vez por clone: `git config --local arenacards.sshHost ALIAS`. Substitua ALIAS pelo nome já validado no OpenSSH pessoal com IdentityFile explícito. Nesse modo a conexão não usa o agente. AC_SSH_HOST tem precedência para configuração por processo. Confirme a chave do host por um canal confiável antes de usar o modo não interativo.
+
+1. Valide, faça commit e envie a main ao origin. Aguarde a validação do GitHub. A publicação com --apply exige árvore limpa, origin oficial e HEAD igual à main remota antes e depois do build. Simulações, sondas e reversão não dependem da rede do GitHub.
+2. Confira o destino com `npm run deploy:health -- site --apply`. Na origem com certificado sslip.io configurado no Nginx, a sonda usa o nome do certificado para TLS em loopback e mantém o domínio público no cabeçalho Host. Não desative a validação TLS.
+3. Com publicação autorizada, use `npm run deploy:site -- --apply`. Compare o SHA em `npm run deploy:health -- site --apply` com `git rev-parse HEAD` e confira o HTTPS público. A referência Git fica fora do diretório servido. O site conserva uma geração anterior de arquivos estáticos com hash para abas abertas.
+4. Se necessário, use `npm run deploy:rollback -- site --apply` e confira novamente. Versões anteriores à integração podem não ter SHA. Publicar o site não substitui o atendimento, os serviços, o Nginx nem bancos.
+
 ## Preparação manual
 
 1. Em checkout limpo e revisado, use Node 24, npm ci, tar e OpenSSH. Configure AC_SSH_HOST como alias no arquivo pessoal do OpenSSH; chave fora do projeto, host key conferida, sem encaminhar agente. Não versione dados de acesso. O site de publicação habilita conta por padrão, salvo VITE_AC_COUNTS_ENABLED=false. Mantenha métricas desativadas até preparar o serviço.

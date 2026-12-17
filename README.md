@@ -26,7 +26,7 @@ Use [.env.example](.env.example) como lista de nomes. Configure o ambiente do pr
 - [Guia de manutenção](docs/manutencao.md) · [Visão do sistema](docs/visao-geral-do-sistema.md) · [Catálogo público](catalog/README.md)
 - [Contratos de frete, contatos e CRM](docs/servicos.md) · [Operação de contas](docs/plano-acesso-whatsapp-crm.md) · [Deploy e reversão](docs/deploy.md)
 - `npm run catalog:sync` regenera o catálogo local; `npm run catalog:check` verifica divergência e executa os testes. Para o kit opcional de QA use `npm ci --prefix tools/qa` e Chrome ou Edge local.
-- `npm run deploy:vps` simula **somente o site**, sem SSH. Serviços, dados e infraestrutura são operações distintas.
+- `npm run deploy:vps` simula **somente o site**, sem SSH. A [integração GitHub e VPS](docs/deploy.md) valida a main e publica por componente, sob autorização. Serviços, dados e infraestrutura são operações distintas.
 
 ## 2. Fluxos Funcionais e Contratos de Negócio
 
