@@ -479,6 +479,10 @@ function App() {
         {step === 2 && (
           <Suspense fallback={<section className="shell step-shell"><p className="review-note" role="status">Carregando revisão…</p></section>}>
             <ReviewStep
+              onSearch={() => {
+                goToStep(1);
+                requestAnimationFrame(() => paletteRef.current?.open());
+              }}
               entries={entries}
               count={count}
               extras={extras}

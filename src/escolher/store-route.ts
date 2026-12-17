@@ -30,7 +30,8 @@ export function readRoute(search: string, ml: boolean, ready: boolean): StoreRou
   if (collection === 'specials' && p.get('tipo') === 'escudos') filters.specials = 'Escudos';
   if (edition === '2018' && collection === 'specials' && p.get('tipo') === 'lendas') filters.specials = 'Lendas';
   const stage = p.get('etapa');
-  const step = !ready ? 1 : stage === 'enviar' ? (ml ? 2 : 3) : stage === 'revisar' ? 2 : 1;
+  const legacyReview = !ml && p.get('fase') === 'detalhes';
+  const step = !ready ? 1 : stage === 'enviar' ? (ml ? 2 : 3) : stage === 'revisar' || legacyReview ? 2 : 1;
   return { edition, collection, page: page ?? null, filters, step,
     paste: p.get('acao') === 'colar' };
 }

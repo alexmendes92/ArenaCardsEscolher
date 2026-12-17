@@ -409,16 +409,16 @@ export function SendStep({
       <JourneyPage
         title="Confira a entrega"
         hint="Você pode preencher os dados agora ou seguir para o envio."
-        back="Voltar aos detalhes"
+        back="Voltar à revisão"
         next={delivery.addressIntent === 'editing' ? 'Confirmar endereço e continuar' : deliveryPayload?.serviceId === PICKUP_ID ? 'Conferir retirada' : delivery.useAddress ? 'Conferir envio' : 'Continuar sem endereço'}
         nextForm={delivery.addressIntent === 'editing' ? 'delivery-address' : undefined}
-        onBack={() => journey.select(3)}
+        onBack={() => journey.select(2)}
         onNext={() => {
           if (!delivery.useAddress) setDelivery(previous => ({ ...previous, addressIntent: 'omit' }));
-          journey.select(5);
+          journey.select(4);
         }}
       >
-        <DeliveryDetails value={delivery} setValue={setDelivery} quantity={count} onConfirmed={() => journey.select(5)} />
+        <DeliveryDetails value={delivery} setValue={setDelivery} quantity={count} onConfirmed={() => journey.select(4)} />
       </JourneyPage>
     );
   }
@@ -528,7 +528,7 @@ export function SendStep({
                     />
                   </div>
                   <div className="checkout-panel" id="delivery-panel">
-                    <button type="button" className="text-button" onClick={() => journey?.select(4)}>Rever entrega</button>
+                    <button type="button" className="text-button" onClick={() => journey?.select(3)}>Rever entrega</button>
                   </div>
                 </>
               ))}
@@ -629,7 +629,7 @@ export function SendStep({
 
           <div className="send-footer">
             {trustCard}
-            <button type="button" className="secondary" onClick={() => journey ? journey.select(4) : onBack()}>
+            <button type="button" className="secondary" onClick={() => journey ? journey.select(3) : onBack()}>
               Voltar à entrega
             </button>
             <ClearListControl contents={contents} triggerLabel="Começar nova lista" onClear={onClear} />

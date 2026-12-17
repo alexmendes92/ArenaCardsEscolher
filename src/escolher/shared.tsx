@@ -127,14 +127,16 @@ export function StickerRow({ sticker, quantity, update, owned, showTeam = true, 
     owned ? 'Já colada' : '',
     showEdition ? 'Copa ' + sticker.edition : '',
     showTeam ? sticker.teamName : '',
-    sticker.rarity ? rarityLabel(sticker.rarity) : '',
+    !paletteRow && sticker.rarity ? rarityLabel(sticker.rarity) : '',
   ].filter(Boolean).join(' · ');
 
   return (
     <li className={'sticker-row' + (quantity > 0 ? ' is-selected' : '')} data-palette-row={paletteRow ? '' : undefined}>
       <StickerPhoto sticker={sticker} />
       <span className="sticker-detail">
-        <span className={'code ' + marker}>{sticker.code}</span>
+        <span className={'code ' + marker}>{sticker.code}
+          {paletteRow && sticker.type === 'legend' && ' · ' + rarityLabel(sticker.rarity ?? 'base')}
+        </span>
         <button type="button" className="product-open" aria-haspopup="dialog" aria-label={'Ver detalhes de ' + label}
           onClick={() => openProduct(sticker)}><strong>{displayName(sticker)}</strong></button>
         {soldOut && <span className="stock-label">Esgotado</span>}

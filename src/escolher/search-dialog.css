@@ -376,9 +376,8 @@ html:has(.search-dialog[open]) {
   left: -12px;
 }
 
-.search-dialog .palette-list .sticker-row:nth-child(-n+2) {
-  border-top: 0;
-}
+.search-dialog .palette-list .sticker-row:first-child { border-top: 0; }
+.search-dialog .palette-list .sticker-row + .sticker-row { border-top: 1px solid var(--line); }
 
 /* Linha densa na busca: código como coluna à esquerda, nome/seleção/preço empilhados ao lado. */
 .search-dialog .palette-list .sticker-row:not(.legend-row) .sticker-detail {

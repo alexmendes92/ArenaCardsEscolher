@@ -1,4 +1,4 @@
-import { ChevronRight, Mic } from 'lucide-react';
+import { FileImage, ChevronRight, Mic, ClipboardList, Search } from 'lucide-react';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, FileText, Paperclip } from 'lucide-react';
@@ -24,6 +24,7 @@ export function ReviewStep({
   update,
   onClear,
   onIntake,
+  onSearch,
   onRemoveFile,
   onBack,
   onNext,
@@ -40,6 +41,7 @@ export function ReviewStep({
   headingRef: RefObject<HTMLHeadingElement | null>;
   update: (id: string, delta: number) => void;
   onClear: () => void;
+  onSearch: () => void;
   onIntake: (method: IntakeMethod) => void;
   onRemoveFile: (file: File) => void;
   onBack: () => void;
@@ -84,6 +86,18 @@ export function ReviewStep({
   }
 
   const journey = useJourney();
+  const complements = useRef<HTMLDetailsElement>(null);
+  const hasExtras = Boolean(extras.note || extras.files.length);
+  useEffect(() => {
+    const panel = complements.current;
+    if (!panel) return;
+    if (hasExtras || journey?.panel === 'detalhes') panel.open = true;
+    if (journey?.panel === 'detalhes') {
+      panel.querySelector('summary')?.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'center' });
+    }
+  }, [journey?.panel, hasExtras]);
+
   const materialsPanel = (
     <section className="review-materials" aria-labelledby="review-materials-title">
           <div className="materials-heading">
@@ -120,33 +134,6 @@ export function ReviewStep({
           <textarea id="manual-list-copy" className="journey-copy" aria-label="Mensagem para copiar" readOnly
             value={journey.message} rows={8} onFocus={event => event.currentTarget.select()} />
         )}
-      </JourneyPage>
-    );
-  }
-
-  if (journey?.panel === 'detalhes') {
-    return (
-      <JourneyPage
-        title="Quer acrescentar algo?"
-        hint="Esta etapa é opcional. Se a lista já está completa, siga para a entrega."
-        back="Voltar à lista"
-        next="Ir para entrega"
-        onBack={() => journey.select(2)}
-        onNext={() => journey.select(4)}
-      >
-        {((extras.files.length > 0 || extras.note)) && materialsPanel}
-        <div className="journey-options">
-          <button type="button" onClick={() => onIntake('text')}>
-            <FileText size={22} aria-hidden="true" />
-            <span><strong>Observação</strong><small>Escreva uma preferência ou um pedido especial.</small></span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => onIntake('audio')}>
-            <Mic size={22} aria-hidden="true" />
-            <span><strong>Gravar áudio</strong><small>Explique o que precisa com uma mensagem de voz.</small></span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
       </JourneyPage>
     );
   }
@@ -190,9 +177,23 @@ export function ReviewStep({
             </div>
           )}
 
+          {groups.length >= 4 && (
+            <nav className="review-jumps" aria-label="Ir para um grupo da lista">
+              {groups.map((group, index) => (
+                <button key={group.edition + group.title} type="button" aria-controls={'review-group-' + index}
+                  onClick={() => {
+                    const target = document.getElementById('review-group-' + index);
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView({ block: 'start' });
+                  }}>
+                  {group.title} · {group.edition} ({selectionSummary(group.items).count})
+                </button>
+              ))}
+            </nav>
+          )}
           {groups.length > 0 && (
             <div className="review-cards" ref={cardsRef}>
-              {groups.map((group) => {
+              {groups.map((group, index) => {
                 const groupTheme = getCountryTheme(group.teamCode);
                 const groupSummary = selectionSummary(group.items);
                 return (
@@ -201,7 +202,7 @@ export function ReviewStep({
                     className={'review-card' + (groupTheme ? ' is-country' : '')}
                     style={getCountryStyle(groupTheme)}
                   >
-                    <h2 className="review-card-head">
+                    <h2 className="review-card-head" id={'review-group-' + index} tabIndex={-1}>
                       {groupTheme && <span className="review-ribbon" aria-hidden="true" />}
                       <CountryFlag flag={group.flag} teamCode={group.teamCode} />
                       <span className="review-card-title">
@@ -227,15 +228,41 @@ export function ReviewStep({
             </div>
           )}
 
-          {(extras.files.length > 0 || extras.note) && (
-            materialsPanel
-          )}
+          {onlyCopy && hasExtras && materialsPanel}
 
           <section className="review-intake" aria-labelledby="review-add-title">
             <h2 id="review-add-title">{ready ? 'Adicionar mais à lista' : 'Adicionar à lista'}</h2>
-            <IntakeOptions onlyCopy={onlyCopy} onSelect={onIntake} />
+            {onlyCopy ? <IntakeOptions onlyCopy onSelect={onIntake} /> : (
+              <div className="intake-options review-add-options">
+                <button type="button" onClick={() => onIntake('codes')}><ClipboardList aria-hidden="true" size={20} />Colar códigos</button>
+                <button type="button" onClick={onSearch}><Search aria-hidden="true" size={20} />Buscar figurinhas</button>
+              </div>
+            )}
           </section>
 
+          {!onlyCopy && (
+            <details ref={complements} className="review-extras">
+              <summary>Complementos <span>{hasExtras ? 'Incluídos' : 'Opcional'}</span></summary>
+              {hasExtras && materialsPanel}
+              <div className="journey-options">
+                <button type="button" onClick={() => onIntake('text')}>
+                  <FileText size={22} aria-hidden="true" />
+                  <span><strong>Observação</strong><small>Escreva uma preferência ou um pedido especial.</small></span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => onIntake('documents')}>
+                  <FileImage size={22} aria-hidden="true" />
+                  <span><strong>Imagem ou PDF</strong><small>Inclua uma foto ou um arquivo da sua lista.</small></span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => onIntake('audio')}>
+                  <Mic size={22} aria-hidden="true" />
+                  <span><strong>Gravar áudio</strong><small>Explique o que precisa com uma mensagem de voz.</small></span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </details>
+          )}
           {ready && (
             <div className="step-danger-zone">
               <ClearListControl contents={contents} onClear={onClear} />
@@ -292,14 +319,14 @@ export function ReviewStep({
                 <ArrowLeft size={18} aria-hidden="true" /> Catálogo
               </button>
               <button type="button" className="primary" onClick={() => journey ? journey.select(3) : onNext()}>
-            {onlyCopy ? 'Conferir mensagem' : 'Ir para detalhes'} <ArrowRight size={19} aria-hidden="true" />
+            {onlyCopy ? 'Conferir mensagem' : 'Ir para entrega'} <ArrowRight size={19} aria-hidden="true" />
           </button>
             </div>
             <p className="review-next-note">
               {onlyCopy
                 ? 'Você vai copiar a mensagem para colar no Mercado Livre.'
-                : oversized ? 'No próximo passo, copie a lista completa.'
-                : 'Depois dos detalhes, você pode consultar o prazo de entrega.'}
+                : oversized ? 'No envio, copie a lista completa.'
+                : 'Você poderá consultar o prazo antes de enviar.'}
             </p>
           </nav>
         )}

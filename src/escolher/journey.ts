@@ -1,7 +1,7 @@
 import type { Step } from './shared';
 
 export type Panel = 'detalhes' | 'entrega' | 'copiar' | null;
-export type Position = 1 | 2 | 3 | 4 | 5;
+export type Position = 1 | 2 | 3 | 4;
 
 export function readPanel(search: string): Panel {
   const panel = new URLSearchParams(search).get('fase');
@@ -18,15 +18,14 @@ export function validPanel(step: Step, panel: Panel, ready: boolean, onlyCopy: b
 
 export function positionOf(step: Step, panel: Panel): Position {
   if (step === 1) return 1;
-  if (step === 2) return panel ? 3 : 2;
-  return panel === 'entrega' ? 4 : 5;
+  if (step === 2) return panel === 'copiar' ? 3 : 2;
+  return panel === 'entrega' ? 3 : 4;
 }
 
 export function destination(position: Position, onlyCopy: boolean): { step: Step; panel: Panel } {
   if (position <= 2) return { step: position === 1 ? 1 : 2, panel: null };
   if (onlyCopy) return { step: 2, panel: 'copiar' };
-  if (position === 3) return { step: 2, panel: 'detalhes' };
-  return { step: 3, panel: position === 4 ? 'entrega' : null };
+  return { step: 3, panel: position === 3 ? 'entrega' : null };
 }
 
 export function panelHref(href: string, panel: Panel) {

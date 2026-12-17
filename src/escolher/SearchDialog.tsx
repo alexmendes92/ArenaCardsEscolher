@@ -268,6 +268,11 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
   function handleUpdateInPalette(id: string, delta: number) {
     commitTerm();
     onUpdate(id, delta);
+    if (delta > 0 && exact?.id === id && !selection[id]) {
+      const input = inputRef.current;
+      input?.focus({ preventScroll: true });
+      input?.select();
+    }
   }
 
   function focusItem(index: number) {

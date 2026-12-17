@@ -199,6 +199,9 @@ const cases = {
   },
   mlManual: async ({ page, go, button, requests }) => {
     await go('canal=ml&etapa=revisar&fase=copiar');
+    await page.locator('.journey-copy').waitFor();
+    assert.equal(await page.locator('.journey-bar li').count(), 3);
+    assert.equal(await page.locator('.review-extras, .item-price, .shop-account').count(), 0);
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async () => { throw new Error('bloqueado'); } },
     }));
@@ -257,6 +260,8 @@ const cases = {
   attachments: async ({ page, go, button }) => {
     const warned = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
     await go('etapa=revisar');
+    assert.equal(await page.locator('.journey-bar li').count(), 4);
+    await page.locator('.review-extras summary').click();
     await button(/Imagem ou PDF/i).first().click();
     assert.equal(await warned(), false);
     await page.locator('input[type=file]').first().setInputFiles({

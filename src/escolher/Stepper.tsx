@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ClipboardCopy, ListChecks, Package, Send, ShoppingBasket, StickyNote } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ClipboardCopy, ListChecks, Package, Send, ShoppingBasket } from 'lucide-react';
 import type { Panel, Position } from './journey';
 import './journey.css';
 
@@ -19,9 +19,8 @@ const common = [
 ] as const;
 const shop = [
   ...common,
-  { id: 3, title: 'Detalhes', icon: StickyNote, hint: 'Inclua observações' },
-  { id: 4, title: 'Entrega', icon: Package, hint: 'Confira as opções' },
-  { id: 5, title: 'Enviar', icon: Send, hint: 'Envie sua lista' },
+  { id: 3, title: 'Entrega', icon: Package, hint: 'Confira as opções' },
+  { id: 4, title: 'Enviar', icon: Send, hint: 'Envie sua lista' },
 ] as const;
 const marketplace = [
   ...common,

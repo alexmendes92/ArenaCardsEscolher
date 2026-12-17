@@ -1,3 +1,6 @@
+import { CatalogShortcuts, useCountryFeed } from './CatalogNavigation';
+import { LegendRow } from './CatalogCards';
+import { buildRows } from './rows';
 import { useProduct, availabilityFor } from './ProductDialog';
 import { memo, useMemo, type RefObject } from 'react';
 import {
@@ -99,13 +102,16 @@ const Product = memo(function Product({ sticker, quantity, eager, view, onToggle
     <li className={'single-item' + (quantity ? ' in-list' : '')} data-rarity={sticker.rarity}
       data-just-selected={justSelected} data-foil={sticker.isFoil}>
       {view !== 'codes' && (
-        <span className="single-photo" aria-hidden="true">
+        <button type="button" className="single-photo" disabled={soldOut}
+          aria-label={(quantity ? 'Na lista: ' : 'Adicionar pela foto: ') + label}
+          aria-disabled={quantity > 0 || soldOut}
+          onClick={() => { if (!quantity && !soldOut) onToggle(sticker); }}>
           <span className="single-placeholder">
             <CountryFlag eager teamCode={sticker.teamCode} flag={sticker.flag} />{sticker.code}
           </span>
           <StickerThumb sticker={sticker} eager={eager} grid={view === 'grid'} sizes={view === 'grid' ? '168px' : '56px'} />
           {quantity > 0 && <span className="single-check"><Check size={16} strokeWidth={3} /></span>}
-        </span>
+        </button>
       )}
       <button type="button" className="single-title product-open" aria-haspopup="dialog" aria-label={'Ver detalhes de ' + label}
         onClick={() => openProduct(sticker)}>
@@ -117,13 +123,13 @@ const Product = memo(function Product({ sticker, quantity, eager, view, onToggle
         <ItemPriceTag itemId={sticker.id} variant="tile" quantity={view === 'grid' ? 1 : quantity || 1} />
         {quantity ? (
           <div className="single-quantity" role="group" aria-label={'Quantidade de ' + label}>
-            <button onClick={() => onUpdate(sticker.id, -1)} aria-label={'Diminuir ' + label}><Minus size={16} /></button>
+            <button type="button" onClick={() => onUpdate(sticker.id, -1)} aria-label={'Diminuir ' + label}><Minus size={16} /></button>
             <b>{quantity}</b>
-            <button onClick={() => onUpdate(sticker.id, 1)} disabled={soldOut || quantity >= maxQuantity}
+            <button type="button" onClick={() => onUpdate(sticker.id, 1)} disabled={soldOut || quantity >= maxQuantity}
               aria-label={'Aumentar ' + label}><Plus size={16} /></button>
           </div>
         ) : (
-          <button className="single-add" disabled={soldOut} aria-label={'Adicionar ' + label} onClick={() => onToggle(sticker)}>
+          <button type="button" className="single-add" disabled={soldOut} aria-label={'Adicionar ' + label} onClick={() => onToggle(sticker)}>
             <Plus size={21} strokeWidth={2.4} />
           </button>
         )}
@@ -142,6 +148,7 @@ export function CatalogStep({
   const countries = collection === 'teams';
   const teamIndex = teams.findIndex(t => t.code === teamCode);
   const team = teams[teamIndex];
+  const { feed, reveal, mounted } = useCountryFeed(countries && !team, edition, view);
   const allCountries = useMemo(() => teams.flatMap(t => t.stickers), [teams]);
   const featured = shortcuts.map(code => teams.find(t => t.code === code)).filter(t => t !== undefined);
   const theme = collection === 'specials' || collection === 'coca' ? filters[collection] : '';
@@ -168,6 +175,7 @@ export function CatalogStep({
 
   function chooseCountry(code: string | null, focus = false) {
     if (!team && code) {
+      reveal(code);
       jumpTo('team-' + code);
       return;
     }
@@ -183,7 +191,7 @@ export function CatalogStep({
   const viewControls = (
     <div className="shop-views" role="group" aria-label="Exibição">
       {layouts.map(([key, label, Icon]) =>
-        <button key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => onViewChange(key)}>
+        <button type="button" key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => onViewChange(key)}>
           <Icon size={17} aria-hidden="true" />{label}
         </button>
       )}
@@ -217,21 +225,22 @@ export function CatalogStep({
           <h1 id="catalog-heading" tabIndex={-1}>Complete <span>seu <em>álbum</em></span></h1>
           <p>Encontre as figurinhas avulsas que faltam na sua coleção.</p>
           <div className="shop-tools">
-            <button id="catalog-search" className="shop-search" aria-label="Buscar por jogador, código ou seleção" onClick={onOpenSearch} aria-haspopup="dialog" aria-keyshortcuts="/ Control+k Meta+k">
+            <button type="button" id="catalog-search" className="shop-search" aria-label="Buscar por jogador, código ou seleção" onClick={onOpenSearch} aria-haspopup="dialog" aria-keyshortcuts="/ Control+k Meta+k">
               <Search size={21} aria-hidden="true" /><span>Buscar <span>por </span>jogador, código<span> ou seleção</span></span><kbd>/</kbd>
             </button>
-            <button className="shop-paste" onClick={onOpenIntake} aria-haspopup="dialog">
+            <button type="button" className="shop-paste" onClick={onOpenIntake} aria-haspopup="dialog">
               <CollectorIcon name="paste" size={24} />Colar lista
             </button>
           </div>
         </div>
       </div>
       {!storageOk && <p className="shop-width" role="alert">Não foi possível salvar neste navegador. Copie sua lista antes de sair.</p>}
+      <CatalogShortcuts teams={countries ? teams : null} code={team?.code} onChoose={chooseCountry} onSearch={onOpenSearch} />
       <div className="shop-filters">
         <div className="shop-width shop-filter-inner">
           <div className="shop-tabs" role="group" aria-label="Categorias">
             {tabs.map(([key, label]) => key === 'legends' && !legends.length ? null : (
-              <button key={key} aria-pressed={collection === key} onClick={() => {
+              <button type="button" key={key} aria-pressed={collection === key} onClick={() => {
                 onSelectCollection(key);
                 onFilterChange(initialFilters);
               }}><CategoryArt kind={key} />{label}</button>
@@ -239,7 +248,7 @@ export function CatalogStep({
           </div>
           <div className="shop-years" role="group" aria-label="Edição da Copa">
             {editions.map(year => (
-              <button key={year} aria-pressed={edition === year} onClick={() => onSelectEdition(year)}>
+              <button type="button" key={year} aria-pressed={edition === year} onClick={() => onSelectEdition(year)}>
                 <img width="23" height="27" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />{year}
               </button>
             ))}
@@ -257,7 +266,7 @@ export function CatalogStep({
               </label>
               <div className="shop-countries" role="group" aria-label="Atalhos de seleções">
                 {featured.map(t => (
-                  <button key={t.code} aria-label={t.name} title={t.name}
+                  <button type="button" key={t.code} aria-label={t.name} title={t.name}
                     aria-pressed={team ? team.code === t.code : undefined}
                     aria-controls={team ? undefined : 'team-' + t.code} onClick={() => chooseCountry(t.code)}>
                     <CountryFlag eager teamCode={t.code} flag={t.flag} /><small>{t.code}</small>
@@ -276,21 +285,21 @@ export function CatalogStep({
         {cocaSeries.length > 1 && (
           <div className="shop-tags" role="group" aria-label="Filtrar série">
             {['', ...cocaSeries].map(name => (
-              <button key={name} aria-pressed={theme === name} onClick={() => onFilterChange({ coca: name })}>{name || 'Todas'}</button>
+              <button type="button" key={name} aria-pressed={theme === name} onClick={() => onFilterChange({ coca: name })}>{name || 'Todas'}</button>
             ))}
           </div>
         )}
         {collection === 'legends' && (
           <div className="shop-tags shop-colors" role="group" aria-label="Cores das Legends">
-            <button aria-label="Todas as cores" aria-pressed={filters.color === 'all'} onClick={() => onFilterChange({ color: 'all' })}>Todas</button>
+            <button type="button" aria-label="Todas as cores" aria-pressed={filters.color === 'all'} onClick={() => onFilterChange({ color: 'all' })}>Todas</button>
             {colors.map(color => (
-              <button key={color} data-rarity={color} aria-pressed={filters.color === color}
+              <button type="button" key={color} data-rarity={color} aria-pressed={filters.color === color}
                 onClick={() => onFilterChange({ color })}>{rarityLabel(color)}</button>
             ))}
           </div>
         )}
         {collection === 'legends' && filters.player && (
-          <button className="shop-more" onClick={() => onFilterChange({ player: '' })}>Ver todos os jogadores</button>
+          <button type="button" className="shop-more" onClick={() => onFilterChange({ player: '' })}>Ver todos os jogadores</button>
         )}
         {!countries && (
           <div className="shop-results">
@@ -307,11 +316,18 @@ export function CatalogStep({
             {viewControls}
           </div>
         )}
-        {!results.length && <p role="status">Nenhuma figurinha encontrada. <button className="shop-more" onClick={() => onFilterChange(initialFilters)}>Limpar filtros</button></p>}
-        {countries && !team ? (
-          <div id="shop-products" className="country-feed" data-team="all">
+        {!results.length && <p role="status">Nenhuma figurinha encontrada. <button type="button" className="shop-more" onClick={() => onFilterChange(initialFilters)}>Limpar filtros</button></p>}
+        {collection === 'legends' && filters.color === 'all' ? (
+          <ul id="shop-products" className={'sticker-list catalog-legends as-' + view} aria-label="Legends por jogador">
+            {buildRows(results).map(row => row.kind === 'legend' ? (
+              <LegendRow key={row.key} variants={row.variants} selection={selection} update={onUpdate} />
+            ) : renderProduct(row.sticker, false))}
+          </ul>
+        ) : countries && !team ? (
+          <div ref={feed} id="shop-products" className="country-feed" data-team="all">
             {teams.map((country, index) => (
-              <section className="country-group" key={country.code}>
+              <section className="country-group" key={country.code} data-country={country.code}
+                onFocus={() => { if (!mounted(country.code, index)) reveal(country.code); }}>
                 <div className="country-heading">
                   <h3 id={'team-' + country.code} tabIndex={-1}>
                     <CountryFlag teamCode={country.code} flag={country.flag} />
@@ -322,8 +338,8 @@ export function CatalogStep({
                     <ArrowUp size={16} aria-hidden="true" /> Países
                   </button>
                 </div>
-                <ul className={'shop-products as-' + view} data-team={country.code} aria-labelledby={'team-' + country.code}>
-                  {country.stickers.map((sticker, i) => renderProduct(sticker, index === 0 && i < 6))}
+                <ul className={'shop-products as-' + view} data-team={country.code} data-pending={!mounted(country.code, index)} aria-labelledby={'team-' + country.code}>
+                  {mounted(country.code, index) && country.stickers.map((sticker, i) => renderProduct(sticker, index === 0 && i < 6))}
                 </ul>
               </section>
             ))}
@@ -336,13 +352,13 @@ export function CatalogStep({
         )}
         {countries && team && (
           <nav className="country-pagination" aria-label="Navegar entre seleções">
-            <button className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
+            <button type="button" className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
               onClick={() => chooseCountry(previous?.code ?? null, true)}>
               <ChevronLeft aria-hidden="true" />
               {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <Globe2 aria-hidden="true" />}
               <span>{previous?.name ?? 'Todos os países'}</span>
             </button>
-            <button className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
+            <button type="button" className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
               onClick={() => chooseCountry(next?.code ?? null, true)}>
               <span>{next?.name ?? 'Todos os países'}</span>
               {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <Globe2 aria-hidden="true" />}
@@ -352,7 +368,7 @@ export function CatalogStep({
         )}
         {ready && (
           <div className="shop-checkout">
-            <button onClick={onReview} aria-label={'Revisar lista, ' + contents}>
+            <button type="button" onClick={onReview} aria-label={'Revisar lista, ' + contents}>
               <CollectorIcon name="album" size={26} /><span>{contents}</span>
               Revisar lista <ArrowRight size={20} />
             </button>

@@ -1,3 +1,4 @@
+import { availabilityFor } from './ProductDialog';
 import { useProduct } from './ProductDialog';
 import { memo } from 'react';
 import { Check, Minus, Plus, Trash2 } from 'lucide-react';
@@ -73,6 +74,7 @@ export const LegendRow = memo(function LegendRow({
           const quantity = selection[variant.id] ?? 0;
           const rarity = variant.rarity ?? 'base';
           const color = rarityLabel(rarity);
+          const { soldOut } = availabilityFor(variant);
           if (quantity > 0 && update) {
             return (
               <span key={variant.id} className={'rarity-group rarity-' + rarity}>
@@ -88,7 +90,7 @@ export const LegendRow = memo(function LegendRow({
                 </button>
                 <span className="rarity-group-qty" aria-label={'Quantidade: ' + quantity}>{quantity}</span>
                 <button type="button" className="rarity-group-step"
-                  disabled={quantity >= maxQuantity}
+                  disabled={soldOut || quantity >= maxQuantity}
                   onClick={() => update(variant.id, 1)}
                   aria-label={'Adicionar mais uma ' + name + ' ' + color}>
                   <Plus size={15} aria-hidden="true" />
@@ -98,8 +100,9 @@ export const LegendRow = memo(function LegendRow({
           }
           return (
             <button key={variant.id} type="button" className={'rarity rarity-' + rarity}
-              aria-pressed={quantity > 0} onClick={() => openProduct(variant)}
-              aria-label={name + ' ' + color + (quantity > 1 ? ', ' + quantity + ' unidades' : '')}>
+              aria-pressed={quantity > 0} disabled={soldOut && !quantity}
+              onClick={() => update && !quantity ? update(variant.id, 1) : openProduct(variant)}
+              aria-label={(soldOut ? 'Esgotado: ' : update ? 'Adicionar ' : 'Ver detalhes de ') + name + ' ' + color}>
               <i aria-hidden="true" />{color}
               <ItemPriceTag itemId={variant.id} variant="pill" />
               {quantity > 0 && <b aria-hidden="true">{quantity > 1 ? '×' + quantity : <Check size={12} strokeWidth={3} />}</b>}
