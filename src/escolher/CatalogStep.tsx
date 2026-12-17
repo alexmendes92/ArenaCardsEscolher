@@ -1,7 +1,7 @@
 import { useProduct, availabilityFor } from './ProductDialog';
 import { memo, useMemo, type RefObject } from 'react';
 import {
-  ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, LayoutGrid, List, Minus,
+  ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, LayoutGrid, List, Minus,
   Plus, Search, Hash,
 } from 'lucide-react';
 import {
@@ -42,6 +42,13 @@ function scrollToResults(heading: HTMLHeadingElement | null, behavior: ScrollBeh
     if (matchMedia('(max-width: 760px)').matches) behavior = 'instant';
   }
   anchor.scrollIntoView({ block: 'start', behavior });
+}
+
+function jumpTo(id: string) {
+  const target = document.getElementById(id);
+  target?.focus({ preventScroll: true });
+  // Não percorra centenas de fotos entre a origem e o destino.
+  target?.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 export function focusResultHeading(ref: RefObject<HTMLHeadingElement | null>) {
@@ -168,6 +175,10 @@ export function CatalogStep({
   const next = teams[teamIndex + 1];
 
   function chooseCountry(code: string | null, focus = false) {
+    if (!team && code) {
+      jumpTo('team-' + code);
+      return;
+    }
     onSelectTeamCode(code);
     onPagesShownChange(1);
     requestAnimationFrame(() => {
@@ -261,7 +272,8 @@ export function CatalogStep({
               <label className="shop-country-picker">
                 {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <Globe2 size={22} aria-hidden="true" />}
                 <span>{team?.name ?? 'Todos os países'}</span><ChevronDown size={18} aria-hidden="true" />
-                <select aria-label="Escolher seleção" value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
+                <select id="country-picker" aria-label={team ? 'Escolher seleção' : 'Ir para uma seleção'}
+                  value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
                   <option value="">Todos os países</option>
                   {teams.map(t => <option key={t.code} value={t.code}>{t.name} ({t.code})</option>)}
                 </select>
@@ -269,7 +281,8 @@ export function CatalogStep({
               <div className="shop-countries" role="group" aria-label="Atalhos de seleções">
                 {featured.map(t => (
                   <button key={t.code} aria-label={t.name} title={t.name}
-                    aria-pressed={team?.code === t.code} onClick={() => chooseCountry(t.code)}>
+                    aria-pressed={team ? team.code === t.code : undefined}
+                    aria-controls={team ? undefined : 'team-' + t.code} onClick={() => chooseCountry(t.code)}>
                     <CountryFlag eager teamCode={t.code} flag={t.flag} /><small>{t.code}</small>
                   </button>
                 ))}
@@ -322,10 +335,16 @@ export function CatalogStep({
           <div id="shop-products" className="country-feed" data-team="all">
             {teams.map((country, index) => (
               <section className="country-group" key={country.code}>
-                <h3 id={'team-' + country.code}>
-                  <CountryFlag teamCode={country.code} flag={country.flag} />
-                  {country.name}
-                </h3>
+                <div className="country-heading">
+                  <h3 id={'team-' + country.code} tabIndex={-1}>
+                    <CountryFlag teamCode={country.code} flag={country.flag} />
+                    {country.name}
+                  </h3>
+                  <button type="button" className="country-back" aria-label="Voltar ao seletor de países"
+                    onClick={() => jumpTo('country-picker')}>
+                    <ArrowUp size={16} aria-hidden="true" /> Países
+                  </button>
+                </div>
                 <ul className={'shop-products as-' + view} data-team={country.code} aria-labelledby={'team-' + country.code}>
                   {country.stickers.map((sticker, i) => renderProduct(sticker, index === 0 && i < 6))}
                 </ul>

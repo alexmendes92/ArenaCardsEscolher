@@ -394,16 +394,38 @@
 .country-shelf { padding-top: 12px; }
 .country-shelf > .shop-products { touch-action: pan-y pinch-zoom; }
 .country-group + .country-group { margin-top: 32px; }
-.country-group h3 {
+.country-heading {
   display: flex;
   align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.shop-country-picker select { scroll-margin-top: 16px; }
+.singles .country-back {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 8px;
+  color: var(--forest);
+  font: 700 13px var(--ac-font-sans);
+}
+.country-back:is(:hover, :focus-visible) { background: var(--line); }
+.country-back:active { transform: translateY(-2px); }
+.country-group h3 {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-items: center;
   gap: 12px;
-  margin: 8px 0 16px;
+  margin: 0;
   color: var(--forest);
   font: 700 clamp(21px, 2vw, 24px)/1.2 var(--ac-font-display);
   letter-spacing: -.025em;
-  scroll-margin-top: 16px;
+  scroll-margin-top: 24px;
 }
+.country-group h3:focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
 .country-group h3 .country-flag { width: 32px; height: 22px; flex-shrink: 0; }
 .country-group h3::after {
   content: "";
