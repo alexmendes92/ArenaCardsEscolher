@@ -1,11 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+// O navegador pode requisitar o ícone de novo ao trocar de etapa sem rede.
+const favicon = readFileSync(new URL('./public/favicon.svg', import.meta.url), 'base64');
 const apiTarget = process.env.VITE_API_TARGET || 'http://127.0.0.1:3204';
 const pricesApiTarget = process.env.VITE_PRICES_API_TARGET || 'http://127.0.0.1:3202';
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  define: {
+    'import.meta.env.ARENA_FAVICON': JSON.stringify(`data:image/svg+xml;base64,${favicon}`),
+  },
   build: {
     target: 'es2022',
     rolldownOptions: {
