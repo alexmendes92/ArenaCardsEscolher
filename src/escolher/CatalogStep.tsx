@@ -1,5 +1,5 @@
 import { useProduct, availabilityFor } from './ProductDialog';
-import { useMemo, type RefObject } from 'react';
+import { memo, useMemo, type RefObject } from 'react';
 import {
   ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, LayoutGrid, List, Minus,
   Plus, Search, Hash,
@@ -82,7 +82,7 @@ const tabs = [
 const layouts = [['grid', 'Grade', LayoutGrid], ['list', 'Lista', List], ['codes', 'Códigos', Hash]] as const;
 const shortcuts = ['BRA', 'ARG', 'POR', 'FRA', 'ESP', 'GER', 'ENG'];
 
-function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
+const Product = memo(function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
   sticker: StickerItem;
   quantity: number;
   eager: boolean;
@@ -130,7 +130,7 @@ function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
       </div>
     </li>
   );
-}
+});
 
 export function CatalogStep({
   edition, onSelectEdition, collection, onSelectCollection, filters, onFilterChange,
@@ -160,9 +160,7 @@ export function CatalogStep({
     : shields.length ? [...items, ...shields] : items;
   const title = countries ? team?.name ?? teams.length + ' seleções' : theme || tabs.find(([key]) => key === collection)?.[1];
 
-  // Uma página de seleções corresponde a um país inteiro, inclusive nas edições com extras.
-  const visibleResults = !countries ? results.slice(0, pagesShown * PAGE_SIZE)
-    : team ? results : teams.slice(0, pagesShown).flatMap(t => t.stickers);
+  const visibleResults = countries ? results : results.slice(0, pagesShown * PAGE_SIZE);
   const art = edition === '2018' ? [cover18] : coverPhotos(edition, collection, team?.code ?? 'BRA', filters.color);
   const chosen = countries ? 0 : results.filter(sticker => selection[sticker.id] > 0).length;
 
@@ -189,6 +187,13 @@ export function CatalogStep({
       )}
     </div>
   );
+
+  function renderProduct(sticker: StickerItem, eager: boolean) {
+    return (
+      <Product key={sticker.id} sticker={sticker} view={view} eager={eager}
+        quantity={selection[sticker.id] ?? 0} onToggle={onToggle} onUpdate={onUpdate} />
+    );
+  }
 
   function showMore() {
     onPagesShownChange(pagesShown + 1);
@@ -313,13 +318,26 @@ export function CatalogStep({
           </div>
         )}
         {!results.length && <p role="status">Nenhuma figurinha encontrada. <button className="shop-more" onClick={() => filter(initialFilters)}>Limpar filtros</button></p>}
-        <ul id="shop-products" className={'shop-products as-' + view} data-team={countries ? team?.code ?? 'all' : undefined}
-          {...(countries ? swipe : {})}>
-          {visibleResults.map((sticker, i) => (
-            <Product key={sticker.id} sticker={sticker} view={view} eager={i < 6}
-              quantity={selection[sticker.id] ?? 0} onToggle={onToggle} onUpdate={onUpdate} />
-          ))}
-        </ul>
+        {countries && !team ? (
+          <div id="shop-products" className="country-feed" data-team="all">
+            {teams.map((country, index) => (
+              <section className="country-group" key={country.code}>
+                <h3 id={'team-' + country.code}>
+                  <CountryFlag teamCode={country.code} flag={country.flag} />
+                  {country.name}
+                </h3>
+                <ul className={'shop-products as-' + view} data-team={country.code} aria-labelledby={'team-' + country.code}>
+                  {country.stickers.map((sticker, i) => renderProduct(sticker, index === 0 && i < 6))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <ul id="shop-products" className={'shop-products as-' + view} data-team={countries ? team.code : undefined}
+            {...(countries ? swipe : {})}>
+            {visibleResults.map((sticker, i) => renderProduct(sticker, i < 6))}
+          </ul>
+        )}
         {countries && team && (
           <nav className="country-pagination" aria-label="Navegar entre seleções">
             <button className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}

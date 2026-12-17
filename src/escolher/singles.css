@@ -392,7 +392,25 @@
 .shop-country-picker > :is(svg, .country-flag) { flex-shrink: 0; }
 .shop-country-picker > span { overflow-wrap: anywhere; text-wrap: balance; }
 .country-shelf { padding-top: 12px; }
-.country-shelf .shop-products { touch-action: pan-y pinch-zoom; }
+.country-shelf > .shop-products { touch-action: pan-y pinch-zoom; }
+.country-group + .country-group { margin-top: 32px; }
+.country-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+  color: var(--forest);
+  font: 700 clamp(21px, 2vw, 24px)/1.2 var(--ac-font-display);
+  letter-spacing: -.025em;
+  scroll-margin-top: 16px;
+}
+.country-group h3 .country-flag { width: 32px; height: 22px; flex-shrink: 0; }
+.country-group h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
 .shop-products button, .shop-products > li { scroll-margin-block: 12px 108px; }
 .country-pagination {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
