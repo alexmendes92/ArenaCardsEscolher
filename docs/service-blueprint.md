@@ -117,7 +117,9 @@ Conforme especificado em [server/accounts/README.md](../server/accounts/README.m
 
 ### Ensaio de navegador local
 
-Com as dependências da raiz e de `tools/qa` instaladas e Chromium ou Chrome disponível, executar `node tools/qa/blueprint.mjs` na raiz. O [ensaio](../tools/qa/blueprint.mjs) usa perfis descartáveis, servidor em loopback e dados simulados. Verifica retirada e recuperação de protocolo em quatro larguras; em 390×844 e 1440×900 cobre também ML offline, cópia manual, Pages, conta, falha de frete, armazenamento bloqueado, anexos e republicação administrativa. Capturas ficam no diretório temporário indicado na saída. Não valida integrações reais, DNS ou cache em produção.
+Com as dependências da raiz e de `tools/qa` instaladas e Chromium, Edge ou Chrome disponível, executar `npm run qa:blueprint` na raiz. O [ensaio](../tools/qa/blueprint.mjs) usa perfis descartáveis, servidor em loopback e dados simulados. Verifica retirada e recuperação de protocolo em quatro larguras; em 390×844 e 1440×900 cobre também ML offline, cópia manual, Pages, conta, falha de frete, armazenamento bloqueado, anexos e republicação administrativa. Capturas ficam no diretório temporário indicado na saída. Não valida integrações reais, DNS ou cache em produção.
+
+Para testar o pacote que o usuário receberá, execute `npm run build` e `npm run qa:visual`. A revisão segue caminhos diferentes: no direto, “Ir para entrega” → “Continuar sem endereço” → “Copiar mensagem”; no ML, “Conferir mensagem” → “Copiar lista”. Em ambos, o ensaio desativa a área de transferência e confere o texto para cópia manual.
 
 ## 6. Operação, responsabilidades e evidências
 

@@ -34,9 +34,9 @@ test('Canal de cópia não herda instruções de envio e admin não aceita ml', 
   for (const id of Object.keys(surfaces).filter(id => id !== 'admin')) {
     assert.match(brief(id, 'ml').hint, /Sem links externos/);
   }
-  assert.match(brief('envio', 'ml').hint, /Copiar mensagem/);
+  assert.match(brief('envio', 'ml').hint, /Copiar lista/);
   assert.doesNotMatch(brief('envio', 'ml').hint, /Envie sua lista/);
-  assert.match(brief('revisao', 'ml').hint, /Ir para cópia/);
+  assert.match(brief('revisao', 'ml').hint, /Conferir mensagem/);
   assert.throws(() => brief('admin', 'ml'));
   assert.throws(() => brief('busca', 'outro'));
   assert.throws(() => brief('constructor'));
@@ -69,7 +69,10 @@ test('Acervo local reconhece acentos, ART, nomes, edição e variantes de Legend
   assert((await lookup('vinicius 2022')).includes('public/fotos/thumb/2022-BRA20.webp'));
   assert((await lookup('2022 messi ouro')).includes('public/fotos/thumb/2022-EXTRA01-ouro.webp'));
   assert((await lookup('2026 messi prata')).includes('public/fotos/thumb/2026-LM-prata.webp'));
-  assert((await lookup('rankcrest')).includes('src/escolher/CollectorArt.tsx'));
+  const icons = await acervo('collectoricon');
+  assert(icons.items.some(item => item.path === 'src/escolher/CollectorIcons.tsx' && item.name === 'CollectorIcon'));
+  assert((await lookup('categoryart')).includes('src/escolher/CategoryArt.tsx'));
+  assert.equal((await acervo('collectoricon', 12, true)).total, 0);
   assert.equal((await acervo('', 2)).items.length, 2);
   assert.equal((await acervo('inexistente-zzzz')).total, 0);
 });

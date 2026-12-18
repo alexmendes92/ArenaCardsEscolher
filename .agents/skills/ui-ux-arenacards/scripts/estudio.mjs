@@ -36,7 +36,7 @@ export async function acervo(query = '', limit = 12, imagesOnly = false) {
       if (!entry.isFile()) continue;
       const file = entry.name;
       const path = dir + '/' + file;
-      if (!imagesOnly && /Art\.tsx$/.test(file)) {
+      if (!imagesOnly && /(?:Art|Icons)\.tsx$/.test(file)) {
         for (const [, name] of read(path).matchAll(/export (?:function|const) (\w+)/g)) {
           results.push({ name, path, type: 'React' });
         }

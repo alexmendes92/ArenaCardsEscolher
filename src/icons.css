@@ -1,0 +1,38 @@
+/* Ações da loja e do painel: preservar o peso óptico nas escalas pequenas.
+   :where mantém a precedência dos estilos específicos de cada controle. */
+:where(.lucide, .collector-icon) {
+  flex-shrink: 0;
+}
+
+:where(.lucide[stroke-width="2"]) {
+  stroke-width: 2.15;
+}
+
+:where(.lucide[stroke-width="2"]:is([width="14"], [width="15"], [width="16"], [width="17"])) {
+  stroke-width: 2.4;
+}
+
+:where(.lucide-plus, .lucide-minus, .lucide-x, .lucide-chevron-left, .lucide-chevron-right,
+       .lucide-chevron-down, .lucide-arrow-left, .lucide-arrow-right, .lucide-arrow-up) {
+  stroke-width: 2.6;
+}
+
+/* Só áreas fechadas recebem tinta. O tom acompanha o texto, inclusive em erro e seleção. */
+:where(.lucide) > :where(circle, rect, polygon),
+:where(.lucide-shield-check, .lucide-message-circle, .lucide-triangle-alert,
+       .lucide-shirt, .lucide-send, .lucide-trophy) > :where(path:first-child) {
+  fill: currentColor;
+  fill-opacity: .14;
+}
+
+:where(.lucide-layout-grid) > rect {
+  fill-opacity: .32;
+}
+
+:where(.lucide-search) > circle {
+  fill-opacity: .1;
+}
+
+:where(.lucide-square) > rect {
+  fill-opacity: 1;
+}

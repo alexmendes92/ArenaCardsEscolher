@@ -60,7 +60,7 @@ Meça no navegador a altura real da barra superior, bloco introdutório, filtros
 ## 4. Imagens e ilustração
 
 - Comece com `acervo`. Para capas reais use `albums.ts`; para cromos use `StickerPhoto`, `photoDimensions` e as fontes de `photos.ts`. O arquivo achado por nome é referência, não um novo URL de produção.
-- `CollectorArt`: distintivo, contagem, emblema. `CategoryArt`: departamentos. `SportsArt`: taça e bola. `SendArt`: campo e medalha. Prefira reaproveitar a geometria existente a adicionar ícones desconexos. Lucide para ações convencionais, com rótulo acessível.
+- `CollectorIcons.tsx` fornece `CollectorIcon`; `CategoryArt.tsx` representa categorias. Use `ArenaCardsMark` apenas para a marca oficial.
 - **Objeto de compra:** preserve borda, proporção e variante com `object-fit: contain`. Não invente cor, logotipo, disponibilidade ou embalagem. **Imagem de atmosfera:** aceite recorte se o conteúdo importante sobreviver às duas larguras. Nunca coloque texto essencial na imagem.
 - **Sem imagem:** mesma caixa reservada, código e nome visíveis, indicação discreta de indisponibilidade se necessária. Se o texto adjacente já identifica a foto, evite narrar o mesmo nome duas vezes.
 - Para criar arte decorativa original quando solicitada, descreva **função, enquadramento, luz, material, área reservada e exclusões**. Ex.: “Fundo horizontal para a abertura de uma coleção, campo visto de cima impresso em papel verde fosco; linhas de marcação ocupam o terço direito, metade esquerda limpa para título em HTML. Sem letras, marcas, atletas ou cromos inventados.” Faça uma direção vertical própria se o recorte ocultar o motivo. Prefira SVG local para geometria simples.

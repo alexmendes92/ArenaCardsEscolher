@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { createServer } from 'vite';
-import { chromium } from 'playwright';
+import { htmlDefines } from '../../scripts/vite-html.mjs';
+import { launchBrowser } from './browser.mjs';
 
 const output = await mkdtemp(join(tmpdir(), 'ac-blueprint-'));
 console.log('QA_DIR=' + output);
@@ -27,7 +28,7 @@ const app = await createServer({
       if (id.endsWith('/escolher/photos.ts')) return code.replace('https://imagens.arenacards.com.br', '/fixtures-cdn');
     },
   }],
-  define: { 'import.meta.env.VITE_AC_UX_METRICS': '"true"' },
+  define: { ...htmlDefines, 'import.meta.env.VITE_AC_UX_METRICS': '"true"' },
 });
 const prices = {
   version: 1, generatedAt: '2026-01-01T00:00:00Z', showPublicPrices: true,
@@ -300,7 +301,7 @@ const cases = {
 try {
   await app.listen();
   base = 'http://127.0.0.1:' + app.httpServer.address().port;
-  browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  browser = await launchBrowser();
   await Promise.all(profiles.map(async (size, i) => {
     await check(size, 'pickup', journey);
     if (i < 2) for (const [name, fn] of Object.entries(cases)) await check(size, name, fn);

@@ -1,6 +1,6 @@
 # ArenaCards Escolher · Como fazer a próxima alteração
 
-Execute comandos na [raiz do projeto](../package.json). Para publicar ou reverter, leia [deploy](deploy.md).
+Execute os comandos na [raiz do repositório](../package.json). Identifique a parte afetada na tabela, valide em ambiente isolado e consulte o [guia de publicação e reversão](deploy.md) apenas se houver autorização para publicar.
 
 - [Operar contas e importar cadastros](plano-acesso-whatsapp-crm.md) · [contratos técnicos da conta](../server/accounts/README.md)
 - [Regras de engenharia](../AGENTS.md) · [interface e acessibilidade](../GEMINI.md) · [mapa do aplicativo](../README.md)
@@ -13,25 +13,25 @@ Execute comandos na [raiz do projeto](../package.json). Para publicar ou reverte
 | Entrada da loja, links e Voltar | [Vitrine](../src/escolher/CatalogStep.tsx), [layout](../src/escolher/layout.css), [rotas](../src/escolher/store-route.ts), [histórico](../src/escolher/useStoreHistory.ts), [orquestração](../src/escolher/main.tsx), [apresentação](../src/escolher/singles.css) | [Jornada](../tests/store-v3.test.ts), links e restauração de foco | Site |
 | Importação mista e séries | [Leitura por Copa](../src/escolher/purchase-list.ts), [categorias](../src/escolher/shopping.ts) | [Jornada](../tests/store-v3.test.ts), teto e duplicação | Site |
 | Contadores opcionais | [Cliente](../src/escolher/metrics.ts), [eventos](../src/escolher/events.ts), [servidor](../server/metrics.ts) | [Teste em base isolada](../tests/store-v3.test.ts) | Site, preços e Nginx; desligados por padrão |
-| Catálogo, busca ou lista colada | [Catálogo](../src/escolher/catalog.ts), [busca](../src/escolher/search-palette.ts), [entrada](../src/escolher/IntakeDialog.tsx), [seleção](../src/escolher/selection.ts) | [Busca](../tests/search-palette.test.ts), [corpus](../tests/p1-real-corpus.test.ts), [catálogo](../tests/catalog.test.ts) | Site; conferir espelho de dados |
+| Catálogo, busca ou lista colada | [Catálogo](../src/escolher/catalog.ts), [busca](../src/escolher/search-palette.ts), [entrada](../src/escolher/IntakeDialog.tsx), [exportação](../src/escolher/selection.ts), [quantidades](../src/escolher/selection-model.ts), [persistência](../src/escolher/selection-storage.ts), [interpretação de códigos](../src/escolher/selection-input.ts) | [Busca](../tests/search-palette.test.ts), [corpus](../tests/p1-real-corpus.test.ts), [catálogo](../tests/catalog.test.ts) | Site; conferir espelho de dados |
 | Fotos, variantes, temas, grade ou movimento | [Fotos](../src/escolher/photos.ts), [cartões](../src/escolher/CatalogCards.tsx), [CSS](../src/escolher/style.css) | [Fotos e seleção](../tests/selection-and-photos.test.ts), [contraste](../tests/country-themes.test.ts), [movimento](../tests/motion-invariants.test.ts) | Site |
-| Revisão, cotação, frete, anexos ou cópia | [Revisão](../src/escolher/ReviewStep.tsx), [envio](../src/escolher/SendStep.tsx), [entrega](../src/escolher/delivery.ts), [extras](../src/escolher/request-extras.ts) | [Funil](../tests/p0-funnel-contracts.test.ts), [entrega](../tests/delivery-and-extras.test.ts), [espelho](../tests/api-functions.test.ts) | Site; comércio se mudar a API |
-| Preços públicos ou área administrativa | [Preços da interface](../src/escolher/PricesContext.tsx), [admin](../src/admin/PricesAdminApp.tsx), [servidor](../server/index.ts), [SQLite](../server/db/client.ts) | [Interface/canais](../tests/prices-ui-and-channel.test.ts), [API](../tests/prices-api.test.ts), [banco](../tests/prices-db.test.ts) | Site + serviço de preços |
+| Revisão, cotação, frete, anexos ou cópia | [Revisão](../src/escolher/ReviewStep.tsx), [envio](../src/escolher/SendStep.tsx), [entrega](../src/escolher/delivery.ts), [extras](../src/escolher/request-extras.ts), [Validação do contato](../server/commerce/requests/contact-input.ts) | [Funil](../tests/p0-funnel-contracts.test.ts), [entrega](../tests/delivery-and-extras.test.ts), [espelho](../tests/api-functions.test.ts) | Site; comércio se mudar a API |
+| Preços públicos ou área administrativa | [Preços da interface](../src/escolher/PricesContext.tsx), [admin](../src/admin/PricesAdminApp.tsx), [editores de preços](../src/admin/PriceEditors.tsx), [servidor](../server/index.ts), [Entrada de preços](../server/price-input.ts), [SQLite](../server/db/client.ts) | [Interface/canais](../tests/prices-ui-and-channel.test.ts), [API](../tests/prices-api.test.ts), [banco](../tests/prices-db.test.ts) | Site + serviço de preços |
 | Botão, diálogo ou preenchimento da entrega | [Conta](../src/escolher/AccountDialog.tsx), [estilos](../src/escolher/account.css), [integração](../src/escolher/main.tsx), [endereço](../src/escolher/DeliveryDetails.tsx) | [Contas](../tests/accounts.test.ts) **e** navegação real com dados fictícios | Site; API se mudar o contrato |
-| Identidade, sessão, endereços, emissão ou banco de contas | [Contrato de contas](../server/accounts/README.md), [serviço](../server/accounts/service.ts), [SQL](../server/accounts/schema.sql) | [Contas](../tests/accounts.test.ts), concorrência e alvos de banco isolados | Serviço de contas, separado |
+| Identidade, sessão, endereços, emissão ou banco de contas | [Contrato de contas](../server/accounts/README.md), [serviço](../server/accounts/service.ts), [Validação de conta](../server/accounts/account-input.ts), [SQL](../server/accounts/schema.sql) | [Contas](../tests/accounts.test.ts), concorrência e alvos de banco isolados | Serviço de contas, separado |
 | Nova base do CRM ou mapeamento | [Importador](../server/accounts/import.ts), [contrato JSON v1](../scripts/sync-accounts.ts), [publicador privado](../scripts/production-accounts.mjs) | Simulação, conferência agregada, repetição e integridade | Carga de dados; não é deploy |
 | Rotas, TLS, cache ou limites | [Vite](../vite.config.ts), [Nginx](../infra/nginx/arenacards-escolher.conf), [unidade de contas](../infra/systemd/arenacards-contas.service) | Comparar a configuração ativa com o arquivo, testar cada rota afetada | Infraestrutura, não o bundle |
 
 ## 2. Ambiente e fronteiras
 
-Use Node 24, `npm ci`, [fontes locais](../catalog/README.md) e [contratos privados](servicos.md).
+Use Node 24 e npm. O [catálogo](../catalog/README.md) é local; as [integrações privadas](servicos.md) rodam em processos separados.
 
 ```powershell
-# Na raiz do projeto
+npm ci  # na primeira instalação ou após mudar o lockfile
 npm run dev
 ```
 
-Se as dependências ainda não estiverem instaladas, use `npm ci` no respectivo pacote. Abra [localhost:3201/escolher/](http://localhost:3201/escolher/). Em outro terminal, suba apenas o serviço que a alteração precisa exercitar.
+Abra [localhost:3201/escolher/](http://localhost:3201/escolher/). Em outro terminal, suba apenas o serviço que a alteração precisa exercitar.
 
 | Caminho do navegador | Destino | Como trabalhar |
 |---|---|---|
@@ -48,7 +48,7 @@ Se as dependências ainda não estiverem instaladas, use `npm ci` no respectivo 
 ## 3. Contratos que não podem regredir
 
 - **Visitante:** com os arquivos estáticos das etapas já carregados, selecionar, revisar e copiar não exige rede, preço, conta ou gravação no navegador. A primeira carga e a abertura de etapas ainda não baixadas podem precisar de rede. Falha de preço não significa valor zero. Falha de cotação não é confirmação.
-- **Dados locais:** `arenacards:lista-do-cliente:v1` guarda quantidades inteiras de 1 a 99. Dados antigos de coleção ficam intactos e produtos descontinuados não entram na cotação. Mantenha a cópia manual.
+- **Dados locais:** `arenacards:lista-do-cliente:v1` associa cada ID a uma quantidade inteira de 1 a 99. Não leia `arenacards:meu-album:v1` como lista de compra nem a sobrescreva ao mudar de edição. Produtos descontinuados não entram na cotação. Com armazenamento ou Clipboard bloqueado, teste a seleção em memória e a cópia manual.
 - **Canal:** `isMercadoLivreChannel` normaliza espaços e caixa. Teste `?canal=ml` e `?canal=%20ML%20`. No ML: apenas copiar, sem conta, consulta de preços, dados de contato, links externos, Pix ou cotação direta. Verifique a aba Rede, não apenas o CSS.
 - **Lista:** preservar IDs, variantes, anos e o texto completo de `formatRequest`. Ao atualizar o catálogo, altere a fonte, rode `npm run catalog:sync` e revise o resultado antes de validar. Não editar o JSON gerado como fonte manual.
 - **Catálogo:** valide geração, parser e variantes com `npm run catalog:check`.
@@ -58,23 +58,37 @@ Se as dependências ainda não estiverem instaladas, use `npm ci` no respectivo 
 
 1. Verifique o estado dos caminhos que vai editar. Preserve trabalhos paralelos e faça cópia reversível antes de reorganizar documentos, configuração ou dados. Não versione `scratch/`, bases privadas nem pacotes gerados.
 2. Para comportamento novo, reproduza com uma massa fictícia e registre o resultado esperado. Um teste rápido de contas é `node --import tsx --test tests/accounts.test.ts`. A lista de testes executados por `npm test` é explícita em [package.json](../package.json); inclua lá novos arquivos de teste.
-3. Para alterações no aplicativo, execute o bloco abaixo. Paridade e matriz visual estão em [AGENTS](../AGENTS.md). O check da raiz não substitui estes comandos.
+3. Execute a validação do pacote. A suíte não substitui a [matriz de navegação](../AGENTS.md).
 
 ```powershell
-npm run check:all  # check:fast + builds do site, contas, preços e captura; sem publicação
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npm run check:all  # check:fast + builds de site, preços, contas, comércio e captura; não publica
 ```
 
-4. Para repetir só uma etapa, use `npm run build:server` (preços), `npm run build:accounts` (contas) ou `npm run docs:check` (documentação). O build Vite não compila as APIs. Confira os trechos alterados contra a implementação. O [verificador](../scripts/check-docs.mjs) confere links relativos, scripts dos dois pacotes e a primeira coluna das tabelas de rotas e objetos SQL do contrato. Ao adicionar um guia, inclua-o em `documents`. A checagem não avalia âncoras, links externos, semântica dos campos ou a VPS.
-5. Para UI, use 390×844 e 1366×860 no direto e no ML. Confira teclado, foco, Escape, rolagem, contraste, lista preservada, cópia manual e ausência de requisições proibidas. Para conta: falha da API → continuar sem entrar; entrada → revisar → salvar uma vez → confirmar → conferir nome, número e endereço no checkout → sair → verificar limpeza. Não envie uma cotação ou mensagem real.
+4. Para repetir uma etapa: `npm run docs:check` (documentação), `npm run build:server` (preços), `npm run build:accounts` (contas) ou `npm run build:commerce` (comércio). O Vite compila apenas o site. Os [builds de serviço](../scripts/build-service.mjs) compartilham a configuração de empacotamento, mas mantêm entradas e destinos separados. Em contas, confira também `cli.mjs`; em contas e preços, compare o `schema.sql` gerado com o original. O [verificador de documentos](../scripts/check-docs.mjs) confere links locais, comandos npm e as tabelas de rotas e objetos SQL do contrato de contas. Os guias Markdown diretamente em `docs/` entram automaticamente. Para documentos de outras pastas, atualize `documents`. Confira manualmente âncoras, links externos, significado dos campos e diferenças entre o código e o ambiente publicado.
+5. Para UI, use 390×844 e 1440×900 no direto e no ML. Repita em 1366×860 para comparar com o ensaio anterior. Confira teclado, foco, Escape, rolagem, contraste, lista preservada, cópia manual e ausência de requisições proibidas. Para conta: falha da API → continuar sem entrar; entrada → revisar → salvar uma vez → confirmar → conferir nome, número e endereço no checkout → sair → verificar limpeza. Não envie uma cotação ou mensagem real.
+
+### Testes automatizados de interface
+
+Use Node.js 24, `npm ci --prefix tools/qa` e Chromium, Edge ou Chrome local. Rode `npm run qa:all` na raiz para validar o pacote e executar os testes do estúdio, a prancha e os dois ensaios abaixo. O site e o servidor de teste usam o [mesmo favicon embutido](../scripts/vite-html.mjs), inclusive ao trocar de etapa sem rede.
+
+| Comando | O que confere |
+|---|---|
+| `npm run qa:visual` | Usa o último `dist/`. Em 390×844 e 1440×900, confere recarga, busca por teclado, foco, revisão e cópia manual com preços indisponíveis. No direto, valida a entrega sem endereço e a tela de contato. Em `?canal=ml` e `?canal=%20ML%20`, verifica conteúdo e requisições proibidos. |
+| `npm run qa:blueprint` | Sobe uma instância local com APIs simuladas. Valida retirada, protocolo, conta, frete, indisponibilidade e administração. Veja o [roteiro completo](service-blueprint.md). |
+
+Após editar a interface, gere novamente o site com `npm run build` antes do primeiro ensaio. Para conferir também 320 px e salvar capturas locais, use `npm run qa:visual -- --minimo --capturas`. Os ensaios não substituem o teste manual de leitores de tela, contraste e rolagem nem validam serviços publicados.
 
 ### Como conferir a loja e a cotação
 
 - Abra `/` e `/escolher/` em 390×844 e 1440×900. Em “Todos os países”, use o seletor ou uma bandeira para ir ao título da seleção, sem filtrar as demais. “↑ Países” retorna ao seletor. Confira o salto em Grade, Lista e Códigos e a navegação isolada por `?time=BRA`. Teste também busca, categorias, troca de edição, quantidade e revisão.
 - Cole `Copa 2026: 2x BRA1` e `Copa 2022: C4` em linhas separadas. Confira quantidades e edição. Sem cabeçalho, na Copa 2026, escolha a edição de `C4` antes de incluir. Confirme que um kit com avulsas da mesma coleção gera aviso, sem trocar ou apagar itens.
-- No direto, avance até o contato. Teste endereço confirmado, edição pendente, omissão, saída da conta e indisponibilidade. Intercepte o envio: avançar não cria cotação; só o botão final deve fazer o POST. Protocolo válido não é pagamento, reserva nem confirmação de estoque. Conferir também erro, cópia e recarregamento sem repetir o POST. Acima de 600 códigos ou 8.000 caracteres na mensagem, use a alternativa manual. O corpo JSON inteiro também precisa caber em 64 KiB (UTF-8); não enviar uma lista truncada. Arquivos não são enviados pela API: combinar o envio na conversa.
+- No direto, siga “Revisar lista” → “Ir para entrega” → “Continuar sem endereço” → “Copiar mensagem”. Não há uma tela intermediária obrigatória de detalhes. Teste endereço confirmado, edição pendente, omissão, saída da conta e indisponibilidade. Intercepte o envio: avançar não cria cotação; só o botão final deve fazer o POST. Protocolo válido não é pagamento, reserva nem confirmação de estoque. Conferir também erro, cópia e recarregamento sem repetir o POST. Acima de 600 códigos ou 8.000 caracteres na mensagem, use a alternativa manual. O corpo JSON inteiro também precisa caber em 64 KiB (UTF-8); não enviar uma lista truncada. Arquivos não são enviados pela API: combinar o envio na conversa.
 - Repita com `?canal=ml` e `?canal=%20ML%20`: a revisão leva à mensagem para cópia, sem links externos, preço, conta, contato ou métricas. Bloqueie Clipboard e armazenamento; conferir a cópia manual e a lista em memória.
 - O [serviço de contato](../server/commerce/requests/contact.ts) distingue Copas e produtos. Confira os [testes](../tests/commerce.test.ts).
+
+### Compatibilidade do álbum físico
+
+Use um perfil descartável com uma edição incompleta e a lista de compras já preenchida. Em versões que oferecem o álbum, marque a última figurinha, recarregue e confira a conclusão. Desfaça a marcação e recarregue: falta uma figurinha novamente. Repetidas, extras e pedidos não completam a edição. Na loja, troque a Copa e edite a lista; o valor salvo de `arenacards:meu-album:v1` deve permanecer intacto. Se a versão não expõe a marcação, valide apenas a preservação da chave e registre esse limite.
 
 ### Contadores de uso opcionais (somente canal direto)
 

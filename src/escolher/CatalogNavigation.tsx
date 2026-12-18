@@ -1,5 +1,6 @@
+import { CollectorIcon } from './CollectorIcons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, Globe2, Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import type { Edition, getSortedTeamsForPicker } from './catalog';
 import type { View } from './CatalogStep';
 
@@ -101,7 +102,7 @@ export function CatalogShortcuts({ teams, code, onChoose, onSearch }: {
         </button>
         {teams ? (
           <label>
-            <Globe2 size={18} aria-hidden="true" /><span>{country?.name || 'Países'}</span><ChevronDown size={16} aria-hidden="true" />
+            <CollectorIcon name="countries" size={18} /><span>{country?.name || 'Países'}</span><ChevronDown size={16} aria-hidden="true" />
             <select aria-label="Navegar pelas seleções" value={code ?? ''}
               onChange={event => onChoose(event.currentTarget.value || null)}>
               <option value="">{code ? 'Todos os países' : 'Ir para uma seleção'}</option>

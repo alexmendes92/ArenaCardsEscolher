@@ -22,7 +22,7 @@ Não comece pela tela perfeita. Escolha o caminho mais frequente e o erro mais c
 
 ### Tom e precisão
 
-- Um verbo específico e um objeto por ação. Troque “Continuar” por “Revisar lista”, “Ir para cópia” ou “Ir para envio” de acordo com o destino. Não chame cotação de compra.
+- Um verbo específico e um objeto por ação. Troque “Continuar” por “Revisar lista”, “Conferir mensagem” ou “Ir para envio” de acordo com o destino. Não chame cotação de compra.
 - Mostre **tipos** e **unidades** como conceitos diferentes quando coexistirem. Ex.: `BRA1 × 2 + BRA10 × 1` são dois códigos e três unidades. Não use o total de unidades como progresso do álbum.
 - Prefira linguagem de colecionador: “colada”, “repetida”, “faltante”, “na lista”. Evite contagem regressiva, urgência sem estoque conhecido, depoimento fabricado, escassez fictícia e opção já marcada para forçar conversão.
 - Evite eco: título “Minha lista”, subtítulo “Veja sua lista” e botão “Lista” competem e não orientam. Mantenha o título e use o espaço para quantidade ou instrução útil.

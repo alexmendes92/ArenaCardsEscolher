@@ -1,8 +1,8 @@
 // Cada alternativa muda a organização da informação, não só o acabamento.
 export const surfaces = {
   album: {
-    title: 'Meu álbum',
-    files: 'WelcomeScreen.tsx AlbumPage.tsx AlbumGroups.tsx CollectorArt.tsx welcome.css collector.css',
+    title: 'Meu álbum (estudo de compatibilidade)',
+    files: 'CatalogStep.tsx CatalogCards.tsx CollectorIcons.tsx store-route.ts singles.css',
     task: 'Retomar a coleção sem confundir cromos colados com itens da lista.',
     ideas: [
       ['Página marcada', 'Abra na última seleção com uma aba lateral e o próximo espaço vazio. Favorece retorno; mostre uma saída para trocar de álbum.'],
@@ -16,7 +16,7 @@ export const surfaces = {
   },
   catalogo: {
     title: 'Estante e catálogo',
-    files: 'CatalogStep.tsx CatalogNav.tsx CategoryArt.tsx CatalogSummary.tsx shopping.css style.css',
+    files: 'CatalogStep.tsx CatalogNavigation.tsx CategoryArt.tsx shopping.css style.css',
     task: 'Chegar à Copa e à categoria certas sem esconder a busca por código.',
     ideas: [
       ['Lombadas', 'Componha uma prateleira com uma capa de frente e as demais identificáveis por ano. Evite empurrar a busca para fora da dobra.'],
@@ -30,7 +30,7 @@ export const surfaces = {
   },
   selecao: {
     title: 'Seleção e cromos',
-    files: 'CatalogCards.tsx CountryIdentity.tsx CountryFlag.tsx CatalogStep.tsx country-themes.css style.css',
+    files: 'CatalogCards.tsx country-themes.ts CountryFlag.tsx CatalogStep.tsx country-themes.css style.css',
     task: 'Localizar um número e conferir se já está na lista, mesmo sem foto.',
     ideas: [
       ['Ficha técnica', 'Priorize uma matriz numérica regular, código completo e nome. Troque a foto por uma marca de seleção legível; favorece listas em papel.'],
@@ -58,7 +58,7 @@ export const surfaces = {
   },
   legends: {
     title: 'Legends e raridades',
-    files: 'LegendGallery.tsx CatalogCards.tsx StickerPhoto.tsx photos.ts legends.css',
+    files: 'CatalogCards.tsx ProductDialog.tsx StickerPhoto.tsx photos.ts legends.css',
     task: 'Distinguir cor, edição e atleta sem repetir o mesmo jogador quatro vezes.',
     ideas: [
       ['Mostruário 2 × 2', 'Uma ficha por atleta, artes na mesma escala com a cor escrita abaixo. Permite comparar variantes; controle o peso das miniaturas.'],
@@ -72,7 +72,7 @@ export const surfaces = {
   },
   kits: {
     title: 'Álbuns e kits',
-    files: 'AlbumsSection.tsx albums.ts albums.css',
+    files: 'albums.ts shopping.ts ProductDialog.tsx purchase.css',
     task: 'Diferenciar capa, edição e conteúdo antes de adicionar uma unidade.',
     ideas: [
       ['Par comparativo', 'Alinhe vazio e completo pela base das capas, com a diferença de conteúdo na mesma linha. Evite sugerir itens que não existem.'],
@@ -86,7 +86,7 @@ export const surfaces = {
   },
   importar: {
     title: 'Importar lista e materiais',
-    files: 'IntakeDialog.tsx AudioRecorder.tsx RequestMaterials.tsx selection.ts style.css',
+    files: 'IntakeDialog.tsx AudioRecorder.tsx RequestMaterials.tsx purchase-list.ts selection-input.ts style.css',
     task: 'Transformar uma anotação em lista revisável, sem descartar silenciosamente trechos.',
     ideas: [
       ['Papel pautado', 'Uma área de texto ampla, exemplo fora do campo e resumo da leitura logo abaixo. Favorece colagem rápida, não comparação longa.'],
@@ -101,7 +101,7 @@ export const surfaces = {
   },
   revisao: {
     title: 'Revisão',
-    files: 'ReviewStep.tsx CatalogSummary.tsx RequestMaterials.tsx shared.tsx review.css',
+    files: 'ReviewStep.tsx selection.ts RequestMaterials.tsx shared.tsx review.css',
     task: 'Encontrar uma divergência entre tipos e unidades antes de avançar.',
     ideas: [
       ['Súmula por Copa', 'Agrupe por edição e seleção; alinhe códigos e quantidades em colunas estáveis. Nomes e cores permanecem legíveis.'],
@@ -112,11 +112,11 @@ export const surfaces = {
     large: 'Coluna editorial para itens e resumo curto alinhado às quantidades.',
     test: 'Misturar edições, mudar 9 → 10, remover o último, desfazer e voltar ao catálogo. Conferir persistência e foco.',
     copy: 'Ir para envio',
-    ml: 'Use “Ir para cópia”. Omitir totais monetários, inclusive na barra fixa.',
+    ml: 'Use “Conferir mensagem”. Omitir totais monetários, inclusive na barra fixa.',
   },
   envio: {
     title: 'Envio e cópia',
-    files: 'SendStep.tsx SendHero.tsx DeliveryDetails.tsx OrderConfirmation.tsx SendArt.tsx send.css',
+    files: 'SendStep.tsx DeliveryDetails.tsx OrderConfirmation.tsx ReviewStep.tsx journey.ts send.css',
     task: 'Distinguir a preparação da lista da confirmação de uma ação efetiva.',
     ideas: [
       ['Cartão de instrução', 'Uma frase explica a próxima ação e uma área abaixo mostra seu resultado. Omitir informação que não ajuda a agir.'],
@@ -127,11 +127,11 @@ export const surfaces = {
     large: 'Separe instrução e prévia sem afastar o botão de seu resultado.',
     test: 'Simular falha sem enviar dados. Preservar a lista; negar a área de transferência e testar a seleção manual no canal de cópia.',
     copy: 'Envie sua lista para cotação',
-    ml: 'Apenas “Copiar mensagem” e instrução para colar na conversa do Mercado Livre. Sem formulário de contato.',
+    ml: 'Apenas “Copiar lista” e instrução para colar na conversa do Mercado Livre. Sem formulário de contato.',
   },
   admin: {
     title: 'Administração de preços',
-    files: 'PricesAdminApp.tsx admin.css',
+    files: 'PricesAdminApp.tsx PriceEditors.tsx admin.css',
     task: 'Conferir a mudança, seu alcance e o valor anterior antes de publicar.',
     ideas: [
       ['Livro-caixa', 'Alinhe números à direita e mantenha cabeçalhos de coluna visíveis. Não force uma tabela larga no celular.'],

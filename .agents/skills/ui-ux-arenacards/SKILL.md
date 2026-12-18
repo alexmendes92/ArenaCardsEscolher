@@ -82,15 +82,15 @@ Antes de reescritas amplas, na raiz do projeto, confira `git status --short -- s
 
 | ID | Ponto de entrada | Não perder |
 | --- | --- | --- |
-| `album` | `WelcomeScreen`, `AlbumPage`, `AlbumGroups` | Coleção, repetidas e faltantes não são o pedido. |
-| `catalogo` | `CatalogStep`, `CatalogNav`, `CatalogSummary` | Edição, filtros, barra móvel inerte quando vazia, resumo desktop. |
-| `selecao` | `CatalogCards`, `CountryIdentity` | Grade por código e nome; buscar 20 cromos na dobra de referência. Lista com quantidades. No modo compacto, preservar dock, toque e gesto com alternativa. |
+| `album` | Estudo de compatibilidade; `CatalogStep`, `CatalogCards` | Coleção, repetidas e faltantes não são o pedido. |
+| `catalogo` | `CatalogStep`, `CatalogNavigation`, `ReviewStep` | Edição, filtros, barra móvel inerte quando vazia, resumo desktop. |
+| `selecao` | `CatalogCards`, `CountryFlag` | Grade por código e nome; buscar 20 cromos na dobra de referência. Lista com quantidades. No modo compacto, preservar dock, toque e gesto com alternativa. |
 | `busca` | `SearchDialog`, `search-palette.ts`, `rows.ts` | Abertura síncrona, foco, recentes, teclado e marcação contínua. |
-| `legends` | `LegendGallery`, `LegendRow` | Um atleta e quatro cores nomeadas. Lilás em 2026, Bordô em 2022. |
-| `kits` | `AlbumsSection`, `albums.ts` | Capas, edição, vazio/completo, conteúdo e unidades. |
+| `legends` | `CatalogCards`, `LegendRow` | Um atleta e quatro cores nomeadas. Lilás em 2026, Bordô em 2022. |
+| `kits` | `ProductDialog`, `albums.ts` | Capas, edição, vazio/completo, conteúdo e unidades. |
 | `importar` | `IntakeDialog`, `AudioRecorder`, `RequestMaterials` | Texto não reconhecido, materiais e consentimento de mídia. |
 | `revisao` | `ReviewStep`, `shared.tsx` | Agrupar por Copa e seleção; revisão, limpeza em duas etapas e desfazer. |
-| `envio` | `SendStep`, `SendHero`, `DeliveryDetails`, `OrderConfirmation` | Diferenciar cotação, cópia e envio confirmado. |
+| `envio` | `SendStep`, `DeliveryDetails`, `OrderConfirmation` | Diferenciar cotação, cópia e envio confirmado. |
 | `admin` | [PricesAdminApp](../../../src/admin/PricesAdminApp.tsx), `admin.css` | Tabelas empilhadas abaixo de 900 px, diff e `ConfirmPanel` antes da publicação. |
 
 **Contratos que nenhuma exploração visual deve alterar:**

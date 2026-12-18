@@ -104,7 +104,7 @@ body:has(.purchase-dialog[open]) { overflow: hidden; }
   .shop-inner .shop-account { flex-direction: column; gap: 1px; padding: 0; }
   .shop-account span, .shop-list span { display: block; font-size: 12px; }
   .shop-inner .shop-list { min-width: 56px; max-width: 44%; padding: 4px 8px; gap: 2px 4px; }
-  .shop-list > svg { width: 18px; height: 18px; }
+  .shop-list > svg { width: 22px; height: 22px; }
   .shop-list b { flex-basis: 100%; font-size: 11px; background: none; padding: 0; color: var(--lime); }
   .singles .shop-views button { min-width: 46px; padding-inline: 4px; font-size: 11px; }
   .shop-hero.compact-hero .shop-edition-picker { position: relative; inset: auto; width: fit-content; min-height: 36px; margin: 0 0 8px; }

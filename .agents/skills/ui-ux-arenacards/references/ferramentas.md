@@ -17,7 +17,7 @@ node $studio brief envio --canal ml
 node $studio brief admin --json
 node $studio acervo '2022 messi ouro'
 node $studio acervo 'album' --limite 6
-node $studio acervo 'CollectorArt'
+node $studio acervo 'CollectorIcon'
 node $studio prancha
 node $studio prancha --busca '2026 ouro'
 ```

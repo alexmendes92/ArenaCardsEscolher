@@ -25,8 +25,19 @@ O [importador](../scripts/sync-accounts.ts) recebe um arquivo JSON UTF-8 privado
 O [serviço](../server/commerce/app.ts) atende em 127.0.0.1:3204. O proxy deve substituir X-Real-IP pelo endereço confiável e não registrar corpo, telefone, mensagem ou tokens. Respostas sem cache. Apenas o site direto chama estas rotas.
 
 - POST /api/prazo-entrega: até 512 bytes JSON, `{"toCep":"03758030","quantity":10}`. A [cotação](../server/commerce/delivery/quote.ts) mantém a retirada, os limites de peso e as estimativas. Sem token SuperFrete ou com falha, confira `fallback`; não trate estimativa como garantia.
-- POST /api/solicitar-contato: até 64 KiB; customerName, phone brasileiro com DDD, message (1–8000 caracteres), anoCopa, até 600 items com edição, delivery e nomes de até oito anexos locais. Não envia arquivos. [Validação completa](../server/commerce/requests/contact.ts). Limite de 10 em 10 minutos por IP e telefone. Recibo local 201 com success, id e protocol só após commit. Repetição em 30 min pela idempotencyKey ou em 5 min pelo telefone e mensagem retorna 200 e o mesmo protocolo. Não troque a chave em um retry. Trate 400/413, 429 e 503 sem declarar sucesso.
+- **POST `/api/solicitar-contato`**: o limite de 64 KiB vale para o JSON inteiro em UTF-8. Envie `customerName`, `phone` brasileiro com DDD, `message` (1 a 8.000 caracteres), `anoCopa`, até 600 `items` com edição, `delivery` e os nomes de até oito anexos locais. Não envie os arquivos. Limite de 10 solicitações em 10 minutos por IP e telefone. [Validação da entrada](../server/commerce/requests/contact-input.ts) · [Processamento do contato](../server/commerce/requests/contact.ts).
 - GET /health (loopback) verifica leitura do SQLite e informa contact e shipping locais, suporte configurado (support), cotação configurada (quotes) e contagens da fila. Não mede disponibilidade da SuperFrete nem do atendimento. Em produção AC_COMMERCE_DB deve apontar para arquivo absoluto privado. Use um único processo, armazenamento persistente, backup SQLite consistente e teste restauração. Nunca copie apenas o arquivo principal de um banco WAL ativo.
+
+### Como interpretar o recibo do contato
+
+| HTTP | Significado | Ação do cliente |
+|---|---|---|
+| 201 | A transação local terminou. A resposta inclui `success`, `id` e `protocol`. | Exibir o protocolo. A entrega ao operador é verificada na fila. |
+| 200 | A mesma `idempotencyKey` em 30 minutos ou o mesmo telefone e mensagem em 5 minutos recuperaram o recibo anterior. | Reutilizar o protocolo, sem criar outro pedido. |
+| 400 ou 413 | Dados inválidos ou corpo grande demais. | Corrigir a entrada ou oferecer a cópia manual. Nunca truncar a lista. |
+| 429 ou 503 | Limite atingido ou serviço indisponível. | Não mostrar sucesso. Manter a lista e a mesma chave ao repetir a solicitação. |
+
+Se a resposta se perder, a gravação pode ter ocorrido. Repita o mesmo pedido com a mesma chave. Um protocolo não confirma pagamento, reserva, estoque ou leitura pelo atendimento.
 
 ## Serviço independente
 

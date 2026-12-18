@@ -1,8 +1,8 @@
+import '../icons.css';
 import { destination, positionOf, readPanel, validPanel, type Position } from './journey';
 import { Stepper, JourneyContext } from './Stepper';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
 import { createRoot } from 'react-dom/client';
-import { UserRound } from 'lucide-react';
 import { CollectorIcon } from './CollectorIcons';
 import { ArenaCardsMark } from './ArenaCardsMark';
 import { getSortedTeamsForPicker, stickersById, type Edition, type PickerSticker as StickerItem } from './catalog';
@@ -425,7 +425,7 @@ function App() {
   const accountButton = accountsEnabled && (
     <button className="shop-account" type="button" aria-label="Minha conta" aria-haspopup="dialog"
       onClick={() => setAccountOpen(true)}>
-      <UserRound size={19} aria-hidden="true" /><span>Conta</span>
+      <CollectorIcon name="account" size={22} /><span>Conta</span>
     </button>
   );
   const steps = <Stepper position={position} onlyCopy={onlyCopy} onSelect={selectPosition} />;

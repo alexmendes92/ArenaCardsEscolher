@@ -1,15 +1,17 @@
 // Verificação local, sem iniciar serviços nem abrir bancos ou links externos.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 
 const app = resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(resolve(app, file), 'utf8');
 const contract = 'server/accounts/README.md';
+const guides = readdirSync(resolve(app, 'docs'), { withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith('.md'))
+  .map(entry => 'docs/' + entry.name)
+  .sort();
 const documents = [
-  'catalog/README.md', 'docs/servicos.md', 'docs/deploy.md', 'README.md', 'AGENTS.md', 'GEMINI.md', '.agents/skills/akita-arenacards/references/arena.md',
-  'docs/manutencao.md', 'docs/plano-acesso-whatsapp-crm.md', 'docs/plano-evolucao-funil.md',
-  'docs/arquitetura-escala-web-apk.md', 'docs/visao-geral-do-sistema.md',
-  'docs/service-blueprint.md', contract,
+  'README.md', 'AGENTS.md', 'GEMINI.md', 'catalog/README.md', contract,
+  '.agents/skills/akita-arenacards/references/arena.md', ...guides,
 ];
 const scripts = new Set(Object.keys(JSON.parse(read('package.json')).scripts));
 const errors = [];

@@ -26,8 +26,15 @@
 .shop-list b { display: grid; min-width: 22px; height: 22px; padding-inline: 4px; place-items: center; border-radius: 20px; background: var(--lime); color: var(--forest); font-size: 12px; }
 
 .shop-inner .shop-list { gap: 10px; }
-.shop-list > svg, .shop-checkout button > svg:first-child { stroke: white; }
-.shop-list > svg path:last-child, .shop-checkout button > svg:first-child path:last-child { stroke: var(--forest); }
+/* Paleta das miniaturas da vitrine, independente de camisas e raridades do catálogo. */
+.collector-icon {
+  --ac-icon-gold: #ffda48;
+  --ac-icon-sky: #6ecbfa;
+  --ac-icon-foil: #5fcfc1;
+  --ac-icon-green: #1d995a;
+  --ac-icon-cola: #64312a;
+  --ac-icon-red: #fc5446;
+}
 .singles { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .shop-hero {
   isolation: isolate; overflow: hidden; position: relative; color: white;
@@ -95,6 +102,7 @@
 .shop-years button { min-width: 94px; font: 700 16px var(--ac-font-display); }
 .shop-years img { transform: rotate(-6deg); border-radius: 2px; box-shadow: 0 1px 3px #122c2761; }
 .shop-years [aria-pressed="true"], .shop-views [aria-pressed="true"] { background: var(--forest); color: white; }
+.shop-views [aria-pressed="true"] .lucide { color: var(--lime); }
 .shop-tabs { gap: clamp(16px, 3vw, 44px); }
 .shop-tabs button { min-height: 74px; border-radius: 0; color: var(--muted); position: relative; font-size: 15px; }
 .shop-tabs [aria-pressed="true"] { color: var(--forest); }
@@ -212,8 +220,8 @@
 .shop-tabs button:focus-visible { outline-offset: -3px; }
 @media (max-width: 360px) {
   .shop-results h2 { font-size: 21px; }
-  .shop-tools .shop-search > svg { width: 16px; }
-  .shop-tools .shop-paste > svg { width: 20px; }
+  .shop-tools .shop-search > svg { width: 20px; height: 20px; }
+  .shop-tools .shop-paste > svg { width: 22px; height: 22px; }
   .shop-checkout button { gap: 6px; }
 }
 [data-just-selected="true"] .single-check { animation: collector-stamp .28s ease-out; }
@@ -253,7 +261,7 @@
   .shop-search kbd, .shop-search span span { display: none; }
   .shop-tabs { gap: 14px; }
   .shop-tabs button { font-size: 14px; gap: 5px; }
-  .shop-tabs svg { width: 25px; }
+  .shop-tabs svg { width: 28px; height: 28px; }
   .shop-years button { min-width: 76px; }
   .shop-cover p { font-size: 14px; }
   .shop-products.as-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
@@ -291,7 +299,7 @@
   .shop-filter-inner { flex-direction: column; gap: 0; }
   .shop-tabs { gap: 4px; width: 100%; justify-content: space-between; }
   .shop-tabs button { flex: 1; flex-direction: column; min-height: 52px; font-size: 12px; gap: 0; padding-bottom: 4px; }
-  .shop-tabs svg { width: 24px; height: 24px; }
+  .shop-tabs svg { width: 28px; height: 28px; }
   .shop-tags { gap: 6px; padding-top: 10px; }
   .shop-country-picker, .shop-tags button { font-size: 13px; gap: 6px; padding-inline: 12px; }
   .shop-colors {

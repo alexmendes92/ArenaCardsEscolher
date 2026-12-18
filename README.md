@@ -8,7 +8,6 @@ Na raiz do repositório, use Node.js 24 e npm:
 
 ```powershell
 npm ci
-npm run check:fast
 npm run check:all
 npm run dev
 ```
@@ -25,10 +24,29 @@ Use [.env.example](.env.example) como lista de nomes. Configure o ambiente do pr
 
 - [Guia de manutenção](docs/manutencao.md) · [Visão do sistema](docs/visao-geral-do-sistema.md) · [Catálogo público](catalog/README.md)
 - [Contratos de frete, contatos e CRM](docs/servicos.md) · [Operação de contas](docs/plano-acesso-whatsapp-crm.md) · [Deploy e reversão](docs/deploy.md)
-- `npm run catalog:sync` regenera o catálogo local; `npm run catalog:check` verifica divergência e executa os testes. Para o kit opcional de QA use `npm ci --prefix tools/qa` e Chrome ou Edge local.
+- `npm run catalog:sync` regenera o catálogo local; `npm run catalog:check` verifica divergência e executa os testes. Para uma verificação sem builds, use `npm run check:fast`.
 - `npm run deploy:vps` simula **somente o site**, sem SSH. A [integração GitHub e VPS](docs/deploy.md) valida a main e publica por componente, sob autorização. Serviços, dados e infraestrutura são operações distintas.
 
-## 2. Fluxos Funcionais e Contratos de Negócio
+### Testes no navegador
+
+Depois de `npm run check:all`, instale o Playwright local e use Chromium, Edge ou Chrome. Os dois ensaios usam dados fictícios e não enviam pedidos reais.
+
+```powershell
+npm ci --prefix tools/qa
+npm run qa:all         # valida o pacote, o estúdio, o site compilado e as integrações
+```
+
+Para repetir um ensaio isolado:
+
+```powershell
+npm run qa:estudio     # verifica acervo, contraste e referências do estúdio
+npm run qa:visual      # testa o site compilado, sem serviços externos
+npm run qa:blueprint   # testa integrações simuladas em um servidor local
+```
+
+Para gerar capturas, use `npm run qa:visual -- --capturas`. Veja a [matriz de verificação](docs/manutencao.md) e o [roteiro de integração](docs/service-blueprint.md).
+
+## 2. Fluxos e contratos
 
 ### 2.1 Vitrine de avulsas
 
@@ -38,21 +56,21 @@ Revise as quantidades antes de copiar a lista ou continuar para o envio. Em `?ca
 
 As coleções pessoais antigas permanecem no dispositivo, sem novas leituras ou gravações. Álbuns e kits descontinuados não entram na compra.
 
-### 2.2 Modal Multi-Entrada ("Adicionar à lista" — `IntakeDialog`)
+### 2.2 Adicionar à lista (`IntakeDialog`)
 O modal unificado aceita quatro formatos sem bloquear o catálogo:
 - **Colar códigos:** `parsePurchaseList()` separa linhas com cabeçalhos `Copa 2026:`, `Copa 2022:` e `Copa 2018:` antes de chamar `parseSelection()`. A prévia considera duplicatas e o limite de 99 por item, incluindo a lista salva. Na Copa 2026, `C4` sem cabeçalho exige escolher entre `C4` de 2022 e `CC4` de 2026. Pendências não entram silenciosamente na lista.
 - **Escrever texto:** salva uma observação livre (até `2000` caracteres) que acompanha a cotação no Passo 2 e na mensagem final.
 - **Imagem ou PDF:** aceita até `8` arquivos (`15 MB` por arquivo, `40 MB` no total) com validação de MIME/extensão e deduplicação via `filterAttachments()`.
 - **Gravar áudio:** grava até `2` minutos no navegador (`AudioRecorder` via `MediaRecorder`) ou permite anexar um arquivo de áudio pronto.
 
-### 2.3 Revisão, Prazo de Entrega e Envio Direto (`ReviewStep` + `SendStep`)
-- **Passo 2 (`ReviewStep`):** agrupa itens escolhidos por seleção/categoria e edição, permite ajustar quantidades, editar texto/anexos ou limpar toda a lista com confirmação explícita em 2 etapas e toast *Desfazer*.
-- **Passo 3 (`SendStep` + `DeliveryDetails`):**
-  - Consulta endereço via ViaCEP e opções de entrega via `POST /api/prazo-entrega` no serviço comercial.
+### 2.3 Da revisão ao envio
+- **2. Revisar (`ReviewStep`):** agrupa itens escolhidos por seleção/categoria e edição, permite ajustar quantidades, editar texto/anexos ou limpar toda a lista com confirmação explícita em 2 etapas e toast *Desfazer*.
+- **3. Entrega:** “Ir para entrega” abre `DeliveryDetails`. Consulte o endereço via ViaCEP e as opções de entrega via `POST /api/prazo-entrega` ou escolha “Continuar sem endereço”.
+- **4. Enviar:** informe os dados de contato para solicitar uma cotação ou escolha “Copiar mensagem” sem enviar.
   - O envio direto registra a solicitação em `POST /api/solicitar-contato` e retorna protocolo local. Não confirma entrega de mensagens externas.
   - Os arquivos permanecem no aparelho; a API não recebe o conteúdo. Envie os anexos na conversa ou use o compartilhamento nativo quando disponível. A cópia é independente do serviço.
 
-### 2.4 Persistência, Formato de Exportação e Catálogo Público
+### 2.4 Lista salva, exportação e catálogo
 - **Chave `localStorage`:** `'arenacards:lista-do-cliente:v1'` (mapa JSON `{ [stickerId]: quantity }`, validado na leitura contra `stickersById` e intervalo inteiro `1..99`).
 - **IDs de Legends e Álbuns:** em Legends 2026, a cor `base` (`Lilás`) mantém o ID base (`2026-LM`) e `bronze`/`prata`/`ouro` recebem sufixo (`2026-LM-ouro`); em Legends 2022, todas as variantes usam `<ano>-EXTRA<nn>-<cor>` (`2022-EXTRA01-bordo` a `2022-EXTRA20-ouro`); álbuns usam `<ano>-COMP-DURA`, `<ano>-COMP-MOLE`, `<ano>-KIT-COMP`, `<ano>-ALB-DURA`, `<ano>-ALB-MOLE` (além de `2026-ALB-OURO` e `2026-ALB-PRATA`).
 - **Texto exportado (`formatRequest`):**
@@ -69,10 +87,10 @@ O modal unificado aceita quatro formatos sem bloquear o catálogo:
 - **Dados:** [fontes públicas versionadas](catalog/README.md). A geração não lê bases operacionais.
 - **Fotos de 2022:** os WebPs em `public/fotos/2022-*.webp` e as miniaturas em `public/fotos/thumb/` acompanham o build estático. São servidos pelo próprio Escolher, sem chamadas de imagem à CDN nem à API do painel. Os originais preservam a resolução da fonte; as imagens horizontais já ficam na orientação correta.
 
-### 2.5 Modo Compliance Mercado Livre (`?canal=ml`)
+### 2.5 Mercado Livre (`?canal=ml`)
 - Quando `isMercadoLivreChannel` reconhece o canal (inclusive `?canal=%20ML%20`) (`onlyCopy === true` em `src/escolher/main.tsx`), o aplicativo **omite completamente** `DeliveryDetails`, o formulário de dados de contato, o envio direto (`/api/solicitar-contato`), o compartilhamento nativo e qualquer link externo (`https://wa.me/...`).
-- **Copiar lista** encerra a etapa de mensagem, após a revisão. Não há formulário de contato ou eventos de métricas.
-- Se a Clipboard API falhar (ex.: WebViews restritas), `copyStatus === 'manual'` abre automaticamente um `<textarea readOnly>` pré-selecionável para cópia manual.
+- Na revisão, **Conferir mensagem** abre a terceira e última etapa, **Copiar lista**. A entrega e o envio direto não são montados. Não há formulário de contato ou eventos de métricas.
+- Se a Clipboard API falhar (ex.: WebViews restritas), o modo manual abre um campo de texto somente para leitura para cópia manual.
 - No canal ML, não montar a conta nem consultar preços ou `/api/conta/*`. Testar tanto o que aparece na página quanto as requisições de rede.
 
 ### 2.6 Minha conta e endereços (somente no site direto)

@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { board, scratch } from './estudio.mjs';
-import { createRequire } from 'node:module';
+import { launchBrowser } from '../../../../tools/qa/browser.mjs';
 import { root } from './cores.mjs';
 
 const { values: options } = parseArgs({ options: {
@@ -24,23 +24,6 @@ if (options.minimo) viewports.push({ width: 320, height: 640 });
 const dist = join(root, 'dist');
 const output = options.capturas && scratch('qa-visual');
 if (output) console.log('Capturas: ' + output);
-
-async function launch() {
-  let chromium;
-  try { ({ chromium } = createRequire(join(root, 'tools/qa/package.json'))('playwright')); }
-  catch (err) { throw new Error('Playwright não disponível: instale em tools/qa e execute conforme o README: ' + err.message); }
-  const channels = options.browser ? [options.browser] : ['chromium', 'msedge', 'chrome'];
-  const errors = [];
-  for (const channel of channels) {
-    assert(['chromium', 'msedge', 'chrome'].includes(channel), 'Navegador inválido. Consulte --help.');
-    try {
-      const browser = await chromium.launch({ headless: true, channel: channel === 'chromium' ? undefined : channel });
-      console.log(channel + ' ' + browser.version());
-      return browser;
-    } catch (err) { errors.push(channel + ': ' + err.message.split('\n')[0]); }
-  }
-  throw new Error('Não foi possível iniciar o navegador. ' + errors.join('; '));
-}
 
 async function inspect(page, label, ml, capture = true) {
   await page.evaluate(() => document.fonts.ready);
@@ -120,7 +103,14 @@ async function exerciseBoard(page, name) {
   assert(await page.locator('#gallery button:visible').count() > 2);
 }
 
-async function exerciseApp(page, name, ml) {
+const channels = {
+  direto: '',
+  ml: '?canal=ml',
+  normalizado: '?canal=%20ML%20',
+};
+
+async function exerciseApp(page, name, channel) {
+  const ml = channel !== 'direto';
   let priceRequests = 0;
   const blocked = new Set();
   await page.route('**/*', async route => {
@@ -152,7 +142,7 @@ async function exerciseApp(page, name, ml) {
     localStorage.setItem('arenacards:lista-do-cliente:v1', JSON.stringify({ '2026-BRA1': 1, '2026-BRA10': 2 }));
     Object.defineProperty(navigator, 'clipboard', { value: undefined });
   });
-  const base = origin + '/escolher/' + (ml ? (name.endsWith('normalizado')?'?canal=%20ML%20':'?canal=ml') : '');
+  const base = origin + '/escolher/' + channels[channel];
   await page.goto(base);
   await page.locator('#catalog-heading').waitFor();
   await inspect(page, name + '-inicio', ml);
@@ -181,30 +171,39 @@ async function exerciseApp(page, name, ml) {
   await page.getByRole('button', { name: /^Revisar lista/ }).click();
   await page.locator('.review-shell #step-heading').waitFor();
   await inspect(page, name + '-revisao', ml);
-  await page.getByRole('button', { name: ml ? 'Conferir mensagem' : 'Ir para detalhes', exact: true }).click();
-  if (!ml) {
-    await page.getByRole('button',{ name: 'Ir para entrega' }).click();
-    await page.locator('#step-heading').waitFor();
-  } else {
+  const button = label => page.getByRole('button', { name: label, exact: true });
+  await button(ml ? 'Conferir mensagem' : 'Ir para entrega').click();
+  if (ml) {
+    await button('Copiar lista').waitFor();
     assert.equal(await page.locator('.send-shell').count(), 0);
-    await page.getByRole('button',{name:'Copiar lista', exact: true }).click();
-    const manual = page.locator('textarea.journey-copy[readonly]');
-    await manual.waitFor();
-    const message = await manual.inputValue();
-    assert.match(message, /\bBRA1\b/);
-    assert.match(message, /\bBRA10\b/);
-    assert.equal(priceRequests, 0, 'O canal ML requisitou preços');
+    await button('Copiar lista').click();
+  } else {
+    const skipAddress = button('Continuar sem endereço');
+    await skipAddress.waitFor();
+    await inspect(page, name + '-entrega', false);
+    await skipAddress.click();
+    await button('Solicitar cotação').waitFor();
+    await inspect(page, name + '-contato', false);
+    await button('Copiar mensagem').click();
   }
+
+  // O navegador não fornece clipboard. A cópia não deve depender de conta, CEP ou envio.
+  const manual = page.locator(ml ? 'textarea.journey-copy[readonly]' : '#manual-list-copy[readonly]');
+  await manual.waitFor();
+  const message = await manual.inputValue();
+  assert.match(message, /\bBRA1\b/);
+  assert.match(message, /\b2x BRA10\b/);
   await inspect(page, name + '-envio', ml);
+  if (ml) assert.equal(priceRequests, 0, 'O canal ML requisitou preços');
   assert.equal(blocked.size, 0, 'Requisições inesperadas bloqueadas: ' + [...blocked].join(', '));
 }
 
 async function run() {
   if (!options.prancha && !existsSync(join(dist, 'escolher', 'index.html'))) throw new Error('Rode npm run build no app antes do QA.');
-  const browser = await launch();
+  const browser = await launchBrowser(options.browser);
   try {
     for (const viewport of viewports) {
-      for (const channel of options.prancha ? ['prancha'] : ['direto','ml','normalizado']) {
+      for (const channel of options.prancha ? ['prancha'] : Object.keys(channels)) {
         const name = viewport.width + '-' + channel;
         const context = await browser.newContext({ viewport, locale: 'pt-BR', reducedMotion: 'reduce',
           serviceWorkers: 'block', hasTouch: viewport.width < 600 });
@@ -214,7 +213,7 @@ async function run() {
           page.on('pageerror', err => errors.push(err.message));
           page.setDefaultTimeout(6000);
           if (options.prancha) await exerciseBoard(page, name);
-          else await exerciseApp(page, name, channel !== 'direto');
+          else await exerciseApp(page, name, channel);
           assert.deepEqual(errors, [], 'Erro de execução: ' + errors.join('; '));
           console.log('OK ' + name);
         } catch (err) {

@@ -4,7 +4,7 @@ import { buildRows } from './rows';
 import { useProduct, availabilityFor } from './ProductDialog';
 import { memo, useMemo, type RefObject } from 'react';
 import {
-  ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Globe2, LayoutGrid, List, Minus,
+  ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, List, Minus,
   Plus, Search, Hash,
 } from 'lucide-react';
 import {
@@ -192,7 +192,7 @@ export function CatalogStep({
     <div className="shop-views" role="group" aria-label="Exibição">
       {layouts.map(([key, label, Icon]) =>
         <button type="button" key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => onViewChange(key)}>
-          <Icon size={17} aria-hidden="true" />{label}
+          <Icon size={18} aria-hidden="true" />{label}
         </button>
       )}
     </div>
@@ -216,7 +216,7 @@ export function CatalogStep({
           </div>
           <div className="shop-kicker"><CollectorIcon name="trophy" size={24} /> Copa do Mundo</div>
           <label className="shop-edition-picker">
-            <CollectorIcon name="trophy" size={19} /> Copa {edition}
+            <CollectorIcon name="trophy" size={22} /> Copa {edition}
             <ChevronDown size={16} aria-hidden="true" />
             <select aria-label="Edição da Copa" value={edition} onChange={e => onSelectEdition(e.target.value as Edition)}>
               {editions.map(year => <option key={year} value={year}>Copa do Mundo {year}</option>)}
@@ -226,7 +226,7 @@ export function CatalogStep({
           <p>Encontre as figurinhas avulsas que faltam na sua coleção.</p>
           <div className="shop-tools">
             <button type="button" id="catalog-search" className="shop-search" aria-label="Buscar por jogador, código ou seleção" onClick={onOpenSearch} aria-haspopup="dialog" aria-keyshortcuts="/ Control+k Meta+k">
-              <Search size={21} aria-hidden="true" /><span>Buscar <span>por </span>jogador, código<span> ou seleção</span></span><kbd>/</kbd>
+              <Search size={22} aria-hidden="true" /><span>Buscar <span>por </span>jogador, código<span> ou seleção</span></span><kbd>/</kbd>
             </button>
             <button type="button" className="shop-paste" onClick={onOpenIntake} aria-haspopup="dialog">
               <CollectorIcon name="paste" size={24} />Colar lista
@@ -256,7 +256,7 @@ export function CatalogStep({
           {countries && (
             <div className="country-options">
               <label className="shop-country-picker">
-                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <Globe2 size={22} aria-hidden="true" />}
+                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <CollectorIcon name="countries" size={22} />}
                 <span>{team?.name ?? 'Todos os países'}</span><ChevronDown size={18} aria-hidden="true" />
                 <select id="country-picker" aria-label={team ? 'Escolher seleção' : 'Ir para uma seleção'}
                   value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
@@ -355,13 +355,13 @@ export function CatalogStep({
             <button type="button" className="country-step country-prev" aria-label={'País anterior: ' + (previous?.name ?? 'Todos os países')}
               onClick={() => chooseCountry(previous?.code ?? null, true)}>
               <ChevronLeft aria-hidden="true" />
-              {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <Globe2 aria-hidden="true" />}
+              {previous ? <CountryFlag eager teamCode={previous.code} flag={previous.flag} /> : <CollectorIcon name="countries" size={24} />}
               <span>{previous?.name ?? 'Todos os países'}</span>
             </button>
             <button type="button" className="country-step country-next" aria-label={'Próximo país: ' + (next?.name ?? 'Todos os países')}
               onClick={() => chooseCountry(next?.code ?? null, true)}>
               <span>{next?.name ?? 'Todos os países'}</span>
-              {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <Globe2 aria-hidden="true" />}
+              {next ? <CountryFlag eager teamCode={next.code} flag={next.flag} /> : <CollectorIcon name="countries" size={24} />}
               <ChevronRight aria-hidden="true" />
             </button>
           </nav>

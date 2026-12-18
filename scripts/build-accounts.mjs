@@ -1,21 +1,10 @@
-import { build } from 'esbuild';
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { buildService } from './build-service.mjs';
 
-const root = join(import.meta.dirname, '..');
-const outdir = join(root, 'dist-accounts');
-mkdirSync(outdir, { recursive: true });
-await build({
-  entryPoints: ['index', 'cli'].map(name => join(root, 'server', 'accounts', name + '.ts')),
-  outdir,
-  outExtension: { '.js': '.mjs' },
-  platform: 'node',
-  bundle: true,
-  format: 'esm',
+await buildService({
+  entryPoints: ['server/accounts/index.ts', 'server/accounts/cli.ts'],
+  outdir: 'dist-accounts',
   target: 'node22',
+  schema: 'server/accounts/schema.sql',
   external: ['node:*', 'pg-native', '@electric-sql/pglite'],
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
-  sourcemap: false,
-  logLevel: 'info',
 });
-copyFileSync(join(root, 'server', 'accounts', 'schema.sql'), join(outdir, 'schema.sql'));

@@ -20,6 +20,7 @@ import {
 } from '../src/escolher/photos';
 import {
   changeQuantity,
+  parseSelection,
   formatRequest,
   listEntries,
   maxQuantity,
@@ -73,6 +74,29 @@ function createMemoryStorage(initial: Record<string, string> = {}): Storage {
     },
   };
 }
+
+test('quantidades inválidas não corrompem a seleção e o ajuste não altera o objeto original', () => {
+  const original = { '2026-BRA1': 2 };
+  for (const delta of [NaN, Infinity, -Infinity, 1.5]) {
+    assert.deepEqual(changeQuantity(original, '2026-BRA1', delta), { '2026-BRA1': 2 });
+  }
+  assert.deepEqual(changeQuantity(original, '2026-BRA1', 1), { '2026-BRA1': 3 });
+  assert.deepEqual(original, { '2026-BRA1': 2 });
+});
+
+test('a lista exportada preserva variantes, quantidades e a cor padrão de cada Copa', () => {
+  for (const [edition, input, expected] of [
+    ['2026', '2x ouro LM; LM lilás; LM ouro', { '2026-LM-ouro': 3, '2026-LM': 1 }],
+    ['2022', 'EXTRA01 base; 2x prata EXTRA01', { '2022-EXTRA01-bordo': 1, '2022-EXTRA01-prata': 2 }],
+  ] as const) {
+    const message = formatRequest(listEntries(expected));
+    for (const text of [input, message]) {
+      const result = parseSelection(text, edition);
+      assert.deepEqual(result.unrecognized, []);
+      assert.deepEqual(Object.fromEntries(result.items.map(({ sticker, quantity }) => [sticker.id, quantity])), expected);
+    }
+  }
+});
 
 test('changeQuantity respeita remoção ao zerar e limite maxQuantity', () => {
   let selection = changeQuantity({}, '2026-BRA1', 2);

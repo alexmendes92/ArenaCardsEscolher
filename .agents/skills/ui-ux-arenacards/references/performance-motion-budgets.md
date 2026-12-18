@@ -1,5 +1,7 @@
 # Manual de Performance Visual e Movimento Compositor-Only — `arenacards-escolher`
 
+> Referência de movimento. Exemplos com `AlbumGroups`, `LegendGallery` ou `SendHero` descrevem versões anteriores, não pontos de entrada atuais. Consulte `CatalogCards.tsx`, `OrderConfirmation.tsx` e os [testes de movimento](../../../../tests/motion-invariants.test.ts) antes de alterar o CSS.
+
 Use este manual para projetar movimento e carregamento no `arenacards-escolher`. Diferencie regras verificáveis no código de metas de experiência. A ausência de animações ociosas não mede o uso de GPU, e dimensões reservadas não provam CLS zero. Para informar FPS, uso de GPU ou CLS, registre a jornada, o aparelho, o navegador e a medição; sem perfil real, reporte apenas os testes executados. Veja também o [QA do estúdio](./ferramentas.md).
 
 ---
@@ -298,6 +300,8 @@ Execute sempre os gates próprios de `ArenaCardsEscolher` (o `check:fast` da rai
 
 ```powershell
 # 1. Auditoria instantânea (< 1s) de UI, UX, Acessibilidade e Orçamento Compositor-Only
+
+> Referência de movimento. Exemplos com `AlbumGroups`, `LegendGallery` ou `SendHero` descrevem versões anteriores, não pontos de entrada atuais. Consulte `CatalogCards.tsx`, `OrderConfirmation.tsx` e os [testes de movimento](../../../../tests/motion-invariants.test.ts) antes de alterar o CSS.
 node .agents/skills/ui-ux-arenacards/scripts/audit-ui-ux-perf.mjs
 npm run check:all
 ```
