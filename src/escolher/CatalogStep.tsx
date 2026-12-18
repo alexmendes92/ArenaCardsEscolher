@@ -1,4 +1,4 @@
-import { CatalogShortcuts, useCountryFeed } from './CatalogNavigation';
+import { useCatalogBar, useCountryFeed } from './CatalogNavigation';
 import { LegendRow } from './CatalogCards';
 import { buildRows } from './rows';
 import { useProduct, availabilityFor } from './ProductDialog';
@@ -30,20 +30,20 @@ function scrollBehavior(): ScrollBehavior {
   return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 }
 
-function scrollToResults(heading: HTMLHeadingElement | null, behavior: ScrollBehavior, keepShortcuts = false) {
-  const anchor = heading?.closest('.country-options') ?? heading;
+function scrollToResults(heading: HTMLHeadingElement | null, behavior: ScrollBehavior, keepVisible = false) {
+  const anchor = heading?.closest('.country-shelf') ?? heading;
   if (!anchor) return;
-  if (keepShortcuts) {
-    // Keep the flag row within reach. A swipe deep in the grid still returns to the first sticker.
+  if (keepVisible) {
     const top = anchor.getBoundingClientRect().top;
-    if (top >= 0 && top < window.innerHeight * .6) return;
+    const bar = document.querySelector('.shop-filters');
+    if (top >= (bar?.getBoundingClientRect().bottom ?? 0) && top < window.innerHeight * .6) return;
     if (matchMedia('(max-width: 760px)').matches) behavior = 'instant';
   }
   anchor.scrollIntoView({ block: 'start', behavior });
 }
 
-function jumpTo(id: string) {
-  const target = document.getElementById(id);
+function jumpToCountry(code: string) {
+  const target = document.getElementById('team-' + code);
   target?.focus({ preventScroll: true });
   // Não percorra centenas de fotos entre a origem e o destino.
   target?.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -149,6 +149,8 @@ export function CatalogStep({
   const teamIndex = teams.findIndex(t => t.code === teamCode);
   const team = teams[teamIndex];
   const { feed, reveal, mounted } = useCountryFeed(countries && !team, edition, view);
+  const { bar, pinned, country } = useCatalogBar(edition, view, countries && !team);
+  const visibleTeam = team ?? teams.find(t => t.code === country);
   const allCountries = useMemo(() => teams.flatMap(t => t.stickers), [teams]);
   const featured = shortcuts.map(code => teams.find(t => t.code === code)).filter(t => t !== undefined);
   const theme = collection === 'specials' || collection === 'coca' ? filters[collection] : '';
@@ -173,10 +175,30 @@ export function CatalogStep({
   const previous = teams[teamIndex < 0 ? teams.length - 1 : teamIndex - 1];
   const next = teams[teamIndex + 1];
 
+  function resetShelf() {
+    if (!pinned) return;
+    requestAnimationFrame(() => {
+      resultHeadingRef.current?.closest('.shop-shelf')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+
+  function changeView(nextView: View) {
+    if (nextView === view) return;
+    onViewChange(nextView);
+    if (!pinned || !countries) return;
+    if (team) resetShelf();
+    else requestAnimationFrame(() => {
+      document.getElementById('team-' + country)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+
   function chooseCountry(code: string | null, focus = false) {
     if (!team && code) {
+      // A altura real da seleção anterior define a posição do título de destino.
+      const before = teams[teams.findIndex(t => t.code === code) - 1];
+      if (before) reveal(before.code);
       reveal(code);
-      jumpTo('team-' + code);
+      requestAnimationFrame(() => jumpToCountry(code));
       return;
     }
     onSelectTeamCode(code);
@@ -188,10 +210,11 @@ export function CatalogStep({
   }
 
   const swipe = useCountrySwipe(direction => chooseCountry((direction === 1 ? next : previous)?.code ?? null));
+  const [, viewLabel, ViewIcon] = layouts.find(([key]) => key === view) ?? layouts[0];
   const viewControls = (
     <div className="shop-views" role="group" aria-label="Exibição">
       {layouts.map(([key, label, Icon]) =>
-        <button type="button" key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => onViewChange(key)}>
+        <button type="button" key={key} title={label} aria-label={label} aria-pressed={view === key} onClick={() => changeView(key)}>
           <Icon size={18} aria-hidden="true" />{label}
         </button>
       )}
@@ -235,20 +258,23 @@ export function CatalogStep({
         </div>
       </div>
       {!storageOk && <p className="shop-width" role="alert">Não foi possível salvar neste navegador. Copie sua lista antes de sair.</p>}
-      <CatalogShortcuts teams={countries ? teams : null} code={team?.code} onChoose={chooseCountry} onSearch={onOpenSearch} />
-      <div className="shop-filters">
+      <div className="shop-filters" ref={bar} data-pinned={pinned}>
         <div className="shop-width shop-filter-inner">
           <div className="shop-tabs" role="group" aria-label="Categorias">
             {tabs.map(([key, label]) => key === 'legends' && !legends.length ? null : (
               <button type="button" key={key} aria-pressed={collection === key} onClick={() => {
                 onSelectCollection(key);
                 onFilterChange(initialFilters);
+                resetShelf();
               }}><CategoryArt kind={key} />{label}</button>
             ))}
           </div>
           <div className="shop-years" role="group" aria-label="Edição da Copa">
             {editions.map(year => (
-              <button type="button" key={year} aria-pressed={edition === year} onClick={() => onSelectEdition(year)}>
+              <button type="button" key={year} aria-pressed={edition === year} onClick={() => {
+                onSelectEdition(year);
+                resetShelf();
+              }}>
                 <img width="23" height="27" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />{year}
               </button>
             ))}
@@ -256,8 +282,10 @@ export function CatalogStep({
           {countries && (
             <div className="country-options">
               <label className="shop-country-picker">
-                {team ? <CountryFlag eager teamCode={team.code} flag={team.flag} /> : <CollectorIcon name="countries" size={22} />}
-                <span>{team?.name ?? 'Todos os países'}</span><ChevronDown size={18} aria-hidden="true" />
+                {visibleTeam ? <CountryFlag eager teamCode={visibleTeam.code} flag={visibleTeam.flag} /> : <CollectorIcon name="countries" size={22} />}
+                <span className="country-name">{visibleTeam?.name ?? 'Todos os países'}</span>
+                <span className="country-short">{visibleTeam?.code ?? 'Países'}</span>
+                <ChevronDown size={18} aria-hidden="true" />
                 <select id="country-picker" aria-label={team ? 'Escolher seleção' : 'Ir para uma seleção'}
                   value={team?.code ?? ''} onChange={e => chooseCountry(e.target.value || null)}>
                   <option value="">Todos os países</option>
@@ -274,14 +302,30 @@ export function CatalogStep({
                 ))}
               </div>
               {viewControls}
-              <h2 className="sr-only" id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
-                {title}, {results.length} figurinhas
-              </h2>
+              <label className="shop-view-picker">
+                <ViewIcon size={20} aria-hidden="true" />
+                <span>{viewLabel}</span>
+                <ChevronDown size={16} aria-hidden="true" />
+                <select aria-label="Exibição" value={view} onChange={e => changeView(e.target.value as View)}>
+                  {layouts.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
             </div>
+          )}
+          {pinned && (
+            <button id="catalog-quick-search" type="button" className="shop-filter-search" aria-label="Buscar"
+              title="Buscar" aria-haspopup="dialog" onClick={onOpenSearch}>
+              <Search size={21} aria-hidden="true" />
+            </button>
           )}
         </div>
       </div>
       <div className={'shop-width shop-shelf' + (countries ? ' country-shelf' : '')}>
+        {countries && (
+          <h2 className="sr-only" id="result-heading" ref={resultHeadingRef} tabIndex={-1} aria-live="polite">
+            {title}, {results.length} figurinhas
+          </h2>
+        )}
         {cocaSeries.length > 1 && (
           <div className="shop-tags" role="group" aria-label="Filtrar série">
             {['', ...cocaSeries].map(name => (
@@ -334,7 +378,7 @@ export function CatalogStep({
                     {country.name}
                   </h3>
                   <button type="button" className="country-back" aria-label="Voltar ao seletor de países"
-                    onClick={() => jumpTo('country-picker')}>
+                    onClick={() => document.getElementById('country-picker')?.focus({ preventScroll: true })}>
                     <ArrowUp size={16} aria-hidden="true" /> Países
                   </button>
                 </div>

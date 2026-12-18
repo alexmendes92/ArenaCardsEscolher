@@ -61,6 +61,7 @@ body:has(.purchase-dialog[open]) { overflow: hidden; }
 .shop-inner .shop-list { flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding-block: 6px; }
 .shop-list b { width: auto; height: auto; padding: 4px 8px; font-variant-numeric: tabular-nums; }
 .singles .shop-views button { flex-direction: column; gap: 2px; padding-inline: 8px; font-size: 12px; }
+.country-options .shop-views button { min-width: 48px; min-height: 48px; padding-inline: 4px; }
 .country-options .shop-countries button { min-width: 44px; flex-direction: column; gap: 3px; padding: 4px 8px; }
 .shop-countries small { font-size: 11px; font-weight: 700; }
 .shop-checkout { background: var(--paper); border-top: 1px solid var(--line); }
@@ -136,19 +137,9 @@ body:has(.purchase-dialog[open]) { overflow: hidden; }
   content-visibility: auto;
   contain-intrinsic-block-size: auto var(--country-list-size, 100vh);
 }
-.country-group h3 { scroll-margin-top: 5rem; }
-html:has(.catalog-quick) .country-group h3 { scroll-margin-top: .5rem; }
+.country-group:has(+ .country-group h3:focus) .shop-products { content-visibility: visible; }
 .review-card-head { scroll-margin-top: 1rem; }
-html:has(.catalog-quick) { scroll-padding-top: 3.5rem; }
-.catalog-quick {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 6;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.catalog-quick .shop-width { display: flex; gap: 8px; padding-block: 4px; }
-.catalog-quick :is(button, label), .review-jumps button {
+.review-jumps button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,10 +153,7 @@ html:has(.catalog-quick) { scroll-padding-top: 3.5rem; }
   font-size: .875rem;
   font-weight: 700;
 }
-.catalog-quick :is(button, label) { flex: 1; min-width: 0; position: relative; }
-.catalog-quick label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.catalog-quick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.catalog-quick label:focus-within, .review-extras summary:focus-visible, .review-jumps button:focus-visible,
+.review-extras summary:focus-visible, .review-jumps button:focus-visible,
 .singles button.single-photo:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
 .catalog-legends { margin: 0; padding: 0; list-style: none; }
 .catalog-legends.as-list, .catalog-legends.as-codes { display: block; }
@@ -199,7 +187,7 @@ html:has(.catalog-quick) { scroll-padding-top: 3.5rem; }
 @media (min-width: 900px) {
   .catalog-legends.as-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 }
-.review-jumps, .country-options .shop-countries { scrollbar-width: thin; }
+.review-jumps { scrollbar-width: thin; }
 .review-jumps {
   display: flex;
   gap: 8px;
@@ -215,24 +203,10 @@ html:has(.catalog-quick) { scroll-padding-top: 3.5rem; }
 .review-extras .journey-options { padding-block: 4px 16px; }
 .review-add-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (hover: hover) {
-  .review-jumps button:hover, .catalog-quick :is(button, label):hover, .review-extras .journey-options button:hover { border-color: var(--forest); }
+  .review-jumps button:hover, .review-extras .journey-options button:hover { border-color: var(--forest); }
 }
 @media (max-width: 760px) {
-  .singles .country-options { flex-wrap: wrap; }
-  .singles .country-options .shop-countries {
-    order: 3;
-    display: flex;
-    flex: 1 0 100%;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    gap: 8px;
-    padding: 4px;
-    min-width: 0;
-  }
-  .singles .country-options .shop-countries button { display: flex; flex: 0 0 44px; min-height: 44px; }
   .singles .country-back { min-height: 44px; }
   .shop-header .shop-account { min-inline-size: 44px; }
-  .singles .country-options .shop-countries { gap: 6px; padding-inline: 0; }
   .review-shell .step-footer .review-next-note { display: none; }
 }

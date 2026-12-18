@@ -1,7 +1,5 @@
-import { CollectorIcon } from './CollectorIcons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
-import type { Edition, getSortedTeamsForPicker } from './catalog';
+import type { Edition } from './catalog';
 import type { View } from './CatalogStep';
 
 // Keep every heading addressable, but mount cards only as a group approaches the viewport.
@@ -55,34 +53,38 @@ export function useCountryFeed(active: boolean, edition: Edition, view: View) {
   };
 }
 
-export function CatalogShortcuts({ teams, code, onChoose, onSearch }: {
-  teams: ReturnType<typeof getSortedTeamsForPicker> | null;
-  code?: string;
-  onChoose: (code: string | null) => void;
-  onSearch: () => void;
-}) {
-  const [visible, setVisible] = useState(false);
-  const [current, setCurrent] = useState('');
+// CSS keeps the filters in place. Track only the context shown in the compact bar.
+export function useCatalogBar(edition: Edition, view: View, allCountries: boolean) {
+  const bar = useRef<HTMLDivElement>(null);
+  const [pinned, setPinned] = useState(false);
+  const [country, setCountry] = useState('');
+
   useEffect(() => {
-    const filters = document.querySelector('.shop-filters');
-    const headings = Array.from(document.querySelectorAll('.country-group h3'));
+    const filters = bar.current;
+    if (!filters) return;
+    const headings = allCountries ? document.querySelectorAll('.country-group h3') : [];
     let frame = 0;
-    function measure() {
+    const measure = () => {
       frame = 0;
-      const shown = (filters?.getBoundingClientRect().bottom ?? 1) <= 0;
-      setVisible(shown);
-      if (!shown || !headings.length) return;
+      const bounds = filters.getBoundingClientRect();
+      // scrollIntoView may round the scroll position to a whole pixel.
+      const stuck = bounds.top < 1;
+      setPinned(stuck);
+      if (!stuck || !headings.length) {
+        setCountry('');
+        return;
+      }
       let lo = 0;
       let hi = headings.length;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (headings[mid].getBoundingClientRect().top <= 96) lo = mid + 1;
+        if (headings[mid].getBoundingClientRect().top <= bounds.bottom + 24) lo = mid + 1;
         else hi = mid;
       }
-      setCurrent(headings[Math.max(0, lo - 1)].id.slice(5));
-    }
+      setCountry(headings[Math.max(0, lo - 1)].id.slice(5));
+    };
     const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    measure();
+    queue();
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     return () => {
@@ -90,33 +92,7 @@ export function CatalogShortcuts({ teams, code, onChoose, onSearch }: {
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
     };
-  }, [teams, code]);
+  }, [edition, view, allCountries]);
 
-  if (!visible) return null;
-  const country = teams?.find(item => item.code === (code || current));
-  return (
-    <div className="catalog-quick">
-      <div className="shop-width">
-        <button type="button" aria-haspopup="dialog" onClick={onSearch}>
-          <Search size={18} aria-hidden="true" />Buscar
-        </button>
-        {teams ? (
-          <label>
-            <CollectorIcon name="countries" size={18} /><span>{country?.name || 'Países'}</span><ChevronDown size={16} aria-hidden="true" />
-            <select aria-label="Navegar pelas seleções" value={code ?? ''}
-              onChange={event => onChoose(event.currentTarget.value || null)}>
-              <option value="">{code ? 'Todos os países' : 'Ir para uma seleção'}</option>
-              {teams.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
-            </select>
-          </label>
-        ) : (
-          <button type="button" onClick={() => {
-            const tab = document.querySelector<HTMLButtonElement>('.shop-tabs [aria-pressed="true"]');
-            tab?.focus({ preventScroll: true });
-            tab?.scrollIntoView({ block: 'center' });
-          }}>Categorias</button>
-        )}
-      </div>
-    </div>
-  );
+  return { bar, pinned, country };
 }
