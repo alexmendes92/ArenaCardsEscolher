@@ -207,7 +207,7 @@ export function CatalogStep({
 
   return (
     <section id="catalogo" className="singles" aria-labelledby="catalog-heading">
-      <div className={'shop-hero' + (!countries || edition !== '2026' ? ' compact-hero' : '')}>
+      <div className={'shop-hero' + (countries ? '' : ' compact-hero')}>
         <div className="shop-width shop-cover">
           <div className="shop-art" aria-hidden="true">
             {art.map(src =>
