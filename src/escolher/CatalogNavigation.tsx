@@ -84,10 +84,14 @@ export function useCatalogBar(edition: Edition, view: View, allCountries: boolea
       setCountry(headings[Math.max(0, lo - 1)].id.slice(5));
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const feed = allCountries ? document.querySelector('.country-feed') : null;
+    const observer = feed && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(queue) : null;
+    if (feed) observer?.observe(feed);
     queue();
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     return () => {
+      observer?.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);

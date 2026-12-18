@@ -1,7 +1,7 @@
 import '../icons.css';
 import { destination, positionOf, readPanel, validPanel, type Position } from './journey';
 import { Stepper, JourneyContext } from './Stepper';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type SetStateAction } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CollectorIcon } from './CollectorIcons';
 import { ArenaCardsMark } from './ArenaCardsMark';
@@ -49,6 +49,7 @@ import './purchase.css';
 // These journeys must remain usable if connectivity drops after the catalog loads.
 import { ReviewStep } from './ReviewStep';
 import { SendStep } from './SendStep';
+import './mobile.css';
 import { IntakeDialog } from './IntakeDialog';
 
 const AccountDialog = lazy(() =>
@@ -57,7 +58,14 @@ const AccountDialog = lazy(() =>
 const onlyCopy = isMercadoLivreChannel(window.location.search);
 const accountsEnabled = !onlyCopy && !window.location.hostname.endsWith('.pages.dev') && (import.meta.env.DEV || import.meta.env.VITE_AC_COUNTS_ENABLED === 'true');
 
+const mobileLayout = window.matchMedia('(max-width: 760px)');
+function watchLayout(notify: () => void) {
+  mobileLayout.addEventListener('change', notify);
+  return () => mobileLayout.removeEventListener('change', notify);
+}
+
 function App() {
+  const mobile = useSyncExternalStore(watchLayout, () => mobileLayout.matches);
   const [initialStorage] = useState(() => {
     const { selection, storageOk } = readSelectionState();
     // Retain legacy products in storage without including them in a new quote.
@@ -159,6 +167,7 @@ function App() {
     if (onlyCopy && next === 3) next = 2;
     if (next === 3 && !ready) next = 1;
     if (next === step) return;
+    if (mobile && toast?.onAction) dismissToast();
     if (step === 1 && next > 1) {
       chooseScrollYRef.current = window.scrollY;
     }
@@ -196,7 +205,7 @@ function App() {
         commitSelection(current => changeQuantity(current, id, prevQty - actual));
         invalidateDraft();
         setAnnouncement('Adição de ' + code + ' desfeita.');
-      });
+      }, id);
     } else if (prevQty > 0 && nextQty === 0) {
       const sticker = stickersById.get(id);
       const label = sticker ? stickerLabel(sticker) : id;
@@ -208,7 +217,7 @@ function App() {
         });
         invalidateDraft();
         setAnnouncement(label + ' restaurada na lista.');
-      });
+      }, id);
     } else {
       dismissToast();
       setAnnouncement(code + ': quantidade reduzida para ' + actual + '.');
@@ -269,17 +278,17 @@ function App() {
     const before = selectionRef.current;
     const pasted = rawList;
     commitSelection(current => mergePurchase(current, items));
+    if (review) { // A revisão assume a entrada do diálogo no histórico.
+      setIntakeMethod(null);
+      setIntakeEdition(null);
+      goToStep(2);
+    }
     showToast('Adicionada à lista', 6500, 'Desfazer', () => {
       commitSelection(() => before);
       setRawList(pasted);
       invalidateDraft();
       setAnnouncement('Importação desfeita.');
     });
-    if (review) { // A revisão assume a entrada do diálogo no histórico.
-      setIntakeMethod(null);
-      setIntakeEdition(null);
-      goToStep(2);
-    }
     invalidateDraft();
     if (unrecognized.length > 0) {
       setRawList(unrecognized.join('\n'));
@@ -358,11 +367,13 @@ function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const usedAccount = useRef(false);
   const activePanel = validPanel(step, panel, ready, onlyCopy);
+  const dockToast = mobile && ready && step === 1 && !paletteOpen && !intakeMethod && toast?.onAction ? toast : null;
   const position = positionOf(step, activePanel);
 
   function selectPosition(target: Position) {
     if (target > 2 && !ready) return;
     const next = destination(target, onlyCopy);
+    if (mobile && next.panel !== activePanel && toast?.onAction) dismissToast();
     if (next.step !== step) goToStep(next.step);
     setPanel(next.panel);
   }
@@ -370,6 +381,7 @@ function App() {
   useStoreHistory({ page: teamCode, edition, collection, filters, step, paste: intakeMethod === 'codes' },
     onlyCopy, paletteOpen, searching => {
     const route = readRoute(location.search, onlyCopy, ready);
+    if (mobile && toast?.onAction && (route.step !== step || readPanel(location.search) !== activePanel)) dismissToast();
     setEdition(route.edition);
     setCollection(route.collection);
     setTeamCode(route.page);
@@ -440,7 +452,7 @@ function App() {
           </button>
           {accountButton}
           <button className="shop-list" onClick={() => goToStep(2)} aria-label={'Minha lista, ' + (contents || 'vazia')}>
-            <CollectorIcon name="album" size={24} /><span>Lista</span>{contents && <b>{contents}</b>}
+            <CollectorIcon name="album" size={24} /><span>Lista</span>{contents && <b>{mobile && count ? count : contents}</b>}
           </button>
         </div>
       </header>
@@ -449,6 +461,12 @@ function App() {
       <main data-edition={step === 1 ? edition : undefined}>
         {step === 1 && (
           <CatalogStep
+            mobile={mobile}
+            feedback={dockToast ? {
+              sticker: dockToast.itemId ? stickersById.get(dockToast.itemId) : undefined,
+              message: dockToast.message, pause: pauseToast, resume: resumeToast,
+              undo: () => { dismissToast(); dockToast.onAction?.(); },
+            } : undefined}
             edition={edition}
             onSelectEdition={chooseEdition}
             collection={collection}
@@ -479,6 +497,7 @@ function App() {
         {step === 2 && (
           <Suspense fallback={<section className="shell step-shell"><p className="review-note" role="status">Carregando revisão…</p></section>}>
             <ReviewStep
+              mobile={mobile}
               onSearch={() => {
                 goToStep(1);
                 requestAnimationFrame(() => paletteRef.current?.open());
@@ -557,7 +576,7 @@ function App() {
           />
         </Suspense>
       )}
-      {toast && !intakeMethod && !(step === 1 && paletteOpen) && (
+      {toast && !dockToast && !intakeMethod && !(step === 1 && paletteOpen) && (
         <ToastView
           toast={toast}
           dismissToast={dismissToast}
@@ -606,6 +625,7 @@ function App() {
       {intakeMethod && (
         <Suspense fallback={null}>
           <IntakeDialog
+            mobile={mobile}
             initialMethod={intakeMethod}
             feedback={toast && <ToastView toast={toast} className="paste-feedback"
               dismissToast={dismissToast} pauseToast={pauseToast} resumeToast={resumeToast} />}

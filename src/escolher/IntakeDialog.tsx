@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Plus, Upload, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Plus, Upload, X } from 'lucide-react';
 import { AudioRecorder } from './AudioRecorder';
 import { ALBUM_EDITION_SPECS } from './albums';
 import { editions, type Edition } from './catalog';
@@ -51,7 +51,8 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
   );
 }
 
-export function IntakeDialog({ feedback, initialMethod, edition, extras, rawList, onRawList, onClose, onCodes, onNote, onFiles, selection, onlyCopy }: {
+export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras, rawList, onRawList, onClose, onCodes, onNote, onFiles, selection, onlyCopy }: {
+  mobile: boolean;
   onlyCopy: boolean;
   selection: Selection;
   initialMethod: IntakeMethod;
@@ -85,6 +86,22 @@ export function IntakeDialog({ feedback, initialMethod, edition, extras, rawList
     const timer = window.setTimeout(() => setParsed(parse(rawList, codesEdition)), 350);
     return () => window.clearTimeout(timer);
   }, [method, parsed, rawList, codesEdition]);
+
+  function editToken(token: string) {
+    const field = dialogRef.current?.querySelector<HTMLTextAreaElement>('#pasted-list');
+    if (!field) return;
+    // O parser prefixa os pendentes de listas por edição; selecione apenas o código.
+    const group = /^Copa (\d{4}):\n(.+)$/i.exec(token);
+    const header = group && new RegExp('^\\s*Copa\\s+' + group[1] + '\\s*:', 'im').exec(field.value);
+    const start = header ? header.index + header[0].length : 0;
+    const literal = (group?.[2] ?? token).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp('(?:^|[^a-z0-9])(' + literal + ')(?![a-z0-9])', 'i').exec(field.value.slice(start));
+    field.focus();
+    if (match) {
+      const end = start + match.index + match[0].length;
+      field.setSelectionRange(end - match[1].length, end);
+    }
+  }
 
   function resolveToken(token: string, year: Edition, code: string, quantity: number) {
     // Só mover o código sugerido antes do primeiro cabeçalho.
@@ -197,14 +214,25 @@ export function IntakeDialog({ feedback, initialMethod, edition, extras, rawList
                 ? parse(value, codesEdition) : null);
             }} />
           {parsed && <div className={'import-status' + (parsed.items.length ? '' : ' is-error')} role="status">
-            <p><strong>{parsed.items.length || !parsed.limits.length ? plural(parsed.items.length, 'código reconhecido', 'códigos reconhecidos') : 'Nenhuma unidade a adicionar'}</strong>
+            <p>{mobile && parsed.items.length > 0 && <CheckCircle2 size={18} aria-hidden="true" />}
+              <strong>{parsed.items.length || !parsed.limits.length ? plural(parsed.items.length, 'código reconhecido', 'códigos reconhecidos') : 'Nenhuma unidade a adicionar'}</strong>
               {units > 0 && <> · {plural(units, 'unidade', 'unidades')}</>}</p>
-            {parsed.unrecognized.length > 0 && (
+            {parsed.unrecognized.length > 0 && (mobile ? (
+              <p className="unrecognized">
+                <strong>Não encontrados ({parsed.unrecognized.length})</strong>. Toque para corrigir.
+                {parsed.items.length > 0 && ' Ficarão no campo para revisão.'}
+                <span className="pending-tokens">
+                  {parsed.unrecognized.map((token, index) => (
+                    <button type="button" key={index} onClick={() => editToken(token)} aria-label={'Corrigir ' + token}>{token}</button>
+                  ))}
+                </span>
+              </p>
+            ) : (
               <p className="unrecognized">
                 Não encontrados ({parsed.unrecognized.length}): {parsed.unrecognized.join(', ')}
                 {parsed.items.length > 0 ? ' — permanecerão no campo para você revisar.' : ''}
               </p>
-            )}
+            ))}
             {parsed.limits.length > 0 && <p role="alert">Limite de 99 unidades por item. O excedente não será adicionado: {parsed.limits.join(', ')}.</p>}
             {parsed.suggestions.map(({ token, edition: year, item }) =>
               <button className="secondary" key={token + year} type="button" onClick={() => resolveToken(token, year, item.sticker.code, item.quantity)}>

@@ -1,7 +1,8 @@
 import { FileImage, ChevronRight, Mic, ClipboardList, Search } from 'lucide-react';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { ArrowLeft, ArrowRight, FileText, Paperclip } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Paperclip } from 'lucide-react';
+import { StickerThumb } from './StickerPhoto';
 import { CountryFlag } from './CountryFlag';
 import { getCountryStyle, getCountryTheme } from './country-themes';
 import { AttachmentList, IntakeOptions } from './RequestMaterials';
@@ -14,6 +15,7 @@ import { MAX_DIRECT_MESSAGE_LENGTH, MAX_DIRECT_ORDER_ITEMS } from './delivery';
 import './review.css';
 
 export function ReviewStep({
+  mobile,
   entries,
   count,
   extras,
@@ -29,6 +31,7 @@ export function ReviewStep({
   onBack,
   onNext,
 }: {
+  mobile: boolean;
   entries: SelectionEntry[];
   count: number;
   extras: RequestExtras;
@@ -52,6 +55,7 @@ export function ReviewStep({
   const prices = usePrices();
   const priceSummary = useMemo(() => prices.summarize(entries), [prices, entries]);
   const ready = Boolean(contents);
+  const cover = mobile ? entries.filter(({ sticker }) => sticker.edition !== '2018' && sticker.collection !== 'albums').slice(0, 3) : [];
   const oversized = request.length > MAX_DIRECT_MESSAGE_LENGTH || entries.length > MAX_DIRECT_ORDER_ITEMS;
   useEffect(() => {
     if (onlyCopy && copyStatus === 'manual') document.querySelector<HTMLTextAreaElement>('#manual-list-copy')?.select();
@@ -127,8 +131,11 @@ export function ReviewStep({
         onBack={() => journey.select(2)}
         onNext={onNext}
       >
+        {mobile && copyStatus === 'copied' && <p className="copy-success">
+          <CheckCircle2 size={22} aria-hidden="true" /> Lista copiada! Cole na conversa do pedido.
+        </p>}
         {copyStatus === 'manual' && <p className="store-note" role="status">
-          Cópia automática indisponível. Use Ctrl+C, ⌘+C ou toque e segure o texto para copiar.
+          Cópia automática indisponível. Toque e segure o texto para copiar. No computador, use Ctrl+C ou ⌘+C.
         </p>}
         {journey.message && (
           <textarea id="manual-list-copy" className="journey-copy" aria-label="Mensagem para copiar" readOnly
@@ -145,11 +152,14 @@ export function ReviewStep({
           <h1 ref={headingRef} id="step-heading" tabIndex={-1}>Revise sua lista</h1>
           <p className="step-subtitle">
             {count
-              ? contents + ' · ' + plural(groups.length, 'grupo', 'grupos')
+              ? contents + (mobile ? '' : ' · ' + plural(groups.length, 'grupo', 'grupos'))
               : contents || 'Escolha no catálogo ou adicione sua lista abaixo.'}
           </p>
         </div>
-        {count > 0 && <StorageBadge storageOk={storageOk} savedLabel="Lista salva automaticamente" />}
+        {count > 0 && <StorageBadge storageOk={storageOk} savedLabel={mobile ? 'Lista salva neste aparelho' : 'Lista salva automaticamente'} />}
+        {cover.length > 0 && <div className="review-fan" aria-hidden="true">
+          {cover.map(({ sticker }) => <StickerThumb sticker={sticker} key={sticker.id} sizes="64px" eager />)}
+        </div>}
       </header>
 
       <div className={ready ? 'review-layout' : undefined}>
@@ -163,6 +173,7 @@ export function ReviewStep({
           </div>}
           {!onlyCopy && ready && <p className="store-note">{oversized
             ? 'Lista grande demais para gerar protocolo. No envio, use a cópia manual para compartilhar a lista inteira.'
+            : mobile ? <><strong>Cotação sem cobrança.</strong> Confirmamos estoque, frete e pagamento pelo WhatsApp.</>
             : 'A cotação não gera cobrança. Confirmamos estoque, frete e pagamento pelo WhatsApp.'}</p>}
           {!ready && (
             <div className="empty-step">
@@ -209,7 +220,7 @@ export function ReviewStep({
                         <span>{group.title}</span>
                         <span className="review-card-edition">Copa {group.edition}</span>
                       </span>
-                      <small>{groupSummary.contents}</small>
+                      <small>{mobile ? plural(groupSummary.count, 'unidade', 'unidades') : groupSummary.contents}</small>
                     </h2>
                     <ul className="sticker-list review-list">
                       {group.items.map(({ sticker, quantity }) => (

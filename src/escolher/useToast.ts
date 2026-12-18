@@ -5,6 +5,7 @@ export type ToastState = {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  itemId?: string;
 };
 
 const MIN_RESUME_MS = 1200;
@@ -64,11 +65,11 @@ export function useToast() {
   }, [scheduleClose]);
 
   const showToast = useCallback(
-    (message: string, durationMs: number, actionLabel?: string, onAction?: () => void) => {
+    (message: string, durationMs: number, actionLabel?: string, onAction?: () => void, itemId?: string) => {
       const id = ++seqRef.current;
       activeIdRef.current = id;
       pausedRef.current = false;
-      setToast({ id, message, actionLabel, onAction });
+      setToast({ id, message, actionLabel, onAction, itemId });
       scheduleClose(id, durationMs);
     },
     [scheduleClose],

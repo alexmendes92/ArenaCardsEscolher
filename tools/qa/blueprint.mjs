@@ -177,6 +177,44 @@ async function journey(args) {
 }
 
 const cases = {
+  mlCatalog: async ({ page, go, button, requests }) => {
+    await go('canal=%20ML%20');
+    const mobile = page.viewportSize().width <= 760;
+    if (mobile) {
+      await page.locator('.shop-paste').click();
+      const field = page.locator('#pasted-list');
+      await field.fill('Copa 2026: BRA1, ABC999');
+      await page.locator('.pending-tokens button').filter({ hasText: 'ABC999' }).click();
+      assert.equal(await field.evaluate(el => el === document.activeElement && el.value.slice(el.selectionStart, el.selectionEnd)), 'ABC999');
+      await page.keyboard.press('Escape');
+      await field.waitFor({ state: 'hidden' });
+      const first = page.locator('.single-photo').first();
+      await first.click();
+      await page.locator('.shop-checkout .shop-undo').click();
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('arenacards:lista-do-cliente:v1'))), { '2026-BRA1': 1 });
+    }
+    await button('Legends').click();
+    const add = button('Adicionar Lionel Messi Ouro');
+    await add.waitFor();
+    const variants = page.locator('.legend-options').first();
+    assert.equal(await variants.locator('.legend-preview').count(), mobile ? 4 : 0);
+    const height = mobile && (await variants.boundingBox()).height;
+    await add.click();
+    if (mobile) {
+      await page.locator('.shop-undo').waitFor();
+      assert.equal((await variants.boundingBox()).height, height);
+      assert.equal(await page.locator('.toast-wrap').count(), 0);
+    }
+    assert.equal(await page.locator('.shop-account, .item-price, a[href^="http"]').count(), 0);
+    await page.locator('.shop-list').click();
+    await page.locator('.review-shell').waitFor();
+    if (mobile) {
+      assert.equal(await page.locator('.toast-wrap, .shop-undo').count(), 0);
+      assert.equal(await page.locator('.review-fan').count(), 1);
+    }
+    assert.doesNotMatch(await page.locator('body').innerText(), /R\$|WhatsApp/i);
+    assert.deepEqual(requests, []);
+  },
   pages: async ({ page, go, requests }) => {
     const response = page.waitForResponse(r => r.url().endsWith('/precos.snapshot.json'));
     await go('precos=live');

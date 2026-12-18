@@ -55,6 +55,8 @@ export function focusResultHeading(ref: RefObject<HTMLHeadingElement | null>) {
 }
 
 interface Props {
+  mobile: boolean;
+  feedback?: { sticker?: StickerItem; message: string; pause: () => void; resume: () => void; undo: () => void };
   edition: Edition;
   onSelectEdition: (year: Edition) => void;
   collection: Collection;
@@ -85,11 +87,11 @@ const tabs = [
 const layouts = [['grid', 'Grade', LayoutGrid], ['list', 'Lista', List], ['codes', 'Códigos', Hash]] as const;
 const shortcuts = ['BRA', 'ARG', 'POR', 'FRA', 'ESP', 'GER', 'ENG'];
 
-const Product = memo(function Product({ sticker, quantity, eager, view, onToggle, onUpdate }: {
+const Product = memo(function Product({ sticker, quantity, eager, view, mobile, onToggle, onUpdate }: {
   sticker: StickerItem;
   quantity: number;
   eager: boolean;
-} & Pick<Props, 'view' | 'onToggle' | 'onUpdate'>) {
+} & Pick<Props, 'mobile' | 'view' | 'onToggle' | 'onUpdate'>) {
   const openProduct = useProduct();
   const { soldOut } = availabilityFor(sticker);
   const title = stickerLabel(sticker);
@@ -98,6 +100,8 @@ const Product = memo(function Product({ sticker, quantity, eager, view, onToggle
   const name = fullName.endsWith(suffix) ? fullName.slice(0, -suffix.length) : fullName;
   const justSelected = useJustSelected(quantity > 0, sticker.id);
   const label = title + ' · ' + name;
+  const tile = mobile && view === 'grid';
+  const price = <ItemPriceTag itemId={sticker.id} variant="tile" quantity={view === 'grid' ? 1 : quantity || 1} />;
   return (
     <li className={'single-item' + (quantity ? ' in-list' : '')} data-rarity={sticker.rarity}
       data-just-selected={justSelected} data-foil={sticker.isFoil}>
@@ -116,11 +120,12 @@ const Product = memo(function Product({ sticker, quantity, eager, view, onToggle
       <button type="button" className="single-title product-open" aria-haspopup="dialog" aria-label={'Ver detalhes de ' + label}
         onClick={() => openProduct(sticker)}>
         <strong>{title}</strong>
+        {tile && price}
         <span>{name}</span>
         {soldOut && <span className="stock-label">Esgotado</span>}
       </button>
       <div className="single-actions">
-        <ItemPriceTag itemId={sticker.id} variant="tile" quantity={view === 'grid' ? 1 : quantity || 1} />
+        {!tile && price}
         {quantity ? (
           <div className="single-quantity" role="group" aria-label={'Quantidade de ' + label}>
             <button type="button" onClick={() => onUpdate(sticker.id, -1)} aria-label={'Diminuir ' + label}><Minus size={16} /></button>
@@ -131,6 +136,7 @@ const Product = memo(function Product({ sticker, quantity, eager, view, onToggle
         ) : (
           <button type="button" className="single-add" disabled={soldOut} aria-label={'Adicionar ' + label} onClick={() => onToggle(sticker)}>
             <Plus size={21} strokeWidth={2.4} />
+            {tile && 'Adicionar'}
           </button>
         )}
       </div>
@@ -142,7 +148,7 @@ export function CatalogStep({
   edition, onSelectEdition, collection, onSelectCollection, filters, onFilterChange,
   teamCode, onSelectTeamCode, view, onViewChange,
   selection, contents, ready, storageOk, onToggle, onUpdate, onOpenIntake,
-  onOpenSearch, onReview, resultHeadingRef,
+  onOpenSearch, onReview, resultHeadingRef, mobile, feedback,
 }: Props) {
   const teams = getSortedTeamsForPicker(edition);
   const countries = collection === 'teams';
@@ -150,7 +156,7 @@ export function CatalogStep({
   const team = teams[teamIndex];
   const { feed, reveal, mounted } = useCountryFeed(countries && !team, edition, view);
   const { bar, pinned, country } = useCatalogBar(edition, view, countries && !team);
-  const visibleTeam = team ?? teams.find(t => t.code === country);
+  const visibleTeam = team ?? teams.find(t => t.code === country) ?? (mobile ? teams[0] : undefined);
   const allCountries = useMemo(() => teams.flatMap(t => t.stickers), [teams]);
   const featured = shortcuts.map(code => teams.find(t => t.code === code)).filter(t => t !== undefined);
   const theme = collection === 'specials' || collection === 'coca' ? filters[collection] : '';
@@ -223,7 +229,7 @@ export function CatalogStep({
 
   function renderProduct(sticker: StickerItem, eager: boolean) {
     return (
-      <Product key={sticker.id} sticker={sticker} view={view} eager={eager}
+      <Product key={sticker.id} sticker={sticker} view={view} eager={eager} mobile={mobile}
         quantity={selection[sticker.id] ?? 0} onToggle={onToggle} onUpdate={onUpdate} />
     );
   }
@@ -364,7 +370,7 @@ export function CatalogStep({
         {collection === 'legends' && filters.color === 'all' ? (
           <ul id="shop-products" className={'sticker-list catalog-legends as-' + view} aria-label="Legends por jogador">
             {buildRows(results).map(row => row.kind === 'legend' ? (
-              <LegendRow key={row.key} variants={row.variants} selection={selection} update={onUpdate} />
+              <LegendRow key={row.key} variants={row.variants} selection={selection} update={onUpdate} gallery={mobile && view === 'grid'} />
             ) : renderProduct(row.sticker, false))}
           </ul>
         ) : countries && !team ? (
@@ -412,8 +418,20 @@ export function CatalogStep({
         )}
         {ready && (
           <div className="shop-checkout">
+            {mobile && (feedback ? (
+              <button type="button" className="shop-undo" onClick={feedback.undo}
+                onFocus={feedback.pause} onBlur={feedback.resume}
+                onPointerEnter={feedback.pause} onPointerLeave={feedback.resume}>
+                {feedback.sticker && <span className="undo-art" aria-hidden="true"><StickerThumb sticker={feedback.sticker} sizes="40px" eager /></span>}
+                <span>{feedback.sticker
+                  ? stickerLabel(feedback.sticker) + (selection[feedback.sticker.id] ? ' na lista' : ' removida')
+                  : feedback.message}
+                  <u>Desfazer</u>
+                </span>
+              </button>
+            ) : <strong className="dock-summary">{contents}</strong>)}
             <button type="button" onClick={onReview} aria-label={'Revisar lista, ' + contents}>
-              <CollectorIcon name="album" size={26} /><span>{contents}</span>
+              {!mobile && <><CollectorIcon name="album" size={26} /><span>{contents}</span></>}
               Revisar lista <ArrowRight size={20} />
             </button>
           </div>

@@ -383,7 +383,7 @@ export function SendStep({
     <div className="manual-copy">
       <label htmlFor="manual-list-copy">Selecione e copie a mensagem</label>
       <p className="review-note manual-copy-help" id="manual-copy-help">
-        Use Ctrl+C, ⌘+C ou toque e segure o texto para copiar.
+        Toque e segure o texto para copiar. No computador, use Ctrl+C ou ⌘+C.
       </p>
       <textarea id="manual-list-copy" rows={4} value={targetMessage} readOnly autoFocus
         aria-describedby="manual-copy-help" onFocus={(event) => event.currentTarget.select()} />

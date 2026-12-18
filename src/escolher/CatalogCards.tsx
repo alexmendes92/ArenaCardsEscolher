@@ -8,7 +8,8 @@ import { getCountryStyle, getCountryTheme } from './country-themes';
 import { displayName } from './photos';
 import { ItemPriceTag } from './PricesContext';
 import { maxQuantity, rarityLabel, type Selection } from './selection';
-import { StickerPhoto } from './StickerPhoto';
+import { StickerPhoto, StickerThumb } from './StickerPhoto';
+import { useJustSelected } from './shared';
 
 export { buildRows, type RowItem } from './rows';
 
@@ -25,12 +26,14 @@ type LegendRowProps = {
   selection: Selection;
   update?: (id: string, delta: number) => void;
   paletteRow?: boolean;
+  gallery?: boolean;
 };
 
 function legendRowPropsEqual(prev: LegendRowProps, next: LegendRowProps) {
   if (
     prev.variants !== next.variants ||
     prev.update !== next.update ||
+    prev.gallery !== next.gallery ||
     prev.paletteRow !== next.paletteRow
   ) {
     return false;
@@ -44,11 +47,47 @@ function legendRowPropsEqual(prev: LegendRowProps, next: LegendRowProps) {
   return true;
 }
 
+function LegendChoice({ sticker, quantity, update }: {
+  sticker: StickerItem;
+  quantity: number;
+  update: (id: string, delta: number) => void;
+}) {
+  const openProduct = useProduct();
+  const justSelected = useJustSelected(quantity > 0, sticker.id);
+  const { soldOut } = availabilityFor(sticker);
+  const color = rarityLabel(sticker.rarity ?? 'base');
+  const label = displayName(sticker) + ' ' + color;
+  return (
+    <div className="legend-choice" data-selected={quantity > 0} data-just-selected={justSelected}>
+      <button type="button" className="legend-preview" aria-haspopup="dialog"
+        aria-label={'Ver detalhes de ' + label + (quantity ? ', na lista: ' + quantity : '')}
+        onClick={() => openProduct(sticker)}>
+        <StickerThumb sticker={sticker} grid sizes="(max-width: 480px) 100px, 180px" />
+        {quantity > 0 && <span className="legend-count"><Check size={14} strokeWidth={3} />{quantity}</span>}
+      </button>
+      <strong>{color}</strong>
+      {soldOut ? <span className="stock-label">Esgotado</span> : <ItemPriceTag itemId={sticker.id} variant="pill" />}
+      <div className="legend-adjust">
+        {quantity > 0 && (
+          <button type="button" aria-label={'Remover uma ' + label} onClick={() => update(sticker.id, -1)}>
+            <Minus size={20} />
+          </button>
+        )}
+        <button type="button" aria-label={(quantity ? 'Adicionar mais uma ' : 'Adicionar ') + label}
+          disabled={soldOut || quantity >= maxQuantity} onClick={() => update(sticker.id, 1)}>
+          <Plus size={20} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const LegendRow = memo(function LegendRow({
   variants,
   selection,
   update,
   paletteRow,
+  gallery,
 }: LegendRowProps) {
   const base = variants[0];
   const openProduct = useProduct();
@@ -56,6 +95,24 @@ export const LegendRow = memo(function LegendRow({
   const picked = variants.find((variant) => (selection[variant.id] ?? 0) > 0);
   const legendTheme = getCountryTheme(base.teamCode);
   const stockCode = base.aliases?.[0]?.split('-')[0];
+  if (gallery && update) {
+    return (
+      <li className="legend-gallery">
+        <div className="legend-heading">
+          <div>
+            <button type="button" aria-haspopup="dialog" onClick={() => openProduct(picked ?? base)}>{name}</button>
+            <small><CountryFlag flag={base.flag} teamCode={base.teamCode} />{base.teamName}</small>
+          </div>
+          <span className="code legend">{base.code}{stockCode && stockCode !== base.code ? ' · ' + stockCode : ''}</span>
+        </div>
+        <div className="legend-options" role="group" aria-label={'Cores de ' + name}>
+          {variants.map(sticker => (
+            <LegendChoice key={sticker.id} sticker={sticker} quantity={selection[sticker.id] ?? 0} update={update} />
+          ))}
+        </div>
+      </li>
+    );
+  }
   return (
     <li
       className={'sticker-row legend-row' + (legendTheme ? ' is-country' : '') + (picked ? ' is-selected' : '')}
