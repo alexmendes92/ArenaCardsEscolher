@@ -1,3 +1,4 @@
+import { AudioWave } from './CollectionArt';
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { AudioPreview } from './RequestMaterials';
@@ -156,7 +157,8 @@ export function AudioRecorder({ onAdd }: { onAdd: (file: File) => string | undef
   }
 
   return (
-    <div className="audio-recorder">
+    <div className="audio-recorder" data-recording={status === 'recording'}>
+      {status !== 'recording' && !recorded && <AudioWave />}
       <p className="review-note">Diga a edição da Copa e quais figurinhas você procura. Grave até 2 minutos.</p>
       {!supported && <p className="review-note">A gravação não está disponível neste navegador. Você pode escolher um áudio pronto.</p>}
       {error && <p role="alert" className="intake-error">{error}</p>}
@@ -170,6 +172,7 @@ export function AudioRecorder({ onAdd }: { onAdd: (file: File) => string | undef
         </>
       ) : status === 'recording' ? (
         <div className="audio-recording-panel" aria-busy="true">
+          <AudioWave />
           <div className="audio-recording-timer">
             <span className="audio-recording-dot" aria-hidden="true" />
             <strong>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</strong>

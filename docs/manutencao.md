@@ -88,7 +88,7 @@ Após editar a interface, gere novamente o site com `npm run build` antes do pri
 
 ### Compatibilidade do álbum físico
 
-Use um perfil descartável com uma edição incompleta e a lista de compras já preenchida. Em versões que oferecem o álbum, marque a última figurinha, recarregue e confira a conclusão. Desfaça a marcação e recarregue: falta uma figurinha novamente. Repetidas, extras e pedidos não completam a edição. Na loja, troque a Copa e edite a lista; o valor salvo de `arenacards:meu-album:v1` deve permanecer intacto. Se a versão não expõe a marcação, valide apenas a preservação da chave e registre esse limite.
+Use um perfil descartável com uma edição incompleta e a lista de compras já preenchida. Abra **Meu Álbum**, marque a última figurinha e confira a conclusão. Use **Desfazer** e confirme que volta a faltar uma. Marque de novo, recarregue e reabra o álbum para conferir a conclusão. Desmarque e recarregue: falta uma figurinha novamente. Repetidas, extras e pedidos não completam a edição. Na loja, troque a Copa e edite a lista; o valor salvo de `arenacards:meu-album:v1` deve permanecer intacto.
 
 ### Contadores de uso opcionais (somente canal direto)
 

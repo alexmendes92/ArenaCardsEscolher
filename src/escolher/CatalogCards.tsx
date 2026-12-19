@@ -103,11 +103,13 @@ export const LegendRow = memo(function LegendRow({
   const stockCode = base.aliases?.[0]?.split('-')[0];
   if (gallery && update) {
     return (
-      <li className="legend-gallery">
+      <li className="legend-gallery" data-variants={variants.length}>
         <div className="legend-heading">
           <div>
             <button type="button" aria-haspopup="dialog" onClick={() => openProduct(picked ?? base)}>{name}</button>
-            <small><CountryFlag flag={base.flag} teamCode={base.teamCode} />{base.teamName}</small>
+            <small><CountryFlag flag={base.flag} teamCode={base.teamCode} />{base.teamName}
+              {picked && <b className="legend-picked">{variants.filter(item => selection[item.id]).length}/{variants.length} na lista</b>}
+            </small>
           </div>
           <span className="code legend">{base.code}{stockCode && stockCode !== base.code ? ' · ' + stockCode : ''}</span>
         </div>

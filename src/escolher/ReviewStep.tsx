@@ -1,4 +1,6 @@
 import { FileImage, ChevronRight, Mic, ClipboardList, Search, Layers } from 'lucide-react';
+import { getAlbumProductById } from './albums';
+import { isAlbumSlot } from './physical-album';
 import { JourneyPage, JourneyPreview, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Paperclip } from 'lucide-react';
@@ -53,27 +55,29 @@ export function ReviewStep({
   onNext: () => void;
 }) {
   const cardsRef = useRef<HTMLDivElement>(null);
-  const [onlyRepeated, setOnlyRepeated] = useState(false);
+  const [view, setView] = useState('all');
+  const years = useMemo(() => [...new Set(entries.map(item => item.sticker.edition))].map(year => ({
+    year, items: entries.filter(item => item.sticker.edition === year),
+  })), [entries]);
+  const overlap = years.filter(({ items }) =>
+    items.some(item => getAlbumProductById(item.sticker.id)?.includesStickers) &&
+    items.some(item => isAlbumSlot(item.sticker)));
   const groups = useMemo(() => groupEntries(entries), [entries]);
   const groupIndexByKey = useMemo(
     () => new Map(groups.map((group, index) => [group.edition + '|' + group.title, index])),
     [groups],
   );
   const repeatedEntries = useMemo(() => entries.filter(({ quantity }) => quantity > 1), [entries]);
-  const showRepeatFilter = entries.length >= 4 && repeatedEntries.length > 0;
-  const activeRepeatedFilter = showRepeatFilter && onlyRepeated;
-  const visibleGroups = useMemo(
-    () => (activeRepeatedFilter ? groupEntries(repeatedEntries) : groups),
-    [activeRepeatedFilter, repeatedEntries, groups],
-  );
+  const filtered = view === 'repeat' ? repeatedEntries : years.find(item => item.year === view)?.items;
+  const visibleGroups = useMemo(() => filtered?.length ? groupEntries(filtered) : groups, [filtered, groups]);
   const prices = usePrices();
   const priceSummary = useMemo(() => prices.summarize(entries), [prices, entries]);
   const ready = Boolean(contents);
   const cover = entries.filter(({ sticker }) => sticker.edition !== '2018' && sticker.collection !== 'albums').slice(0, 3);
   const oversized = request.length > MAX_DIRECT_MESSAGE_LENGTH || entries.length > MAX_DIRECT_ORDER_ITEMS;
   useEffect(() => {
-    if (onlyRepeated && repeatedEntries.length === 0) setOnlyRepeated(false);
-  }, [onlyRepeated, repeatedEntries.length]);
+    if (view !== 'all' && (!filtered?.length || (view !== 'repeat' && years.length < 2))) setView('all');
+  }, [filtered, view, years]);
   useEffect(() => {
     if (onlyCopy && copyStatus === 'manual') document.querySelector<HTMLTextAreaElement>('#manual-list-copy')?.select();
   }, [onlyCopy, copyStatus]);
@@ -148,6 +152,10 @@ export function ReviewStep({
         onBack={() => journey.select(2)}
         onNext={onNext}
       >
+        <div className="copy-ticket">
+          <strong>Resumo por Copa</strong>
+          {years.map(({ year, items }) => <span key={year}>{year} · {selectionSummary(items).contents}</span>)}
+        </div>
         {copyStatus === 'copied' && <p className="copy-success" role="status">
           <CheckCircle2 size={22} aria-hidden="true" /> Lista copiada! Cole na conversa do pedido.
         </p>}
@@ -197,7 +205,7 @@ export function ReviewStep({
               <div className="empty-step">
                 <img className="empty-art" src={emptyAlbumArt} alt="" width={156} height={156} loading="lazy" decoding="async" />
                 <h2>Sua lista ainda está vazia</h2>
-                <p>Escolha figurinhas avulsas ou cole sua lista de códigos para começar.</p>
+                <p>Procure pelo nome, pela seleção ou pelo código da figurinha.</p>
                 <div className="empty-step-actions">
                   <button type="button" className="primary" onClick={onBack}>
                     Escolher figurinhas <ArrowRight size={19} aria-hidden="true" />
@@ -205,20 +213,30 @@ export function ReviewStep({
                   <button type="button" className="secondary" onClick={() => onIntake('codes')}>
                     <ClipboardList size={18} aria-hidden="true" /> Colar códigos
                   </button>
+                  <button type="button" className="secondary" onClick={onSearch}>
+                    <Search size={18} aria-hidden="true" /> Buscar
+                  </button>
                 </div>
               </div>
               <JourneyPreview onlyCopy={onlyCopy} />
             </>
           )}
 
-          {showRepeatFilter && (
+          {overlap.map(({ year }) => <p key={year} className="store-note" role="status">
+            Copa {year}: você escolheu a coleção completa e figurinhas avulsas. Confira se quer as duas.
+          </p>)}
+          {(years.length > 1 || repeatedEntries.length > 0) && (
             <div className="review-filter-bar" role="group" aria-label="Filtrar visualização da lista">
-              <button type="button" aria-pressed={!activeRepeatedFilter} onClick={() => setOnlyRepeated(false)}>
+              <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>
                 Todas <b>{entries.length}</b>
               </button>
-              <button type="button" aria-pressed={activeRepeatedFilter} onClick={() => setOnlyRepeated(true)}>
+              {years.length > 1 && years.map(({ year, items }) =>
+                <button key={year} type="button" aria-pressed={view === year} onClick={() => setView(year)}>
+                  {year} <b>{items.length}</b>
+                </button>)}
+              {repeatedEntries.length > 0 && <button type="button" aria-pressed={view === 'repeat'} onClick={() => setView('repeat')}>
                 <Layers size={16} aria-hidden="true" /> Repetidas <b>{repeatedEntries.length}</b>
-              </button>
+              </button>}
             </div>
           )}
 
@@ -335,8 +353,8 @@ export function ReviewStep({
                             target?.focus({ preventScroll: true });
                             target?.scrollIntoView({ block: 'start' });
                           };
-                          if (activeRepeatedFilter) {
-                            setOnlyRepeated(false);
+                          if (view !== 'all') {
+                            setView('all');
                             requestAnimationFrame(jump);
                           } else {
                             jump();

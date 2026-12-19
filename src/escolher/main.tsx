@@ -51,6 +51,9 @@ import { ReviewStep } from './ReviewStep';
 import { SendStep } from './SendStep';
 import './mobile.css';
 import { IntakeDialog } from './IntakeDialog';
+import { CollectionDesk, type DeskPage } from './CollectionDesk';
+import './collection.css';
+import './journey-studio.css';
 
 const AccountDialog = lazy(() =>
   import('./AccountDialog').then((mod) => ({ default: mod.AccountDialog })),
@@ -68,13 +71,7 @@ function App() {
   const mobile = useSyncExternalStore(watchLayout, () => mobileLayout.matches);
   const [initialStorage] = useState(() => {
     const { selection, storageOk } = readSelectionState();
-    // Retain legacy products in storage without including them in a new quote.
-    const active: Selection = {}, archived: Selection = {};
-    for (const [id, qty] of Object.entries(selection)) {
-      if (stickersById.get(id)?.collection === 'albums') archived[id] = qty;
-      else active[id] = qty;
-    }
-    return { selection: active, archived, storageOk };
+    return { selection, storageOk };
   });
   const [initial] = useState(() => readRoute(location.search, onlyCopy, Object.keys(initialStorage.selection).length > 0));
   const [panel, setPanel] = useState(() => readPanel(location.search));
@@ -149,7 +146,7 @@ function App() {
 
   useEffect(() => {
     if (selection === initialStorage.selection) return;
-    setStorageOk(saveSelection({ ...initialStorage.archived, ...selection }));
+    setStorageOk(saveSelection(selection));
   }, [selection, initialStorage.selection]);
 
   const commitSelection = useCallback((updater: (current: Selection) => Selection) => {
@@ -364,6 +361,7 @@ function App() {
   );
   const hasMobileFooterBar = ready && (step === 1 || step === 2);
 
+  const [deskPage, setDeskPage] = useState<DeskPage>();
   const [accountOpen, setAccountOpen] = useState(false);
   const usedAccount = useRef(false);
   const activePanel = validPanel(step, panel, ready, onlyCopy);
@@ -450,8 +448,10 @@ function App() {
           <button className="shop-logo" onClick={returnHome} aria-label="ArenaCards · Voltar ao início">
             <ArenaCardsMark size={38} />ArenaCards
           </button>
+          <CollectionDesk page={deskPage} setPage={setDeskPage} {...{ edition, selection, onlyCopy, update }} onReview={() => selectPosition(2)}
+            onShop={returnHome} onPaste={() => setIntakeMethod('codes')} />
           {accountButton}
-          <button className="shop-list" onClick={() => goToStep(2)} aria-label={'Minha lista, ' + (contents || 'vazia')}>
+          <button className="shop-list" onClick={() => selectPosition(2)} aria-label={'Minha lista, ' + (contents || 'vazia')}>
             <CollectorIcon name="album" size={24} /><span>Lista</span>{contents && <b>{mobile && count ? count : contents}</b>}
           </button>
         </div>
@@ -489,6 +489,7 @@ function App() {
             onUpdate={update}
             onOpenIntake={() => setIntakeMethod('codes')}
             onOpenSearch={() => paletteRef.current?.open()}
+            onOpenDesk={setDeskPage}
             onReview={() => goToStep(2)}
             resultHeadingRef={resultHeading}
           />

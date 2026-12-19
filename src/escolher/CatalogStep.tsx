@@ -4,7 +4,7 @@ import { buildRows } from './rows';
 import { useProduct, availabilityFor } from './ProductDialog';
 import { memo, useMemo, useRef, type RefObject } from 'react';
 import {
-  ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, List, Minus,
+  ArrowRight, ArrowUp, BookOpen, Trophy, Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, List, Minus,
   Plus, Search, Hash,
 } from 'lucide-react';
 import {
@@ -83,6 +83,7 @@ interface Props {
   onToggle: (sticker: StickerItem) => void;
   onUpdate: (id: string, delta: number) => void;
   onOpenIntake: () => void;
+  onOpenDesk: (page: 'album' | 'kits') => void;
   onOpenSearch: () => void;
   onReview: () => void;
   resultHeadingRef: RefObject<HTMLHeadingElement | null>;
@@ -157,7 +158,7 @@ export function CatalogStep({
   edition, onSelectEdition, collection, onSelectCollection, filters, onFilterChange,
   teamCode, onSelectTeamCode, view, onViewChange,
   selection, contents, ready, storageOk, onToggle, onUpdate, onOpenIntake,
-  onOpenSearch, onReview, resultHeadingRef, mobile, feedback,
+  onOpenSearch, onOpenDesk, onReview, resultHeadingRef, mobile, feedback,
 }: Props) {
   const teams = getSortedTeamsForPicker(edition);
   const sections = getAlbumSectionsForPicker(edition);
@@ -275,7 +276,7 @@ export function CatalogStep({
   }
 
   return (
-    <section id="catalogo" className="singles" aria-labelledby="catalog-heading">
+    <section id="catalogo" data-section={collection} className="singles" aria-labelledby="catalog-heading">
       <div className={'shop-hero' + (countries ? '' : ' compact-hero')}>
         <div className="shop-width shop-cover">
           <div className="shop-art" aria-hidden="true">
@@ -283,7 +284,7 @@ export function CatalogStep({
               <img key={src} src={src} width="352" height="468" alt="" />
             )}
           </div>
-          <div className="shop-kicker"><CollectorIcon name="trophy" size={24} /> Copa do Mundo</div>
+          <div className="shop-kicker"><CollectorIcon name="trophy" size={24} /> Copa do Mundo · {edition}</div>
           <label className="shop-edition-picker">
             <CollectorIcon name="trophy" size={22} /> Copa {edition}
             <ChevronDown size={16} aria-hidden="true" />
@@ -303,6 +304,14 @@ export function CatalogStep({
           </div>
         </div>
       </div>
+      {countries && <div className="collection-shortcuts">
+        <button type="button" aria-haspopup="dialog" onClick={() => onOpenDesk('kits')}>
+          <BookOpen size={19}/> Álbuns e kits <ChevronRight size={15}/>
+        </button>
+        <button type="button" aria-haspopup="dialog" onClick={() => onOpenDesk('album')}>
+          <Trophy size={18}/> Meu Álbum <ChevronRight size={15}/>
+        </button>
+      </div>}
       {!storageOk && <p className="shop-width shop-storage-alert" role="alert">Não foi possível salvar neste navegador. Copie sua lista antes de sair.</p>}
       <div className="shop-filters" ref={bar} data-pinned={pinned}>
         <div className="shop-width shop-filter-inner">
@@ -392,7 +401,10 @@ export function CatalogStep({
               <div className="group-directory-body">
                 {sections.map(sec => (
                   <section key={sec.group} className="group-pool" aria-label={'Grupo ' + sec.group}>
-                    <h3 className="group-pool-title"><span>Grupo {sec.group}</span></h3>
+                    <h3 className="group-pool-title"><span>Grupo {sec.group}</span>
+                      <small>{sec.teams.reduce((n, t) => n + (teamPickedByCode.get(t.code) ?? 0), 0)}/
+                        {sec.teams.reduce((n, t) => n + t.stickers.length, 0)} na lista</small>
+                    </h3>
                     <div className="group-countries">
                       {sec.teams.map(t => {
                         const picked = teamPickedByCode.get(t.code) ?? 0;
@@ -490,6 +502,16 @@ export function CatalogStep({
             </div>
           );
         })()}
+        {!countries && <div className="category-stage">
+          <CategoryArt kind={collection}/>
+          <div><small>Copa {edition} · {chosen}/{results.length} na lista</small>
+            <strong>{collection === 'coca' ? 'Coca-Cola' : collection === 'legends' ? 'Legends' : 'Especiais'}</strong>
+          </div>
+          <span className="category-samples" aria-hidden="true">
+            {edition === '2018' ? <img src={art[0]} alt="" /> :
+              results.slice(0, 4).map(item => <StickerThumb key={item.id} sticker={item} sizes="64px" />)}
+          </span>
+        </div>}
         {specialSeries.length > 1 && (
           <div className="shop-tags" role="group" aria-label="Filtrar tema">
             <button type="button" aria-pressed={!theme} onClick={() => onFilterChange({ specials: '' })}>
@@ -541,6 +563,7 @@ export function CatalogStep({
         )}
         {!results.length && (
           <div className="shop-empty-results" role="status">
+            <Search size={24} aria-hidden="true"/>
             <p>Nenhuma figurinha encontrada com os filtros atuais.</p>
             <button type="button" className="secondary" onClick={() => onFilterChange(initialFilters)}>
               Limpar filtros
@@ -550,7 +573,7 @@ export function CatalogStep({
         {collection === 'legends' && filters.color === 'all' ? (
           <ul id="shop-products" className={'sticker-list catalog-legends as-' + view} aria-label="Legends por jogador">
             {buildRows(results).map(row => row.kind === 'legend' ? (
-              <LegendRow key={row.key} variants={row.variants} selection={selection} update={onUpdate} gallery={mobile && view === 'grid'} />
+              <LegendRow key={row.key} variants={row.variants} selection={selection} update={onUpdate} gallery={view === 'grid'} />
             ) : renderProduct(row.sticker, false))}
           </ul>
         ) : countries && !team ? (

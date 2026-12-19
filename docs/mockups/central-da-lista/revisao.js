@@ -41,7 +41,7 @@ function ticket(){
     <div class="ticket-head field-art"><div><small>MINHA LISTA</small><strong>${count()}</strong><span>${count()===1?'unidade':'unidades'}</span></div>${selectedFan()}</div>
     <div class="ticket-body"><div class="pair"><span>Figurinhas diferentes</span><b>${entries().length}</b></div>
     ${ml?'':`<div class="pair"><span>Valor e disponibilidade</span><b>Sob consulta</b></div>
-    ${btn('go:anexos',icon('Paperclip')+(files.length?files.length+' anexo(s)':'Anexos e observação')+icon('ChevronRight'),'full-row')}`}
+    ${btn('go:anexos',icon('Paperclip')+(files.length?files.length+(files.length===1?' anexo':' anexos'):'Anexos e observação')+icon('ChevronRight'),'full-row')}`}
     ${note&&!ml?`<p class="note">${esc(note)}</p>`:''}
     </div></section>`;
 }
@@ -55,7 +55,7 @@ function reviewView(){
   const body=list.length?(focusMode?`<div id="review-piece">${spotlight(list,reviewIndex,'review')}</div><div class="strip">${list.map(({sticker:s},i)=>btn('piece:'+i,photo(s),'',desc(s),press(i===reviewIndex))).join('')}</div>`:
     `<div class="${dense?'shelf':'lines'}">${list.map(reviewItem).join('')}</div>`):
     `<div class="blank">${icon(count()?'ListChecks':'Paperclip')}<p>${count()?'Sem figurinhas neste filtro.':'Seu pedido está nos anexos ou na observação.'}</p>${count()?btn('filter:all','Ver todas','link'):btn('go:anexos','Conferir anexos','link')}</div>`;
-  const copy=btn('copy',icon('Copy')+'Copiar lista',ml?'primary':'secondary','',disabled(!count()));
+  const copy=btn('copy',icon('Copy')+'Copiar lista',ml?'primary':'secondary','',disabled(!hasList()));
   return heading(titles.revisao,ml?'':btn('go:importar',icon('Plus')+'Importar','link'))+
    `<div class="split review"><section>${count()?tabs:''}${body}</section>
    <aside class="sticky">${ticket()}

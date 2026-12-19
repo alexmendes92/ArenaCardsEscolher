@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { stickersById } from '../src/escolher/catalog';
+import { localCoverFor } from '../src/escolher/coverPhotos';
+import { albumSlots, albumStorageKey, loadAlbum, progressOf, saveAlbum } from '../src/escolher/physical-album';
+import { ALBUM_EDITION_SPECS } from '../src/escolher/albums';
 import { createMetrics } from '../server/metrics';
 import { buildDeliveryPayload, emptyDelivery, fitsDirectBody, formatDirectRequest } from '../src/escolher/delivery';
 import { mergePurchase, parsePurchaseList } from '../src/escolher/purchase-list';
@@ -82,6 +86,23 @@ test('readSelectionState e saveSelection preservam arenacards:meu-album:v1 intac
     assert.equal(saveSelection({}), true);
     assert.deepEqual(readSelectionState().selection, {});
     assert.equal(store.get('arenacards:meu-album:v1'), albumPayload);
+
+    const current = loadAlbum();
+    assert.equal(current.available, true);
+    assert.deepEqual(current.album, JSON.parse(albumPayload));
+    assert.equal(saveAlbum({ edition: '2018', counts: current.album.counts }), true);
+    assert.deepEqual(loadAlbum().album, { edition: '2018', counts: current.album.counts });
+    assert.deepEqual(readSelectionState().selection, {});
+    store.set(albumStorageKey, '{');
+    assert.equal(loadAlbum().available, false);
+    assert.equal(store.get(albumStorageKey), '{');
+
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => { throw new Error('Armazenamento bloqueado'); },
+    });
+    assert.equal(loadAlbum().available, false);
+    assert.equal(saveAlbum(current.album), false);
   } finally {
     if (previousDescriptor) {
       Object.defineProperty(globalThis, 'localStorage', previousDescriptor);
@@ -192,4 +213,35 @@ test('métricas opcionais aceitam apenas um evento conhecido e persistem somente
     metrics.close();
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('Meu Álbum conta só as posições físicas de cada edição e permite desfazer a última colada', () => {
+  for (const edition of ['2018', '2022', '2026'] as const) {
+    const slots = albumSlots(edition);
+    const total = ALBUM_EDITION_SPECS[edition].stickerCount;
+    assert.equal(slots.length, total);
+    assert.equal(new Set(slots.map(item => item.id)).size, total);
+    const counts = Object.fromEntries(slots.slice(1).map(item => [item.id, 1]));
+    counts[slots[1].id] = 3;
+    Object.assign(counts, { '2018-583X': 2, '2026-LM-ouro': 4, '2022-C4': 6, '2026-KIT-COMP': 2 });
+    const incomplete = { pasted: total - 1, missing: 1, duplicates: 2 };
+    assert.deepEqual(progressOf(slots, counts), incomplete);
+    counts[slots[0].id] = 1;
+    assert.deepEqual(progressOf(slots, counts), { pasted: total, missing: 0, duplicates: 2 });
+    delete counts[slots[0].id];
+    assert.deepEqual(progressOf(slots, counts), incomplete);
+  }
+});
+
+test('as fotos de reserva dos destaques existem localmente e correspondem à edição do cromo', () => {
+  const teams = new Set<string>();
+  for (const item of stickersById.values()) {
+    const url = localCoverFor(item);
+    if (!url) continue;
+    assert.equal(item.edition, '2026');
+    assert.equal(url, '/fotos/destaques-2026/' + item.code + '.webp');
+    assert.ok(existsSync(join(import.meta.dirname, '..', 'public', url)), url);
+    if (item.collection === 'teams') teams.add(item.teamCode);
+  }
+  assert.equal(teams.size, ALBUM_EDITION_SPECS['2026'].teamsCount);
 });

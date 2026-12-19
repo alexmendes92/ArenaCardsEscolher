@@ -13,7 +13,6 @@
   for(const [key,titles] of Object.entries(studies)){
     const area=library.find(a=>a.id===key);
     if(!area)continue;
-    area.featured=area.versions.length;
     titles.forEach((title,i)=>{
       const url=`central-da-lista/index.html?tela=${key}&v=${i+1}`;
       area.versions.push({name:'Animado · '+title,phone:url,desktop:url,source:url});

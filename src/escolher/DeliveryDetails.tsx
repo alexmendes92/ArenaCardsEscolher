@@ -1,3 +1,4 @@
+import { DeliveryArt } from './CollectionArt';
 import { isPickup, PICKUP_NAME } from './pickup';
 import { recordUX } from './metrics';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
@@ -86,6 +87,8 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
   const quote = quoteFor(value, quantity);
   const selectedOption = quote?.options.find(option => option.id === value.serviceId);
   const pickup = isPickup(selectedOption);
+  const [requestedShipping, setRequestedShipping] = useState(false);
+  const shipping = !pickup && (requestedShipping || !!selectedOption || value.useAddress || showAddress);
   const addressReady = isCompleteAddress(address);
   const showingConfirmedCard = !pickup && !value.addressIntent && (value.useAddress || addressReady);
   const destinationTitle = pickup
@@ -124,6 +127,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
     activeRequest.current = null;
     controller?.abort();
     autoFilledFromViaCep.current = false;
+    setRequestedShipping(false);
     setBusy(false);
     setCepError('');
     setStatus('');
@@ -138,6 +142,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
     controller?.abort();
     const shouldResetAutoFilled = autoFilledFromViaCep.current && digits(address.cep).length === 8;
     if (shouldResetAutoFilled) autoFilledFromViaCep.current = false;
+    setRequestedShipping(true);
     setBusy(false);
     setCepError('');
     setStatus('');
@@ -262,6 +267,40 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
         <p className="review-note">Consulte as opções pelo CEP. O atendimento confirma o frete ou combina a retirada em São Paulo/SP.</p>
       </header>
 
+      <div className="delivery-choices" role="group" aria-label="Preferência de entrega">
+        <button type="button" aria-pressed={!pickup && !shipping}
+          onClick={() => {
+            setRequestedShipping(false);
+            setStatus('');
+            setValue(previous => ({ ...previous, serviceId: '', useAddress: false, addressIntent: 'omit' }));
+            setTriedAddress(false);
+          }}>
+          <DeliveryArt kind="later" /><b>Combinar</b><small>Sem endereço</small>
+        </button>
+        <button type="button" aria-pressed={shipping}
+          onClick={() => {
+            setRequestedShipping(true);
+            if (pickup) setValue(previous => ({ ...previous, serviceId: '' }));
+            setStatus('');
+            zipInput.current?.focus();
+          }}>
+          <DeliveryArt kind="ship" /><b>Receber</b><small>Consultar CEP</small>
+        </button>
+        <button type="button" aria-pressed={pickup} onClick={() => {
+          const option = quote?.options.find(isPickup);
+          if (option) {
+            setRequestedShipping(false);
+            setStatus('');
+            recordUX('pickup');
+            setValue(previous => ({ ...previous, serviceId: option.id, useAddress: false, addressIntent: 'omit' }));
+          } else {
+            setStatus(quote ? 'Retirada não disponível para este CEP. Consulte outro CEP ou combine no atendimento.' : 'Informe o CEP e calcule o prazo para consultar a retirada.');
+            zipInput.current?.focus();
+          }
+        }}>
+          <DeliveryArt kind="pickup" /><b>Retirar</b><small>São Paulo/SP</small>
+        </button>
+      </div>
       {!showingConfirmedCard && (
         <div className={'delivery-destination-tag' + (pickup || Boolean(selectedOption) ? ' is-active' : '')}>
           <MapPin size={18} aria-hidden="true" />
@@ -299,6 +338,7 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
                 <input type="radio" name="delivery-option" value={option.id} checked={value.serviceId === option.id}
                   onChange={() => {
                     const collect = isPickup(option);
+                    setRequestedShipping(!collect);
                     if (collect) recordUX('pickup');
                     setValue(previous => ({
                       ...previous, serviceId: option.id,

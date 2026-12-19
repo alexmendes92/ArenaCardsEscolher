@@ -4,6 +4,16 @@ const studio=$('#workspace'),rail=$('#rail'),dialog=$('dialog');
 const narrow=matchMedia('(max-width:760px)');
 const onlyML=new URLSearchParams(location.search).getAll('canal').some(x=>x.trim().toLowerCase()==='ml');
 const areas=onlyML?library.filter(a=>a.id==='ml'):library;
+// Números públicos da galeria (começam em 1). Links com versão explícita continuam prioritários.
+const referencias={
+  'boas-vindas':5, principal:1, paises:6, regulares:5, especiais:3, legends:7, coca:1, detalhes:4,
+  busca:1, kits:1, importar:9, anexos:4, revisao:8, entrega:7, cotacao:2, protocolo:2,
+  conta:3, acesso:2, album:4, ml:10, ajuda:8, estados:4, admin:3
+};
+for(const area of areas){
+  const preferred=referencias[area.id]-1;
+  if(area.versions[preferred])area.featured=preferred;
+}
 const num=n=>String(n).padStart(2,'0');
 const label=n=>n===1?'1 versão':`${n} versões`;
 const modes={compare:['Columns2','Comparar'],phone:['Smartphone','Mobile'],desktop:['Monitor','Desktop'],ab:['ArrowLeftRight','A/B']};
@@ -23,7 +33,7 @@ function removePane(pane){
 }
 const idOf=k=>k==='b'?other:version;
 const deviceOf=k=>k==='a'||k==='b'?abDevice:k;
-const optionList=n=>item.versions.map((v,i)=>`<option value="${i}" ${i===n?'selected':''}>${num(i+1)} · ${v.name}</option>`).join('');
+const optionList=n=>item.versions.map((v,i)=>`<option value="${i}" ${i===n?'selected':''}>${i===item.featured?'★ ':''}${num(i+1)} · ${v.name}</option>`).join('');
 function versionPicker(n,id,caption){
   return `<label class="picker" title="${item.versions[n].name}">
     <select id="${id}" aria-label="${caption}">${optionList(n)}</select>${icons.ChevronDown}</label>`;
@@ -47,7 +57,7 @@ function path(a,v=0,m=mode,b=0){
   const suffix=m==='ab'?`/${b+1}/${abDevice}`:'';
   return '#'+a.id+'/'+(v+1)+'/'+m+suffix;
 }
-function select(a,v=0,m=mode,b=(v+1)%a.versions.length){
+function select(a,v=a.featured??0,m=mode,b=(v+1)%a.versions.length){
   if(m==='ab'&&a.versions.length<2)m='compare';
   const hash=path(a,v,m,b);
   if(hash!==location.hash)location.hash=hash;
@@ -59,7 +69,7 @@ function route(){
   item=areas.find(a=>a.id===slug)||areas[0];
   index=areas.indexOf(item);
   const valid=n=>Number.isInteger(n)&&n>=0&&n<item.versions.length;
-  version=valid(Number(v)-1)?Number(v)-1:0;
+  version=valid(Number(v)-1)?Number(v)-1:(item.featured??0);
   other=valid(Number(b)-1)&&Number(b)-1!==version?Number(b)-1:(version+1)%item.versions.length;
   mode=Object.hasOwn(modes,m)?m:narrow.matches?'phone':'compare';
   if(mode==='ab'&&item.versions.length===1)mode='compare';
@@ -99,7 +109,7 @@ function update(){
   const active=item.versions[version],many=item.versions.length>1,ab=mode==='ab';
   bar.innerHTML=ab?`<span>${icons.Layers} Duas versões independentes</span>
     <button data-action="change-device">${icons[abDevice==='phone'?'Monitor':'Smartphone']} ${abDevice==='phone'?'Ver no desktop':'Ver no celular'}</button>`:
-    `<div class="variant">${many?`<span>Versão</span>${versionPicker(version,'version','Escolher versão')}
+    `<div class="variant">${many?`<span>${version!==item.featured?'<button data-action="chosen">Ver escolha</button>':'Referência do site'}</span>${versionPicker(version,'version','Escolher versão')}
     ${tool('back-version','ChevronLeft','Versão anterior')}${tool('next-version','ChevronRight','Próxima versão')}`:`${icons.Layers}<b>${active.name}</b>`}</div>
     <a target="_blank" rel="noopener" href="${active.source}">Abrir estudo original ${icons.ArrowUpRight}</a>`;
   const wanted=ab?['a','b']:mode==='compare'?['desktop','phone']:[mode];
@@ -194,7 +204,7 @@ function results(q){
       if(normalize(a.title+' '+v.name).includes(term))found.push({i,a,n});
     });
   });
-  $('#matches').innerHTML=found.map(({i,a,n})=>`<button data-area="${i}" data-version="${Math.max(n,0)}">${icons[a.icon]}
+  $('#matches').innerHTML=found.map(({i,a,n})=>`<button data-area="${i}" data-version="${n<0?(a.featured??0):n}">${icons[a.icon]}
     <span>${a.title}<small>${n<0?label(a.versions.length):a.versions[n].name}</small></span>${icons.ArrowRight}</button>`).join('')||
     '<p>Nenhuma área ou versão encontrada. Tente outro nome.</p>';
 }
@@ -230,10 +240,11 @@ document.addEventListener('click',e=>{
   }
   if(!el)return;
   const d=el.dataset;
-  if(d.area!==undefined)return select(areas[+d.area],Number(d.version)||0);
+  if(d.area!==undefined)return select(areas[+d.area],d.version===undefined?undefined:Number(d.version));
   if(d.mode)return select(item,version,d.mode,other);
   const pane=el.closest('.pane');
   switch(d.action||el.id){
+    case 'chosen':return select(item,item.featured);
     case 'menu':return menu();
     case 'find':return search();
     case 'help':return help();

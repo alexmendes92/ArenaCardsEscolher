@@ -27,7 +27,7 @@ function mediaView(){
   const tabs=['documents','audio'].map((m,i)=>btn('method:'+m,icon(i?'Mic':'Image')+(i?'Áudio':'Foto ou PDF'),'','',press(m===method)+' '+disabled(!!started))).join('');
   const docs=`${folder()}<h2>Foto da lista ou PDF</h2><p>Deixe a Copa e os códigos visíveis.</p>
     ${btn('pick:documents',icon('Upload')+'Escolher arquivos','primary')}${btn('example-file','Usar exemplo','text')}`;
-  const inbox=`<div class="inbox">${icon('Inbox')}<h2>Solte os arquivos aqui</h2>
+  const inbox=`<div class="inbox">${fan()}<h2>Solte os arquivos aqui</h2>
     <p>Fotos, PDF ou áudio</p><div>${btn('pick:all',icon('Plus')+'Anexar','primary')}${btn('method:audio',icon('Mic')+'Gravar','secondary')}</div></div>`;
   return heading()+`<div class="split media"><section>${!dense?`<div class="switch">${tabs}</div>`:''}
   <div id="drop" class="${dense&&!voice()?'plain':'field-art'}">${voice()?audioPanel():dense?inbox:docs}</div>
@@ -37,7 +37,7 @@ function mediaView(){
   <aside><div class="pair"><h2>Na sua lista</h2><b class="pill">${files.length} / 8</b></div>
     <div class="files">${files.length?files.map(fileRow).join(''):`<div class="blank">${icon('Paperclip')}Nenhum arquivo adicionado.</div>`}</div>
     <label class="note-label" for="memo">Observação <small>Opcional</small></label>
-    <textarea maxlength="1000" id="memo" placeholder="Ex.: preciso de duas de cada.">${esc(note)}</textarea>
+    <textarea maxlength="2000" id="memo" placeholder="Ex.: preciso de duas de cada.">${esc(note)}</textarea>
     <p class="fine">${icon('ShieldCheck')}Os arquivos ficam só nesta aba. Envie cada um à parte no atendimento.</p>
     <div class="dock">${btn('go:revisao','Revisar lista'+icon('ArrowRight'),'primary')}</div>
   </aside></div>`;

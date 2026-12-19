@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ImageOff, Shield, Shirt, Trophy, Users } from 'lucide-react';
+import { localCoverFor } from './coverPhotos';
 import type { PickerSticker as StickerItem } from './catalog';
 import {
   isPhotoUrlFailed,
@@ -37,7 +38,7 @@ const PhotoImage = memo(function PhotoImage({
     ? photo?.grid ?? (sticker.edition === '2022' ? photo?.original : undefined)
     : undefined;
   const preview = large ?? photo?.thumbnail;
-  const fallback = large ? photo?.thumbnail : photo?.original;
+  const fallback = localCoverFor(sticker) ?? (large ? photo?.thumbnail : photo?.original);
   const [failed, setFailed] = useState(() => preview && isPhotoUrlFailed(preview) ? preview : '');
   const imgRef = useRef<HTMLImageElement>(null);
 

@@ -11,9 +11,9 @@
 .proof h2{font-size:26px}
 #matches>.pair{margin-bottom:16px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tile,.cell{display:flex;flex-direction:column;align-items:center;border:var(--thin);background:var(--paper);border-radius:18px;text-align:center;position:relative;overflow:hidden;min-width:0}
+.tile,.cell{isolation:isolate;display:flex;flex-direction:column;align-items:center;border:var(--thin);background:var(--paper);border-radius:18px;text-align:center;position:relative;overflow:hidden;min-width:0}
 .tile{padding:16px 6px 13px}
-.tile::before,.cell::before{content:"";position:absolute;inset:0 0 40%;background:linear-gradient(#e4ebdb,#fdfcf8);pointer-events:none}
+.tile::before,.cell::before{content:"";position:absolute;z-index:-1;inset:0 0 40%;background:linear-gradient(#e4ebdb,#fdfcf8);pointer-events:none}
 .tile .card{width:clamp(76px,6vw,93px)}
 .tile>div{width:100%;margin-top:12px}
 .tile strong{font:700 17px var(--display)}
@@ -140,7 +140,8 @@
   .editor .pair:first-child label[for]{font-size:19px}
   #codes{min-height:100px;height:100px;line-height:33px;font-size:16px;padding:10px 12px;background:repeating-linear-gradient(transparent 0 32px,#dfe6d9 32px 33px) 0 10px,var(--paper);margin:8px 0 2px}
   .year select{font-size:14px}
-  .import{gap:7px}
+  .import{gap:14px}
+  .import #help{display:none}
   .import .fine{font-size:12px;margin:10px 0}
   .proof h2{font-size:22px}
   #matches>.pair{margin-bottom:10px}
@@ -202,3 +203,5 @@
   .editor{padding-inline:12px}
   .year select{padding-left:9px}
 }
+
+.inbox .fan{width:146px;margin:0 auto 10px}

@@ -467,6 +467,16 @@ export function PricesAdminApp() {
               }}>{publishing ? 'Publicando…' : 'Publicar novamente'}</button>
           </section>
         )}
+        {overview && <section className="admin-coverage" aria-label="Cobertura de preços">
+          <div><small>Catálogo · versão {overview.settings.catalogVersion}</small>
+            <h1>{formatInt(overview.totals.pricedItems)} de {formatInt(overview.totals.totalItems)} itens com preço</h1>
+          </div>
+          <div>
+            <label htmlFor="price-coverage">Cobertura do catálogo <b>{overview.totals.totalItems
+              ? Math.round(100 * overview.totals.pricedItems / overview.totals.totalItems) + '%' : '—'}</b></label>
+            <progress id="price-coverage" max={overview.totals.totalItems || 1} value={overview.totals.pricedItems} />
+          </div>
+        </section>}
         <section className="admin-kpis" aria-label="Resumo do catálogo" aria-busy={!overview}>
           {overview
             ? kpis.map((kpi) => (
@@ -794,6 +804,11 @@ export function PricesAdminApp() {
 
                 {csvPlan && (
                   <div className="admin-plan">
+                    <div className="admin-proof" data-errors={csvPlan.errors.length > 0} role="status">
+                      <strong>{csvPlan.errors.length ? 'Corrija o CSV antes de aplicar' :
+                        csvPlan.changesCount ? 'Prévia para conferência' : 'Nenhuma alteração encontrada'}</strong>
+                      <span>Simulação · Nenhum preço foi alterado.</span>
+                    </div>
                     <dl className="admin-plan-stats">
                       <div><dt>Linhas</dt><dd>{formatInt(csvPlan.totalRows)}</dd></div>
                       <div className="is-change"><dt>Alterações</dt><dd>{formatInt(csvPlan.changesCount)}</dd></div>

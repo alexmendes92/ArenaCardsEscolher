@@ -23,6 +23,7 @@ function action(key){
     case 'keep':
       if(omitted.has(arg))omitted.delete(arg);else omitted.add(arg);
       paintImport(false);refocus(key);return;
+    case 'tips':return pop('Como importar', '<p>Separe os códigos por espaço, vírgula ou linha. Use x2 para duas unidades e escreva “Copa 2022:” em uma nova linha para mudar de edição.</p>');
     case 'fix':{
       const token=parse().unrecognized[0],input=$('#codes');
       beforeModal='';dimiss();input.focus();
@@ -91,7 +92,7 @@ modal.addEventListener('close',()=>{
 });
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='codes'&&!e.isComposing)changeDraft(el.value);
+  if(el.id==='codes'&&!e.isComposing){main.classList.remove('enter');changeDraft(el.value)}
   if(el.id==='memo')note=el.value;
   if(el.dataset.field)editField(el);
 });

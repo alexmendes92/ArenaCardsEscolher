@@ -1,8 +1,18 @@
-import type { Edition } from './catalog';
+import type { Edition, PickerSticker } from './catalog';
 import type { CatalogFilters, ShopCollection } from './shopping';
 
 // Um destaque por seleção, com trios temáticos nas páginas especiais.
 const featuredNumbers: Readonly<Record<string, number>> = { ARG: 17, ESP: 15, FRA: 20, POR: 15 };
+
+const leadCode = (team: string) => team + (featuredNumbers[team] ?? 14);
+const coverUrl = (code: string) => '/fotos/destaques-2026/' + code + '.webp';
+
+// As fotos dos destaques também estão disponíveis localmente se a CDN falhar.
+export function localCoverFor({ edition, collection, teamCode, code }: PickerSticker) {
+  if (edition !== '2026') return;
+  if ((collection === 'teams' && code === leadCode(teamCode)) ||
+      ['ARG1', 'BRA1', 'BRA19', 'FWC8'].includes(code)) return coverUrl(code);
+}
 
 export function coverPhotos(
   edition: Exclude<Edition, '2018'>,
@@ -31,10 +41,10 @@ export function coverPhotos(
     return codes.map(code => '/fotos/2022-' + code + '.webp');
   }
 
-  const lead = team + (featuredNumbers[team] ?? 14);
+  const lead = leadCode(team);
   const codes = collection === 'specials' ? ['ARG1', 'FWC8', 'BRA1']
     : collection === 'coca' ? ['ESP15', 'FWC_H1', 'BRA19']
     : team === 'BRA' ? ['ARG17', lead, 'POR15']
     : [team === 'ESP' ? 'ARG17' : 'ESP15', lead, team === 'FRA' ? 'POR15' : 'FRA20'];
-  return codes.map(code => '/fotos/destaques-2026/' + code + '.webp');
+  return codes.map(coverUrl);
 }

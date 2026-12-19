@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, LogOut, MapPin, Plus, X } from 'lucide-react';
+import { ArrowLeft, LogOut, MapPin, Plus, X, KeyRound, ShieldCheck } from 'lucide-react';
 import { digits, emptyAddress, formatCep, formatPhone, type Address } from './delivery';
 import './account.css';
 
@@ -189,6 +189,12 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
         </button>
       </div>
       <fieldset disabled={busy} className="account-body">
+        {!draft && profile !== undefined && <div className="access-pass">
+          <div><small>{profile ? 'Minha conta' : 'Acesso opcional'}</small>
+            <strong>{profile ? 'Carteira de endereços' : hasCode ? '2 · Confirme o código' : '1 · Solicite seu código'}</strong>
+          </div>
+          {profile ? <MapPin/> : hasCode ? <KeyRound/> : <ShieldCheck/>}
+        </div>}
         {profile === undefined &&
           (busy ? (
             <p aria-busy="true">Consultando sua sessão…</p>

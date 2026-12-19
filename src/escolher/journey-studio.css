@@ -1,0 +1,140 @@
+/* Da importação à via de confirmação. */
+.intake-dialog #pasted-list {
+  background:repeating-linear-gradient(transparent 0 24px,#e4e7dc 24px 25px) 0 7px / 100% 25px,var(--paper);
+  border:1.5px solid var(--forest); line-height:25px; padding:7px 13px; min-height:94px; margin:0;
+}
+.intake-dialog .intake-preview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr)); gap:8px; margin-top:9px; padding:3px; max-height:255px }
+.chips.intake-preview li { display:block; padding:0; background:none; border:0; min-width:0 }
+.chips.intake-preview button {
+  padding:8px; display:flex; align-items:center; gap:8px; position:relative; width:100%; height:100%; min-height:72px;
+  background:var(--paper); border:1px solid var(--line); text-align:left; color:var(--muted); border-radius:12px;
+}
+.chips.intake-preview button[aria-pressed=true] { border-color:var(--forest); color:var(--forest) }
+.chips.intake-preview button[aria-pressed=false] .sticker-photo { opacity:.45 }
+.chips.intake-preview button > svg { flex:none; margin-left:auto }
+.chips.intake-preview .sticker-photo { width:48px; height:64px; flex:none }
+.intake-preview .preview-info { display:grid; font:500 12px/1.35 var(--ac-font-sans); gap:3px; overflow-wrap:anywhere }
+.intake-preview .preview-info b { font:700 16px/1.1 var(--ac-font-display) }
+.intake-preview .preview-info small { font-size:11px }
+.codes-source { display:grid; gap:10px; min-width:0; align-content:start }
+.codes-pad { border-radius:16px; background:var(--forest); padding:0 12px 12px }
+.intake-dialog .codes-pad .codes-heading label { color:white }
+.intake-dialog .codes-pad .codes-heading button { color:var(--lime); padding:0 2px }
+.codes-pad .codes-heading button:focus-visible, .codes-pad #pasted-list:focus-visible { outline:2px solid var(--lime); outline-offset:2px }
+.preview-empty, .preview-title { display:none }
+.intake-dialog .codes-workspace .paste-help { font-size:13px; line-height:1.45; color:var(--muted) }
+@media (min-width:980px) {
+  .sheet.intake-dialog:has(.codes-workspace) { width:min(1100px,94vw) }
+  .intake-dialog .codes-workspace {
+    grid-template-columns:minmax(0,4fr) minmax(0,5fr); column-gap:24px; align-items:start; padding-block:20px 12px;
+  }
+  .codes-source { grid-row:span 2; gap:16px }
+  .codes-pad { padding:4px 16px 16px }
+  .intake-dialog .codes-pad #pasted-list { height:190px }
+  .preview-empty {
+    display:grid; justify-items:center; align-content:center; align-self:stretch; gap:16px; min-height:278px;
+    color:var(--forest); background:var(--bg); padding:24px; border:1px dashed var(--line); border-radius:16px; text-align:center;
+  }
+  .preview-empty .desk-fan { width:155px }
+  .preview-empty span:last-child { max-width:36ch; font-size:14px; line-height:1.55 }
+  .preview-title, .preview-empty strong { display:block; font:700 22px/1.15 var(--ac-font-display) }
+  .preview-title { margin:2px 0 10px }
+  .codes-workspace .intake-actions { grid-column:2; align-self:end }
+  .intake-dialog .codes-workspace .intake-preview { max-height:330px }
+  .codes-workspace .intake-preview button { flex-direction:column; align-items:start; gap:5px }
+  .codes-workspace .intake-preview button > svg { position:absolute; top:10px; right:10px }
+  .codes-workspace .intake-preview .sticker-photo { width:52px; height:70px }
+}
+@media (max-width:540px) {
+  .intake-dialog:has(.codes-workspace) .sheet-head p { display:none }
+  .intake-dialog .codes-workspace { gap:10px; padding-top:10px }
+  .intake-dialog .codes-workspace .intake-edition legend { margin-bottom:6px }
+  .intake-dialog .codes-pad #pasted-list { min-height:68px; height:68px }
+  .intake-dialog .codes-workspace .paste-help { font-size:12px }
+  .intake-dialog .codes-workspace .import-status { padding:8px }
+  .intake-dialog .codes-workspace .intake-actions:has(> :nth-child(2):last-child) > button {
+    flex:1 1 0; padding-inline:9px; font-size:13px; text-wrap:balance;
+  }
+}
+.intake-dialog .file-intake .file-drop {
+  position:relative; gap:12px; padding:18px; border:1px solid var(--forest); color:white; border-radius:18px;
+  background:radial-gradient(ellipse at 75% 10%,#245c42,transparent 75%),var(--forest);
+}
+.intake-dialog .file-drop[data-dragging=true] { outline:3px dashed var(--lime); outline-offset:-6px }
+.intake-dialog .file-drop small { color:#dce9e2; font-size:13px }
+.file-drop .pick-file { display:flex; justify-content:center; min-height:46px; background:var(--lime); color:var(--forest); align-items:center; gap:7px; padding:8px 14px; border-radius:12px; font-size:14px; font-weight:700 }
+.file-drop .file-quota-badge { background:#ffffff21; color:white; border:none }
+.attachment-folder { position:relative; display:block; width:164px; height:126px; pointer-events:none }
+.attachment-folder::before, .folder-flap { content:""; position:absolute; inset:27% 12% 5%; background:#cb8325; border-radius:9px; transform:rotate(-5deg); box-shadow:0 10px 12px #02190e5e }
+.folder-paper { width:53%; position:absolute; left:12%; top:1%; color:var(--forest); padding:8px 9px 24px; font:700 12px/1.55 var(--ac-font-display); background:var(--paper); transform:rotate(-12deg); text-align:left }
+.attachment-folder .desk-fan { width:80%; position:absolute; left:23%; top:13%; transform:rotate(12deg) }
+.folder-flap { z-index:2; display:grid; place-items:center; inset:48% 10% 2%; transform:rotate(-5deg) skewX(-8deg); background:linear-gradient(150deg,#ffe58a,#e89b34); box-shadow:inset 0 2px #fff1b7,0 -4px 10px #6d3f162c; color:#61440f }
+.voice-wave { min-height:68px; display:flex; align-items:center; justify-content:center; gap:4px; background:var(--forest); border-radius:14px; width:100%; grid-column:1/-1 }
+.voice-wave i { width:4px; border-radius:5px; background:var(--lime) }
+.audio-recorder .audio-recording-panel { flex-wrap:wrap }
+.review-shell .review-filter-bar { flex-wrap:wrap; gap:6px }
+.review-shell .review-filter-bar button { min-height:44px }
+.copy-ticket { display:grid; gap:6px; padding:17px 20px; margin-bottom:12px }
+.copy-ticket strong { font:700 20px var(--ac-font-display); color:var(--lime) }
+.copy-ticket span { display:block; font-weight:600; font-size:14px }
+.delivery-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-block:12px }
+.delivery-choices button { padding:10px 4px; display:grid; justify-items:center; gap:4px; min-width:0; align-content:start;
+  border:1px solid var(--line); border-radius:15px; color:var(--forest); background:var(--paper) }
+.delivery-choices button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--forest); background:var(--ac-feedback-success-bg); border-color:var(--forest) }
+.delivery-choices b { font:700 17px var(--ac-font-display) }
+.delivery-choices small { color:var(--muted); font-size:12px; line-height:1.25 }
+.delivery-art, .delivery-choices .combine-icon { width:94px; max-width:100%; height:66px; object-fit:contain }
+.delivery-choices svg.combine-icon { color:var(--forest); fill:var(--lime); padding:10px; transform:rotate(7deg) }
+.quote-envelope { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; gap:8px; background:var(--forest); color:white; border-radius:16px }
+.quote-envelope small, .receipt-title { font-weight:700; color:var(--lime); font-size:12px; letter-spacing:.06em; text-transform:uppercase }
+.quote-envelope strong { display:block; font:700 20px var(--ac-font-display); margin:5px 0 }
+.quote-envelope .combine-icon { width:42px; height:42px; color:var(--lime); flex:none }
+.confirmation-card .confirmation-head { background:radial-gradient(ellipse at 50% 0,#206348,var(--forest)); color:white; border-bottom:2px dashed #e1cc92 }
+.confirmation-card .confirmation-head h2, .confirmation-card .confirmation-head p { color:white }
+.confirmation-card .receipt-title { display:block; margin:0 0 10px }
+.confirmation-card .confirmation-head > svg { color:var(--lime) }
+.confirmation-head .protocol-row { padding:10px 0; border-block:1px dashed #ffffff66 }
+.account-body .access-pass { padding:16px; margin-bottom:14px; gap:10px; color:white }
+.access-pass strong { font-size:22px }
+.access-pass > svg { width:36px; height:36px; color:var(--lime); flex:none }
+.account-dialog .account-location { border-radius:15px }
+.account-dialog .account-location.is-legacy { border-style:dashed }
+@media (min-width:761px) {
+  .sheet.intake-dialog { width:min(760px,94vw) }
+  .intake-dialog .sheet-content { padding-inline:24px }
+  .intake-dialog .intake-preview { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .intake-dialog .file-intake .file-drop { padding:24px; gap:15px }
+  .intake-dialog .attachment-folder { width:192px; height:145px }
+  .review-shell .review-card { overflow:hidden; border-radius:18px }
+}
+@media (max-width:540px) {
+  .intake-dialog .file-intake .file-drop { padding:14px; gap:10px }
+  .intake-dialog .intake-preview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:300px }
+  .chips.intake-preview button { align-items:start; flex-direction:column; padding:9px }
+  .chips.intake-preview button > svg { position:absolute; top:10px; right:8px }
+  .chips.intake-preview .sticker-photo { width:42px; height:56px }
+  .delivery-choices { gap:6px }
+  .delivery-choices .delivery-art, .delivery-choices svg.combine-icon { height:48px }
+  .delivery-choices b { font-size:14px }
+  .delivery-choices small { font-size:11px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes ac-reveal { from { transform:translateY(7px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+  @keyframes ac-crescendo { from { transform:scaleY(.32) } to { transform:scaleY(1) } }
+  @keyframes ac-stamp { from { transform:rotate(-8deg) scale(.75); opacity:0 } to { transform:rotate(0) scale(1); opacity:1 } }
+  .desk-body, .search-showcase, .exact-preview, .intake-dialog .import-status, .intake-dialog .sheet-content,
+  .attachment-folder, .access-pass, .quote-envelope, .category-stage, .product-preview[data-zoom=true] .photo-frame {
+    animation:ac-reveal 180ms ease-out both;
+  }
+  .desk-hero > img, .delivery-choices button[aria-pressed=true] .delivery-art,
+  .intake-preview button[aria-pressed=true] > svg, .album-slot[aria-pressed=true] svg { animation:ac-reveal 160ms ease-out }
+  .confirmation-card .confirmation-head > svg { animation:ac-stamp 360ms ease-out }
+  .audio-recording-panel[aria-busy="true"] .voice-wave i { animation:ac-crescendo 180ms ease-in-out infinite alternate }
+  .voice-wave i:nth-child(3n+1) { animation-delay:-110ms }
+  .voice-wave i:nth-child(3n+2) { animation-delay:-65ms }
+  .delivery-choices button, .desk-options button, .product-lens, .desk-links button, .desk-guide summary svg { transition:transform 140ms ease-out }
+  :is(.delivery-choices,.desk-options,.desk-links) button:active, .product-lens:active { transform:scale(.97) }
+  @media (hover:hover) {
+    .delivery-choices button:hover, .desk-links button:hover { transform:translateY(-2px) }
+  }
+}

@@ -1,3 +1,4 @@
+import { DeliveryArt } from './CollectionArt';
 import { PICKUP_ID } from './pickup';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
@@ -476,6 +477,13 @@ export function SendStep({
       ) : (
         <div className="send-stack">
           <aside className="send-support" aria-label="Informações da cotação">
+            {!onlyCopy && <div className="quote-envelope">
+              <div><small>Cotação · {mixedEditions ? 'Várias Copas' : 'Copa ' + primaryEdition}</small>
+                <strong>{deliveryPayload?.serviceId === PICKUP_ID ? 'Retirada em São Paulo' :
+                  deliveryPayload?.serviceName || (delivery.useAddress ? 'Envio a combinar' : 'Entrega a combinar')}</strong>
+              </div>
+              <DeliveryArt kind={deliveryPayload?.serviceId === PICKUP_ID ? 'pickup' : delivery.useAddress || deliveryPayload?.serviceId ? 'ship' : 'later'}/>
+            </div>}
             {entries.length > 0 && <details className="quote-items" open={initiallyExpanded}>
               <summary>
                 <ListChecks size={21} aria-hidden="true" />
@@ -566,7 +574,7 @@ export function SendStep({
                       {submitError && (
                         <div ref={errorBannerRef} tabIndex={-1} className="send-error-banner" role="alert">
                           <AlertCircle size={18} aria-hidden="true" />
-                          <span>{submitError}</span>
+                          <div><strong>Sua lista continua disponível.</strong><br />{submitError}</div>
                         </div>
                       )}
 

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CheckCircle2, Plus, Upload, X } from 'lucide-react';
+import { FolderArt, StickerFan } from './CollectionArt';
 import { AudioRecorder } from './AudioRecorder';
 import { ALBUM_EDITION_SPECS } from './albums';
 import { editions, type Edition } from './catalog';
@@ -18,14 +19,25 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
   const inputId = useId();
   const documents = type === 'documents';
   const totalCount = existing.length + pending.length;
+  const [dragging, setDragging] = useState(false);
+  function receive(incoming: File[]) {
+    const result = filterAttachments(incoming, [...existing, ...pending], type);
+    setErrors(result.rejected);
+    setPending(current => [...current, ...result.files]);
+  }
   return (
     <div className="sheet-content file-intake">
-      <label className="file-drop" htmlFor={inputId}>
+      <label className="file-drop" htmlFor={inputId} data-dragging={dragging}
+        onDragOver={event => { event.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={event => { event.preventDefault(); setDragging(false); receive(Array.from(event.dataTransfer.files)); }}>
         <span className="file-quota-badge">{totalCount}/{maxFiles} arquivos</span>
-        <Upload size={20} aria-hidden="true" />
-        <span>{documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}</span>
+        {documents && <FolderArt />}
+        <span className="pick-file"><Upload size={18} aria-hidden="true" />
+          {documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}
+        </span>
         <small>
-          {documents ? 'Deixe o ano da Copa e os códigos bem visíveis. ' : ''}
+          {documents ? 'Ou arraste aqui. Deixe o ano e os códigos bem visíveis. ' : ''}
           Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total. Ficam só nesta aba até recarregar ou fechar.
         </small>
       </label>
@@ -36,12 +48,7 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
         multiple={documents}
         accept={documents ? 'image/*,application/pdf,.pdf' : 'audio/*,.m4a,.weba'}
         onChange={(event) => {
-          const incoming = Array.from(event.currentTarget.files ?? []);
-          setPending((current) => {
-            const result = filterAttachments(incoming, [...existing, ...current], type);
-            setErrors(result.rejected);
-            return [...current, ...result.files];
-          });
+          receive(Array.from(event.currentTarget.files ?? []));
           event.currentTarget.value = '';
         }}
       />
@@ -84,9 +91,11 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
   const [parsed, setParsed] = useState<ReturnType<typeof parsePurchaseList> | null>(
     () => rawList.trim() ? parse(rawList, edition) : null,
   );
-  const units = parsed?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const included = parsed?.items.filter(item => !excluded.has(item.sticker.id)) ?? [];
+  const units = included.reduce((sum, item) => sum + item.quantity, 0);
   const parsedByEdition = parsed ? editions.flatMap((year) => {
-    const editionItems = parsed.items.filter((item) => item.sticker.edition === year);
+    const editionItems = included.filter((item) => item.sticker.edition === year);
     if (!editionItems.length) return [];
     const editionUnits = editionItems.reduce((sum, item) => sum + item.quantity, 0);
     return [{ year, codes: editionItems.length, units: editionUnits }];
@@ -150,6 +159,7 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
   }
 
   function changeCodesEdition(nextEdition: Edition) {
+    setExcluded(new Set());
     setCodesEdition(nextEdition);
     if (parsed && rawList.trim()) {
       setParsed(parse(rawList, nextEdition));
@@ -182,61 +192,71 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
         <p className="media-warning">Arquivos ficam nesta aba. Não há leitura automática. Você vai compartilhá-los na conversa com o atendimento.</p>}
 
       {method === 'codes' && (
-        <form className="sheet-content" onSubmit={(event) => { event.preventDefault(); setParsed(parse(rawList, codesEdition)); }}>
-          <fieldset className="intake-edition">
-            <legend>De qual Copa são os códigos?</legend>
-            <div className="intake-edition-options">
-              {editions.map((year) => (
-                <label key={year} className="intake-edition-pill">
-                  <input
-                    type="radio"
-                    name="intake-edition"
-                    value={year}
-                    checked={codesEdition === year}
-                    onChange={() => changeCodesEdition(year)}
-                  />
-                  <img width="30" height="38" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />
-                  <span>Copa {year}</span>
-                </label>
-              ))}
+        <form className="sheet-content codes-workspace" onSubmit={(event) => { event.preventDefault(); setParsed(parse(rawList, codesEdition)); }}>
+          <div className="codes-source">
+            <fieldset className="intake-edition">
+              <legend>De qual Copa são os códigos?</legend>
+              <div className="intake-edition-options">
+                {editions.map((year) => (
+                  <label key={year} className="intake-edition-pill">
+                    <input
+                      type="radio"
+                      name="intake-edition"
+                      value={year}
+                      checked={codesEdition === year}
+                      onChange={() => changeCodesEdition(year)}
+                    />
+                    <img width="30" height="38" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />
+                    <span>Copa {year}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="codes-pad">
+              <div className="codes-heading">
+                <label htmlFor="pasted-list">Códigos · Copa {codesEdition}</label>
+                {rawList ? <button type="button" onClick={() => {
+                  setCleared(rawList);
+                  setExcluded(new Set());
+                  onRawList('');
+                  setParsed(null);
+                  document.getElementById('pasted-list')?.focus();
+                }}>Limpar campo</button> : cleared && <button type="button" onClick={() => {
+                  onRawList(cleared);
+                  setParsed(parse(cleared, codesEdition));
+                  setCleared('');
+                }}>Desfazer limpeza</button>}
+              </div>
+              <textarea id="pasted-list" aria-describedby="paste-help" rows={3} spellCheck={false} value={rawList}
+                placeholder="Cole os códigos aqui"
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setCleared('');
+                  if (!value.trim()) setExcluded(new Set());
+                  onRawList(value);
+                  setParsed((event.nativeEvent as InputEvent).inputType === 'insertFromPaste'
+                    ? parse(value, codesEdition) : null);
+                }} />
             </div>
-          </fieldset>
-          <div className="codes-heading">
-            <label htmlFor="pasted-list">Códigos · Copa {codesEdition}</label>
-            {rawList ? <button type="button" onClick={() => {
-              setCleared(rawList);
-              onRawList('');
-              setParsed(null);
-              document.getElementById('pasted-list')?.focus();
-            }}>Limpar campo</button> : cleared && <button type="button" onClick={() => {
-              onRawList(cleared);
-              setParsed(parse(cleared, codesEdition));
-              setCleared('');
-            }}>Desfazer limpeza</button>}
+            <p className="paste-help" id="paste-help">
+              Separe por vírgula ou linha. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}. Para trocar de edição, comece uma linha com <b>Copa 2022:</b>
+            </p>
           </div>
-          <p className="paste-help" id="paste-help">
-            Cole os códigos que faltam, um por linha ou separados por vírgula. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}. Para misturar edições, escreva <b>Copa 2022:</b> em uma nova linha.
-          </p>
-          <textarea id="pasted-list" aria-describedby="paste-help" rows={3} spellCheck={false} value={rawList}
-            placeholder="Cole os códigos aqui"
-            onChange={(event) => {
-              const value = event.target.value;
-              setCleared('');
-              onRawList(value);
-              setParsed((event.nativeEvent as InputEvent).inputType === 'insertFromPaste'
-                ? parse(value, codesEdition) : null);
-            }} />
+          {!parsed && <div className="preview-empty">
+            <StickerFan year={codesEdition} />
+            <strong>Prévia da lista</strong>
+            <span>{rawList.trim() ? 'Conferindo os códigos…' : 'Cole os códigos para conferir as figurinhas e ajustar a seleção.'}</span>
+          </div>}
           {parsed && <div className={'import-status' + (parsed.items.length ? '' : ' is-error')} role="status">
+            <strong className="preview-title">Prévia da lista</strong>
             <div className="import-tally" aria-label="Resumo da conferência">
-              <div><b>{parsed.items.length}</b><span>{parsed.items.length === 1 ? 'código' : 'códigos'}</span></div>
+              <div><b>{included.length}</b><span>{included.length === 1 ? 'código' : 'códigos'}</span></div>
               <div><b>{units}</b><span>{units === 1 ? 'unidade' : 'unidades'}</span></div>
               <div className={parsed.unrecognized.length > 0 ? 'has-pending' : undefined}>
                 <b>{parsed.unrecognized.length}</b><span>a revisar</span>
               </div>
             </div>
-            <p>{(mobile || parsed.items.length > 0) && parsed.items.length > 0 && <CheckCircle2 size={18} aria-hidden="true" />}
-              <strong>{parsed.items.length || !parsed.limits.length ? plural(parsed.items.length, 'código reconhecido', 'códigos reconhecidos') : 'Nenhuma unidade a adicionar'}</strong>
-              {units > 0 && <> · {plural(units, 'unidade', 'unidades')}</>}</p>
+            {!parsed.items.length && <strong>{parsed.limits.length ? 'Nenhuma unidade a adicionar' : 'Nenhum código reconhecido'}</strong>}
             {parsedByEdition.length > 1 && (
               <div className="import-editions-summary">
                 {parsedByEdition.map(({ year, codes, units: editionUnits }) => (
@@ -248,7 +268,7 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
             )}
             {parsed.unrecognized.length > 0 && (
               <p className="unrecognized">
-                <strong>Não encontrados ({parsed.unrecognized.length})</strong>. {mobile ? 'Toque para corrigir.' : 'Selecione um código para localizar e corrigir acima.'}
+                <strong>Não encontrados ({parsed.unrecognized.length})</strong>. {mobile ? 'Toque para corrigir.' : 'Selecione um código para localizar e corrigir no campo.'}
                 {parsed.items.length > 0 && ' Ficarão no campo para revisão.'}
                 <span className="pending-tokens">
                   {parsed.unrecognized.map((token, index) => (
@@ -262,36 +282,50 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
               <button className="secondary" key={token + year} type="button" onClick={() => resolveToken(token, year, item.sticker.code, item.quantity)}>
                 Incluir {item.quantity > 1 ? item.quantity + '× ' : ''}{item.sticker.code} da Copa {year}
               </button>)}
-            {parsed.items.length > 0 && <ul className="chips">{parsed.items.map((item) => (
-              <li key={item.sticker.id}>
-                <StickerPhoto sticker={item.sticker} />
-                <span>{item.sticker.edition} · {stickerLabel(item.sticker)}{item.quantity > 1 ? ' ×' + item.quantity : ''}
-                  <span className="chip-name">{displayName(item.sticker)}</span>
-                  {!!selection[item.sticker.id] && <small className="paste-existing">Já na lista: {selection[item.sticker.id]} · Ficará: {selection[item.sticker.id] + item.quantity}</small>}
-                </span>
-              </li>
-            ))}</ul>}
+            {parsed.items.length > 0 && <>
+              <p className="preview-caption">{included.length} de {parsed.items.length} selecionados · Toque para incluir ou retirar.</p>
+              <ul className="chips intake-preview">{parsed.items.map(({ sticker, quantity }) => {
+                const checked = !excluded.has(sticker.id);
+                return <li key={sticker.id}>
+                  <button type="button" aria-pressed={checked} onClick={() => setExcluded(prev => {
+                    const next = new Set(prev);
+                    if (next.has(sticker.id)) next.delete(sticker.id);
+                    else next.add(sticker.id);
+                    return next;
+                  })}>
+                    <StickerPhoto sticker={sticker} />
+                    <span className="preview-info">
+                      <b>{stickerLabel(sticker)}{quantity > 1 && ' ×' + quantity}</b>
+                      <span>{displayName(sticker)}</span>
+                      <small>Copa {sticker.edition}</small>
+                      {!!selection[sticker.id] && <small>Já na lista: {selection[sticker.id]}{checked && ' → ' + (selection[sticker.id] + quantity)}</small>}
+                    </span>
+                    {checked ? <CheckCircle2 size={17}/> : <Plus size={17}/>}
+                  </button>
+                </li>;
+              })}</ul>
+            </>}
             {!parsed.items.length && !parsed.limits.length && <p>Confira se os códigos pertencem à Copa {codesEdition} ou troque a edição acima.</p>}
           </div>}
-          {parsed?.items.length ? (
+          {parsed && included.length ? (
             <div className="intake-actions">
               <button className="primary" type="button" onClick={() => {
                 navigatedRef.current = true;
                 dialogRef.current?.close();
-                onCodes(parsed.items, parsed.unrecognized, true);
+                onCodes(included, parsed.unrecognized, true);
               }}>Adicionar e revisar <ArrowRight size={18} aria-hidden="true" /></button>
               <button className="secondary" type="button" onClick={() => {
                 dialogRef.current?.close();
-                onCodes(parsed.items, parsed.unrecognized);
+                onCodes(included, parsed.unrecognized);
               }}>
-                Adicionar {plural(parsed.items.length, 'código', 'códigos')} <Plus size={19} aria-hidden="true" />
+                Adicionar {plural(included.length, 'código', 'códigos')} <Plus size={19} aria-hidden="true" />
               </button>
-              {parsed.unrecognized.length > 0 && (
+              {!onlyCopy && parsed.unrecognized.length > 0 && (
                 <button
                   type="button"
                   className="secondary"
                   onClick={() => {
-                    onCodes(parsed.items, parsed.unrecognized);
+                    onCodes(included, parsed.unrecognized);
                     setParsed(null);
                     includeUnrecognizedAsNote(parsed.unrecognized);
                   }}
@@ -303,9 +337,9 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
           ) : (
             <div className="intake-actions">
               <button className="primary" type="submit" disabled={!rawList.trim() || Boolean(parsed)}>
-                {!rawList.trim() ? 'Cole os códigos para continuar' : parsed ? 'Confira os códigos acima' : 'Conferir códigos'}
+                {!rawList.trim() ? 'Cole os códigos para continuar' : parsed?.items.length ? 'Selecione um código' : parsed ? 'Confira os códigos acima' : 'Conferir códigos'}
               </button>
-              {parsed && parsed.unrecognized.length > 0 && (
+              {!onlyCopy && parsed && parsed.unrecognized.length > 0 && (
                 <button
                   type="button"
                   className="secondary"

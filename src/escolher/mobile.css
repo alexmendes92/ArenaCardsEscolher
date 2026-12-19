@@ -110,44 +110,6 @@
   .singles .shop-results h2 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 23px; }
   .singles .shop-results h2 small { font: 600 12px var(--ac-font-sans); color: var(--ac-ink-muted); }
   .singles .catalog-legends.as-grid { display: block; margin-inline: -4px; }
-  .legend-gallery { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .legend-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 12px; }
-  .singles .legend-heading button {
-    padding: 0; min-height: 44px; color: var(--ink); font: 700 21px/1.2 var(--ac-font-display); text-align: left;
-  }
-  .legend-heading small { display: flex; gap: 6px; align-items: center; font-weight: 600; color: var(--muted); }
-  .legend-heading .code { white-space: nowrap; padding: 5px 8px; }
-  .legend-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .legend-choice {
-    display: flex; flex-direction: column; align-items: stretch; text-align: center;
-    font-size: 14px; line-height: 20px; gap: 2px;
-  }
-  .singles .legend-preview {
-    position: relative; width: calc(100% - 8px); aspect-ratio: 3/4; margin: 0 auto 6px;
-    padding: 0; background: var(--ac-surface); overflow: hidden;
-  }
-  .legend-choice[data-selected="true"] .legend-preview { outline: 2px solid var(--forest); outline-offset: 1px; }
-  .legend-choice[data-just-selected="true"] .legend-preview::after {
-    content: ""; pointer-events: none; position: absolute; inset: 0;
-    background: linear-gradient(110deg, transparent 30%, #ffffffa8, transparent 70%);
-    animation: foil-sweep .2s ease-out both;
-  }
-  .legend-count {
-    position: absolute; top: 0; right: 0; display: flex; gap: 2px; align-items: center;
-    justify-content: center; min-height: 24px; padding: 0 6px; border-radius: 20px;
-    color: var(--forest); background: var(--lime); border: 1px solid var(--forest);
-  }
-  .legend-options :is(.item-price, .item-price-now) {
-    display: block; padding: 0; background: transparent; color: var(--forest); white-space: normal;
-    font: 600 13px/18px var(--ac-font-sans); font-variant-numeric: tabular-nums;
-  }
-  .legend-options :is(.item-price, .stock-label) { margin-bottom: 6px; overflow-wrap: anywhere; }
-  .legend-adjust { margin-top: auto; gap: 0; }
-  .singles .legend-adjust button { flex: 1; min-height: 44px; padding: 0; justify-content: center; color: inherit; }
-  .legend-choice[data-selected="true"] .legend-adjust { background: var(--forest); color: var(--lime); }
-  .legend-adjust button + button { border-left: 1px solid #ffffff75; border-radius: 0 12px 12px 0; }
-  .legend-adjust button:disabled { opacity: .5; }
-
   /* As miniaturas decorativas são das próprias escolhas, não de um álbum fixo. */
   .review-shell .step-head {
     position: relative; margin: 0 0 12px; min-height: 0; gap: 6px; padding: 14px; isolation: isolate;

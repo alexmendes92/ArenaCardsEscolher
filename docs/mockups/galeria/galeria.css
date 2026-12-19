@@ -215,3 +215,5 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:405px){.modes button{font-size:12px;padding-inline:5px}.modes svg{display:none}.pane-top small{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.variant span button[data-action=chosen]{padding:0 12px;color:var(--green);background:#dfedbf}

@@ -64,7 +64,7 @@ export const ALBUM_EDITION_SPECS: Record<Edition, AlbumEditionSpec> = {
     teamsCount: 48,
     stickerCount: 980,
     extrasNote:
-      'Figurinhas Coca-Cola (CC1–CC14) e Extra Stickers Legends são cotadas à parte — você pode incluí-las na mesma lista pelas abas acima.',
+      'Figurinhas Coca-Cola (CC1–CC14) e Extra Stickers Legends são cotadas à parte. Adicione pela categoria no catálogo.',
     artwork: new URL('./album-2026.webp', import.meta.url).href,
   },
   '2022': {
@@ -75,7 +75,7 @@ export const ALBUM_EDITION_SPECS: Record<Edition, AlbumEditionSpec> = {
     teamsCount: 32,
     stickerCount: 670,
     extrasNote:
-      'Figurinhas Coca-Cola (C1–C8) e Extra Stickers Legends são cotadas à parte — você pode incluí-las na mesma lista pelas abas acima.',
+      'Figurinhas Coca-Cola (C1–C8) e Extra Stickers Legends são cotadas à parte. Adicione pela categoria no catálogo.',
     artwork: new URL('./album-2022.webp', import.meta.url).href,
   },
   '2018': {

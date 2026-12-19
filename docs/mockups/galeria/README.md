@@ -8,6 +8,38 @@ Abra [a galeria](../index.html) diretamente no navegador, dentro do checkout. N�
 - **/** busca áreas e versões. **Esc** fecha o painel ou a ampliação quando o foco está na galeria. Cada protótipo tem seu próprio estado de demonstração. Ampliar preserva as escolhas. Reiniciar recria as telas.
 - A URL guarda a visualização, não as escolhas dentro das telas. Exemplos: `#kits/1/compare` e `#boas-vindas/1/ab/5/desktop`. O parâmetro `?canal=ml` limita a navegação ao Mercado Livre.
 
+## Referências da implementação local
+
+A ★ no seletor identifica a versão escolhida para cada área. A navegação por área abre essa referência; links antigos com uma versão específica continuam abrindo a versão solicitada. Em **A/B** a estrela vale nos dois seletores.
+
+O critério foi facilitar a escolha pelo código, mostrar o efeito de cada ação e manter o caminho até a revisão curto no celular. O site combina essas propostas com o catálogo e os serviços do projeto. Os protótipos continuam independentes e usam dados de demonstração. Esta tabela não indica publicação em produção.
+
+| Área | Comparar mobile e desktop | Aplicação no site |
+| --- | --- | --- |
+| Boas-vindas | [05 · Dois caminhos](../index.html#boas-vindas/5/compare) | O Menu oferece escolha no catálogo ou importação de códigos, sem bloquear a entrada. |
+| Tela principal | [01 · Vitrine](../index.html#principal/1/compare) | Vitrine com busca, atalho de importação e acesso a kits e ao álbum físico. |
+| Navegação por países | [06 · Grupo · Bandeiras](../index.html#paises/6/compare) | Diretório por grupo com bandeiras e quantidade de códigos escolhidos por seleção. |
+| Figurinhas regulares | [05 · Galeria de cromos](../index.html#regulares/5/compare) | Grade com foto, código, nome e controle de quantidade. |
+| Especiais | [03 · Galeria com filtros](../index.html#especiais/3/compare) | Vitrine da categoria com acesso aos filtros e destaques da edição. |
+| Legends | [07 · Quarteto de coleção](../index.html#legends/7/compare) | Variantes organizadas para comparação e seleção por acabamento. |
+| Coca-Cola | [01 · Por jogador](../index.html#coca/1/compare) | Série em destaque, com identificação por jogador. |
+| Detalhes da figurinha | [04 · Lupa do colecionador](../index.html#detalhes/4/compare) | Ampliação da foto e seleção de variantes no mesmo diálogo. |
+| Busca inteligente | [01 · Busca com prévia](../index.html#busca/1/compare) | Busca por jogador, código ou seleção com prévia e acesso aos detalhes. |
+| Álbuns e kits | [01 · Monte seu kit](../index.html#kits/1/compare) | Edição, conteúdo, capa e quantidade com inclusão na mesma lista das avulsas. |
+| Importação de lista | [09 · Prévia visual da lista](../index.html#importar/9/compare) | Conferência dos códigos, quantidades e pendências antes de adicionar. |
+| Anexos e áudio | [04 · Pasta de anexos](../index.html#anexos/4/compare) | Pasta para imagens e PDFs, indicação dos limites e opção de gravar ou anexar áudio. |
+| Revisão | [08 · Lista por edição](../index.html#revisao/8/compare) | Separação por Copa, filtro de repetidas e aviso de sobreposição com kits. |
+| Contato e entrega | [07 · Opções ilustradas](../index.html#entrega/7/compare) | Escolha de entrega, consulta por CEP e retirada condicionada ao serviço. |
+| Finalização da cotação | [02 · Carta de cotação](../index.html#cotacao/2/compare) | Conferência da cotação e dos dados de entrega antes da solicitação. |
+| Confirmação e protocolo | [02 · Via do colecionador](../index.html#protocolo/2/compare) | Comprovante com o protocolo devolvido pelo serviço. |
+| Minha conta | [03 · Carteira de destinos](../index.html#conta/3/compare) | Carteira de endereços com confirmação antes do uso e limpeza ao sair. |
+| Autenticação | [02 · Passe de acesso](../index.html#acesso/2/compare) | Acesso opcional em etapas, sem envio automático. |
+| Meu Álbum | [04 · Índice do álbum](../index.html#album/4/compare) | Coladas, faltantes e repetidas no exemplar físico, sem alterar a lista. |
+| Mercado Livre | [10 · Cópia · Resumo por Copa](../index.html#ml/10/compare) | Resumo por Copa e cópia com alternativa manual, sem venda direta. |
+| Ajuda e páginas jurídicas | [08 · Manual de bolso](../index.html#ajuda/8/compare) | Guia do fluxo, privacidade e termos da cotação em seções expansíveis. |
+| Estados de erro e vazio | [04 · Lista a salvo](../index.html#estados/4/compare) | Recuperação da busca e ação para iniciar uma lista vazia. |
+| Administração | [03 · Prova de importação](../index.html#admin/3/compare) | Painel de preços com cobertura do catálogo e conferência da simulação de CSV. |
+
 ## Busca e kits
 
 [Prancha das quatro telas](../mesa-do-colecionador/comparativo.webp) · Para testar as interações, abra os links abaixo na galeria.

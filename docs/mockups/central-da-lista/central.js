@@ -101,8 +101,8 @@ function go(next,first=false){
   if(!first){main.focus({preventScroll:true});window.scrollTo(0,0);say(titles[page])}
 }
 function copyList(){
-  const text=AC.formatRequest(entries());
-  if(!entries().length)return;
+  const text=ml?AC.formatRequest(entries()):AC.formatQuoteRequest(entries(),{note,files});
+  if(!text)return;
   const fallback=()=>{
     pop('Copie sua lista',`<p>Selecione o texto e use a opção de copiar do navegador.</p><textarea class="manual" readonly>${esc(text)}</textarea>`);
     $('.manual').select();

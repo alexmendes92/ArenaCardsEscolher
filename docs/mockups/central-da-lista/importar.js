@@ -6,7 +6,7 @@ function importView(){
       <label class="year"><select aria-label="Copa dos códigos">${AC.editions.map(y=>`<option value="${y}" ${year===y?'selected':''}>Copa ${y}</option>`).join('')}</select>${icon('ChevronDown')}</label>
     </div>
     <textarea id="codes" maxlength="12000" aria-describedby="help" spellcheck="false" placeholder="Ex.: BRA14, ARG17, POR15 x2">${esc(draft)}</textarea>
-    <div class="pair">${btn('example',icon('ClipboardList')+'Exemplo','text')}${btn('clear',icon('X')+'Limpar','text')}</div>
+    <div class="pair">${btn('example',icon('ClipboardList')+'Exemplo','text')}${btn('tips',icon('CircleHelp')+'Dicas','text')}${btn('clear',icon('X')+'Limpar','text')}</div>
   </section>
   <p class="fine" id="help">${icon('Info')}<span>Separe os códigos por espaço, vírgula ou linha. Para trocar de edição, escreva “Copa 2022:” em uma nova linha.</span></p>`;
   return heading(titles.importar,btn('go:anexos',icon('Paperclip')+'<span>Usar anexo</span>','link','Usar anexo'))+

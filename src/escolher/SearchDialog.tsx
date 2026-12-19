@@ -25,6 +25,10 @@ import {
   normalize,
   type Edition,
 } from './catalog';
+import { StickerFan } from './CollectionArt';
+import { StickerThumb } from './StickerPhoto';
+import { displayName, stickerLabel } from './photos';
+import { useProduct } from './ProductDialog';
 import { LegendRow } from './CatalogCards';
 import { CategoryArt } from './CategoryArt';
 import { CollectorIcon } from './CollectorIcons';
@@ -358,6 +362,9 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
     (/^\s*Copa\s+\d{4}\s*:/im.test(deferredText) || isCodeList(deferredText, importEdition ?? edition));
   const exact = useMemo(() => isOpen && !canImport && text && text === deferredText
     ? exactCodeHit(text, editionScope) : null, [isOpen, canImport, text, deferredText, editionScope]);
+  const openProduct = useProduct();
+  const preview = exact && result?.groups.some(group => group.rows.some(row => row.kind === 'legend'
+    ? row.variants.some(item => item.id === exact.id) : row.sticker.id === exact.id)) ? exact : null;
   const hasAnyResults = Boolean(result && (result.teams.length > 0 || result.groups.length > 0));
   const spellingSuggestion = useMemo(
     () => (!isOpen || hasAnyResults || canImport || !text.trim() ? null : suggestSpelling(text, editionScope)),
@@ -554,6 +561,10 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
           <div className="palette-body" ref={bodyRef} onKeyDown={onBodyKeyDown}>
             {!resultsMode ? (
               <div className="palette-discovery">
+                <div className="search-showcase">
+                  <div><small>Busca inteligente</small><strong>Qual figurinha falta?</strong></div>
+                  <StickerFan year={targetEditionForJump}/>
+                </div>
                 {recent.length > 0 && (
                   <section className="palette-section" aria-label="Buscas recentes">
                     <div className="palette-section-head">
@@ -656,6 +667,14 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
               </div>
             ) : hasAnyResults && result ? (
               <div className="palette-results">
+                {preview && <button type="button" data-palette-item="" className="exact-preview" aria-haspopup="dialog"
+                  onClick={() => openProduct(preview)}>
+                  {preview.edition !== '2018' && <StickerThumb sticker={preview} sizes="90px" eager />}
+                  <span><small>Código exato · Copa {preview.edition}</small>
+                    <strong>{stickerLabel(preview)} · {displayName(preview)}</strong>
+                    <b>Ver detalhes →</b>
+                  </span>
+                </button>}
                 {(exact?.collection === 'teams' || result.otherEditions.length > 0) && <div className="palette-destinations">
                   {exact?.collection === 'teams' && (!activeTeamScope || exact.teamCode === activeTeamScope) &&
                     (!foilOnly || exact.isFoil) && (!pickedOnly || selection[exact.id]) && (category === 'all' || category === 'teams') &&

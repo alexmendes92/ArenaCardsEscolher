@@ -92,7 +92,7 @@ function finish(){
     <h3>${options[mode][0]}</h3><p>${esc(location)}</p>${mediaInfo()}
     ${note?`<p class="note">${esc(note)}</p>`:''}
     <p class="fine">Prévia local. O atendimento confirma valores e disponibilidade. Nada foi enviado.</p>
-    ${count()?btn('copy',icon('Copy')+'Copiar lista','primary'):''}${btn('close','Voltar e editar','link')}</div>`);
+    ${hasList()?btn('copy',icon('Copy')+'Copiar lista','primary'):''}${btn('close','Voltar e editar','link')}</div>`);
 }
 function editField(el){
   const k=el.dataset.field;

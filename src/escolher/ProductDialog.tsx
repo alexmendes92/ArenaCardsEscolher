@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Check, Minus, Plus, X } from 'lucide-react';
+import { Check, Minus, Plus, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ALBUM_EDITION_SPECS, getAlbumProductById } from './albums';
 import { getLegendsForPicker, type PickerSticker } from './catalog';
 import { CountryFlag } from './CountryFlag';
@@ -46,8 +46,10 @@ function ProductDialog({ product, selection, close, update }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const [activeProduct, setActiveProduct] = useState(product);
   const [prevProduct, setPrevProduct] = useState(product);
+  const [zoom, setZoom] = useState(false);
   const [amount, setAmount] = useState(1);
   if (product !== prevProduct) {
+    setZoom(false);
     setPrevProduct(product);
     setActiveProduct(product);
     setAmount(1);
@@ -78,8 +80,12 @@ function ProductDialog({ product, selection, close, update }: {
           </div>
           <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X size={20} /></button>
         </header>
-        <div className="product-preview" data-rarity={activeProduct.rarity} data-showcase={isShowcase ? 'true' : undefined}>
-          <StickerThumb sticker={activeProduct} sizes="320px" grid eager />
+        <div className="product-preview" data-zoom={zoom} data-rarity={activeProduct.rarity} data-showcase={isShowcase ? 'true' : undefined}>
+          <StickerThumb sticker={activeProduct} sizes={zoom ? '568px' : '320px'} grid eager />
+          {(activeProduct.edition !== '2018' || albumProduct) && <button type="button" className="product-lens"
+            onClick={() => setZoom(value => !value)} aria-pressed={zoom} aria-label={zoom ? 'Reduzir foto' : 'Ampliar foto'}>
+            {zoom ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
+          </button>}
         </div>
         <h2 id="product-title">{name}</h2>
         <p className="product-meta">
@@ -101,6 +107,7 @@ function ProductDialog({ product, selection, close, update }: {
                   aria-pressed={selected}
                   onClick={() => {
                     if (!selected) {
+                      setZoom(false);
                       setActiveProduct(variant);
                       setAmount(1);
                     }
