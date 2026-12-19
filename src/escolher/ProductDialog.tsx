@@ -1,9 +1,11 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
-import type { PickerSticker } from './catalog';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Check, Minus, Plus, X } from 'lucide-react';
+import { ALBUM_EDITION_SPECS, getAlbumProductById } from './albums';
+import { getLegendsForPicker, type PickerSticker } from './catalog';
+import { CountryFlag } from './CountryFlag';
 import { displayName, stickerLabel } from './photos';
 import { ItemPriceTag } from './PricesContext';
-import { maxQuantity, type Selection } from './selection';
+import { maxQuantity, rarityLabel, type Selection } from './selection';
 import { StickerThumb } from './StickerPhoto';
 
 const ProductContext = createContext<(item: PickerSticker) => void>(() => {});
@@ -29,23 +31,39 @@ export function ProductProvider({ children, selection, update }: {
   return (
     <ProductContext.Provider value={setProduct}>
       {children}
-      {product && <ProductDialog product={product} current={selection[product.id] ?? 0}
-        close={() => setProduct(null)} add={quantity => update(product.id, quantity)} />}
+      {product && <ProductDialog product={product} selection={selection}
+        close={() => setProduct(null)} update={update} />}
     </ProductContext.Provider>
   );
 }
 
-function ProductDialog({ product, current, close, add }: {
+function ProductDialog({ product, selection, close, update }: {
   product: PickerSticker;
-  current: number;
+  selection: Selection;
   close: () => void;
-  add: (quantity: number) => void;
+  update: (id: string, delta: number) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [activeProduct, setActiveProduct] = useState(product);
+  const [prevProduct, setPrevProduct] = useState(product);
   const [amount, setAmount] = useState(1);
-  const { soldOut, known, condition } = availabilityFor(product);
-  const remaining = maxQuantity - current;
-  const name = displayName(product);
+  if (product !== prevProduct) {
+    setPrevProduct(product);
+    setActiveProduct(product);
+    setAmount(1);
+  }
+  const current = selection[activeProduct.id] ?? 0;
+  const { soldOut, known, condition } = availabilityFor(activeProduct);
+  const remaining = Math.max(0, maxQuantity - current);
+  const name = displayName(activeProduct);
+  const legendVariants = useMemo(
+    () => (activeProduct.collection === 'legends'
+      ? getLegendsForPicker(activeProduct.edition).filter((item) => item.code === activeProduct.code)
+      : []),
+    [activeProduct.collection, activeProduct.edition, activeProduct.code],
+  );
+  const albumProduct = getAlbumProductById(activeProduct.id);
+  const isShowcase = activeProduct.collection === 'legends' || activeProduct.isFoil;
   useEffect(() => { dialog.current?.showModal(); }, []);
   return (
     <dialog ref={dialog} className="purchase-dialog product-dialog" aria-labelledby="product-title"
@@ -54,18 +72,72 @@ function ProductDialog({ product, current, close, add }: {
       }}>
       <article>
         <header>
-          <strong>{stickerLabel(product)}</strong>
+          <div className="product-head-meta">
+            <span className="product-edition-badge">Copa {activeProduct.edition}</span>
+            <strong>{stickerLabel(activeProduct)}</strong>
+          </div>
           <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X size={20} /></button>
         </header>
-        <div className="product-preview">
-          <StickerThumb sticker={product} sizes="320px" grid eager />
+        <div className="product-preview" data-rarity={activeProduct.rarity} data-showcase={isShowcase ? 'true' : undefined}>
+          <StickerThumb sticker={activeProduct} sizes="320px" grid eager />
         </div>
         <h2 id="product-title">{name}</h2>
-        <p>Copa {product.edition} · {categories[product.collection]} · {product.teamName}</p>
+        <p className="product-meta">
+          {activeProduct.collection !== 'albums' && <CountryFlag flag={activeProduct.flag} teamCode={activeProduct.teamCode} />}
+          <span>Copa {activeProduct.edition} · {categories[activeProduct.collection]} · {activeProduct.teamName}</span>
+        </p>
+        {legendVariants.length > 1 && (
+          <div className="product-variants" role="group" aria-label="Versão da Legend">
+            {legendVariants.map((variant) => {
+              const vQty = selection[variant.id] ?? 0;
+              const vColor = rarityLabel(variant.rarity ?? 'base');
+              const selected = variant.id === activeProduct.id;
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  className="product-variant"
+                  data-rarity={variant.rarity ?? 'base'}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    if (!selected) {
+                      setActiveProduct(variant);
+                      setAmount(1);
+                    }
+                  }}
+                >
+                  <i className="product-variant-dot" aria-hidden="true" />
+                  <span>{vColor}</span>
+                  {vQty > 0 && (
+                    <b aria-label={vQty + ' na lista'}>
+                      {vQty > 1 ? '×' + vQty : <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                    </b>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {albumProduct && (
+          <div className="product-receipt">
+            <strong>O que vem neste item{amount > 1 ? ' (×' + amount + ')' : ''}</strong>
+            <ul>
+              {albumProduct.highlights.map((line) => <li key={line}>{line}</li>)}
+              {amount > 1 && albumProduct.includesStickers && (
+                <li>Total selecionado: {amount * albumProduct.stickerCount} figurinhas da coleção principal</li>
+              )}
+            </ul>
+            <small>{ALBUM_EDITION_SPECS[albumProduct.edition].extrasNote}</small>
+          </div>
+        )}
         {condition && <p>Condição: {condition}</p>}
         {known && <p>{soldOut ? 'Esgotado' : 'Disponível'}</p>}
-        <ItemPriceTag itemId={product.id} quantity={amount} />
-        {current > 0 && <p>Na sua lista: {current}</p>}
+        <ItemPriceTag itemId={activeProduct.id} quantity={amount} />
+        {current > 0 && (
+          <p className="product-in-list">
+            Na sua lista: <strong>{current}</strong> · Restam até {remaining}
+          </p>
+        )}
         <footer>
           <div className="single-quantity" role="group" aria-label="Quantidade a adicionar">
             <button type="button" aria-label="Diminuir quantidade" disabled={amount <= 1}
@@ -74,9 +146,9 @@ function ProductDialog({ product, current, close, add }: {
             <button type="button" aria-label="Aumentar quantidade" disabled={soldOut || amount >= remaining}
               onClick={() => setAmount(amount + 1)}><Plus size={18} /></button>
           </div>
-          <button type="button" className="primary" disabled={soldOut || amount > remaining} onClick={() => {
+          <button type="button" className="primary" disabled={soldOut || remaining <= 0 || amount > remaining} onClick={() => {
             dialog.current?.close();
-            add(amount);
+            update(activeProduct.id, amount);
           }}>{soldOut ? 'Esgotado' : !remaining ? 'Limite atingido' : 'Adicionar à lista'}</button>
         </footer>
       </article>

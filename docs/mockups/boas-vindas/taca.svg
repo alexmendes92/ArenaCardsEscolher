@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 176">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#b57815"/>
+      <stop offset=".17" stop-color="#ebae32"/>
+      <stop offset=".42" stop-color="#fff19c"/>
+      <stop offset=".64" stop-color="#ffcf53"/>
+      <stop offset=".9" stop-color="#ae7113"/>
+      <stop offset="1" stop-color="#ffdb74"/>
+    </linearGradient>
+    <g id="leaf" fill="#236043">
+      <path d="M103 146Q52 135 48 74" fill="none" stroke="#236043" stroke-width="2"/>
+      <path d="M50 90Q35 74 48 54q8 16 2 36M53 103Q32 96 28 74q19 10 25 29M63 121Q40 121 28 99q21 5 35 22M76 134q-22 5-36-10 21-1 36 10M94 144q-16 11-34-1 18-6 34 1"/>
+      <path d="M51 100q-2-17 16-31-1 19-16 31M60 116q-7-15 8-28 2 15-8 28M73 131q-11-15 2-27 4 12-2 27M92 142q-15-7-9-24 11 10 9 24" fill="#448058"/>
+    </g>
+    <path id="star" d="m0-10 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>
+    <path id="glint" d="M0-11Q1-1 10 0 1 1 0 11-1 1-10 0-1-1 0-11Z"/>
+    <g id="rays" fill="none" stroke="#cca454" stroke-width="1.1">
+      <path d="M76 49 53 31m21 12L64 31m17 11-8-12m14 10L80 23m21 15-2-8M35 64l-13-7m9 12-20-5m25 19-21-3m7 9H6m19 8-12 2m14 12-8 4m21 17-11 9m19-2-11 15m23-7-5 12m17-7-3 14m13-12-2 9m12-9-1 7"/>
+    </g>
+  </defs>
+  <circle cx="130" cy="94" r="77" fill="#f8eed3"/>
+  <circle cx="130" cy="94" r="69" fill="none" stroke="#e4cb8d" stroke-dasharray="1 3"/>
+  <use href="#rays"/><use href="#rays" transform="translate(260) scale(-1 1)"/>
+  <use href="#leaf"/><use href="#leaf" transform="translate(260) scale(-1 1)"/>
+  <g stroke="#513b11" stroke-linejoin="round" stroke-width="2.5">
+    <path d="M99 52H75q2 40 35 44l-3-10Q89 80 85 61h16Zm62 0h24q-2 40-35 44l3-10q18-6 22-25h-16Z" fill="#efb63c"/>
+    <path d="M122 101q6 25-10 30v6h36v-6q-16-5-10-30" fill="url(#gold)"/>
+    <path d="M93 44h74q-3 56-37 67-34-11-37-67Z" fill="url(#gold)"/>
+    <path d="M96 54q8 41 34 52-26-15-27-52Z" fill="#fff2ac" stroke="none"/>
+    <path d="M97 52h67" stroke="#b57815"/>
+    <rect x="89" y="39" width="82" height="10" rx="4" fill="url(#gold)"/>
+    <path d="M118 112h24v6h-24Z" fill="#e4a325"/>
+    <path d="M109 135h42l5 15h-52Z" fill="#19533b" stroke="#0f3527"/>
+    <path d="M101 150h58v7h-58Z" fill="url(#gold)"/>
+    <path d="M118 140h24v6h-24Z" fill="#f4cd62" stroke-width="1"/>
+  </g>
+  <use href="#star" transform="translate(130 74) scale(1.35)" fill="#6b4b0a"/>
+  <g fill="#b67c10">
+    <use href="#star" transform="translate(130 15)"/>
+    <use href="#star" transform="translate(102 21) scale(.64)"/>
+    <use href="#star" transform="translate(158 21) scale(.64)"/>
+    <use href="#glint" transform="translate(37 42) scale(.78)"/>
+    <use href="#glint" transform="translate(225 45)"/>
+  </g>
+  <use href="#glint" transform="translate(105 47) scale(1.22)" fill="white"/>
+  <use href="#glint" transform="translate(156 93) scale(.85)" fill="white"/>
+</svg>

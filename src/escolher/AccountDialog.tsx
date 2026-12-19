@@ -17,27 +17,47 @@ type Props = {
   onUse: (name: string, phone: string, address: Address) => void;
 };
 
-async function request<T>(path: string, method = 'GET', input?: unknown, version?: string): Promise<T> {
-  const response = await fetch('/api/conta/' + path, {
-    method,
-    headers: {
-      'X-Arena-Conta': '1',
-      ...(version ? { 'X-Arena-Session': version } : {}),
-      'Content-Type': 'application/json',
-    },
-    cache: 'no-store',
-    body: input === undefined ? undefined : JSON.stringify(input),
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error();
-  const data = await response.json();
-  if (!response.ok) throw new PublicError(data.error || 'Não foi possível concluir.');
-  return data;
+async function request<T>(
+  path: string,
+  method = 'GET',
+  input?: unknown,
+  version?: string,
+  parentSignal?: AbortSignal,
+): Promise<T> {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  if (parentSignal?.aborted) controller.abort();
+  else parentSignal?.addEventListener('abort', onAbort, { once: true });
+  const timer = window.setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch('/api/conta/' + path, {
+      method,
+      headers: {
+        'X-Arena-Conta': '1',
+        ...(version ? { 'X-Arena-Session': version } : {}),
+        'Content-Type': 'application/json',
+      },
+      cache: 'no-store',
+      body: input === undefined ? undefined : JSON.stringify(input),
+      signal: controller.signal,
+    });
+    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error();
+    const data = await response.json();
+    if (!response.ok) throw new PublicError(data.error || 'Não foi possível concluir.');
+    return data;
+  } finally {
+    window.clearTimeout(timer);
+    parentSignal?.removeEventListener('abort', onAbort);
+  }
 }
 class PublicError extends Error {}
 
 export function AccountDialog({ onClose, onLogout, onUse }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const codeInputRef = useRef<HTMLInputElement>(null);
+  const cepInputRef = useRef<HTMLInputElement>(null);
+  const streetInputRef = useRef<HTMLInputElement>(null);
+  const unmountAbortRef = useRef<AbortController | null>(null);
   const [profile, setProfile] = useState<Profile | null>();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -52,38 +72,55 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
   const submitting = useRef(false);
   const active = useRef(true);
 
-  async function run(work: () => Promise<void>) {
+  async function run(work: (signal: AbortSignal) => Promise<void>) {
     if (submitting.current) return;
+    const signal = unmountAbortRef.current?.signal ?? new AbortController().signal;
     submitting.current = true;
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      await work();
+      await work(signal);
     } catch (err) {
+      if (!active.current || signal.aborted) return;
       setError(
         err instanceof PublicError
           ? err.message
-          : 'Conta indisponível. Tente novamente ou continue sem entrar.'
+          : 'Conta indisponível. Tente novamente ou continue sem entrar.',
       );
     } finally {
       submitting.current = false;
-      setBusy(false);
+      if (active.current) setBusy(false);
     }
   }
-  async function refresh() {
-    const data = await request<{ profile: Profile | null }>('eu');
-    setProfile(data.profile);
+  async function refresh(signal?: AbortSignal) {
+    const data = await request<{ profile: Profile | null }>('eu', 'GET', undefined, undefined, signal);
+    if (active.current) setProfile(data.profile);
   }
   useEffect(() => {
     active.current = true;
+    const controller = new AbortController();
+    unmountAbortRef.current = controller;
     dialog.current?.showModal();
-    void run(refresh);
+    void run((signal) => refresh(signal));
     return () => {
       active.current = false;
+      controller.abort();
       dialog.current?.close();
     };
   }, []);
+
+  useEffect(() => {
+    if (profile === null && hasCode && !busy) {
+      codeInputRef.current?.focus();
+    }
+  }, [profile, hasCode, busy]);
+
+  useEffect(() => {
+    if (!draft) return;
+    (legacy ? streetInputRef.current : cepInputRef.current)?.focus();
+  }, [Boolean(draft), legacy]);
+
   function close() {
     if (!submitting.current) onClose();
   }
@@ -99,13 +136,38 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
         uf: old?.uf || '',
         neighborhood: old?.neighborhood || '',
         cep: formatCep(old?.cep || ''),
-      }
+      },
     );
     setConfirmUse('');
     setRemoveId('');
     setMessage('');
     setError('');
   }
+
+  const headingTitle = draft
+    ? legacy
+      ? 'Revisar endereço anterior'
+      : 'Endereço de entrega'
+    : profile
+      ? 'Minha conta'
+      : hasCode
+        ? 'Código de acesso'
+        : 'Entrar na conta';
+
+  const feedback = (
+    <>
+      {message && (
+        <p className="account-notice" role="status">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p className="account-alert" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <dialog
@@ -116,37 +178,48 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
         event.preventDefault();
         close();
       }}
+      onClick={(event) => {
+        if (event.target === dialog.current && !busy) close();
+      }}
     >
       <div className="account-heading">
-        <h2 id="account-heading">
-          {draft ? 'Endereço de entrega' : profile ? 'Minha conta' : 'Acesso à conta'}
-        </h2>
+        <h2 id="account-heading">{headingTitle}</h2>
         <button type="button" aria-label="Fechar conta" onClick={close} disabled={busy}>
-          <X size={21} />
+          <X size={21} aria-hidden="true" />
         </button>
       </div>
       <fieldset disabled={busy} className="account-body">
         {profile === undefined &&
           (busy ? (
-            <p>Consultando sua sessão…</p>
+            <p aria-busy="true">Consultando sua sessão…</p>
           ) : (
-            <button className="account-cta" onClick={() => void run(refresh)}>
-              Tentar novamente
-            </button>
+            <>
+              {feedback}
+              <p>
+                Sua lista continua disponível neste navegador. Você pode seguir com a cotação sem
+                precisar entrar.
+              </p>
+              <button type="button" className="account-cta" onClick={() => void run((s) => refresh(s))}>
+                Tentar novamente
+              </button>
+              <button type="button" className="account-secondary" onClick={close}>
+                Continuar sem entrar
+              </button>
+            </>
           ))}
         {profile === null && (
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
+              void run(async (signal) => {
                 if (hasCode) {
-                  await request('entrar', 'POST', { phone, code: code.trim() });
+                  await request('entrar', 'POST', { phone, code: code.trim() }, undefined, signal);
                   setCode('');
-                  await refresh();
+                  await refresh(signal);
                 } else {
-                  await request('solicitar', 'POST', { phone });
+                  await request('solicitar', 'POST', { phone }, undefined, signal);
                   setMessage(
-                    'Solicitação registrada. Após conferir os dados, o atendimento poderá enviar um código pelo WhatsApp. Você pode continuar a cotação sem esperar.'
+                    'Solicitação registrada. Após conferir os dados, o atendimento poderá enviar um código pelo WhatsApp. Você pode continuar a cotação sem esperar.',
                   );
                   setHasCode(true);
                 }
@@ -176,7 +249,10 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
               <label>
                 Código de acesso
                 <input
+                  ref={codeInputRef}
+                  className="account-code-input"
                   required
+                  maxLength={64}
                   autoComplete="one-time-code"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -190,11 +266,13 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 Ao solicitar, você autoriza um contato pelo WhatsApp apenas para tratar deste acesso.
               </small>
             )}
+            {feedback}
             <button className="account-cta" type="submit">
               {busy ? 'Aguarde…' : hasCode ? 'Entrar' : 'Solicitar código pelo WhatsApp'}
             </button>
             <button
               type="button"
+              className="account-secondary"
               onClick={() => {
                 setHasCode(!hasCode);
                 setError('');
@@ -204,6 +282,15 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
             >
               {hasCode ? 'Preciso de um código' : 'Já tenho um código'}
             </button>
+            {hasCode && message ? (
+              <button type="button" disabled={busy} onClick={onClose}>
+                Continuar cotação sem entrar
+              </button>
+            ) : (
+              <button type="button" onClick={close}>
+                Continuar sem entrar
+              </button>
+            )}
           </form>
         )}
         {profile && !draft && (
@@ -211,12 +298,14 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
             <div className="account-identity">
               <div>
                 <strong>{profile.name || 'Minha conta'}</strong>
-                <p>{formatPhone(profile.phone)}</p>
+                <p className="account-phone">{formatPhone(profile.phone)}</p>
               </div>
               <button
+                type="button"
+                className="account-secondary"
                 onClick={() =>
-                  void run(async () => {
-                    await request('sair', 'POST', {});
+                  void run(async (signal) => {
+                    await request('sair', 'POST', {}, undefined, signal);
                     setProfile(null);
                     setPhone('');
                     setCode('');
@@ -227,32 +316,50 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                   })
                 }
               >
-                <LogOut size={16} /> Sair
+                <LogOut size={16} aria-hidden="true" /> Sair
               </button>
             </div>
             <p className="account-scope-note">
               Sua conta guarda seus dados e até 20 endereços. A lista não é sincronizada com a conta. Ela fica neste navegador se o armazenamento estiver disponível.
             </p>
-            <h3>Endereços</h3>
+            {feedback}
+            <div className="account-section-head">
+              <h3>Endereços</h3>
+              {profile.addresses.length > 0 && (
+                <span className="account-count" aria-label={`${profile.addresses.length} de 20 endereços`}>
+                  {profile.addresses.length}/20
+                </span>
+              )}
+            </div>
             {profile.legacyAddress && (
-              <div className="account-location">
-                <strong>
-                  <MapPin size={17} /> Da compra anterior
-                </strong>
-                <p>
+              <div className="account-location is-legacy">
+                <div className="account-location-head">
+                  <strong>
+                    <MapPin size={17} aria-hidden="true" /> Da compra anterior
+                  </strong>
+                  <span className="account-badge is-legacy">
+                    Sugestão · confirme rua e número antes de usar
+                  </span>
+                </div>
+                <p className="account-cep">
                   {profile.legacyAddress.city} {profile.legacyAddress.uf} · CEP{' '}
                   {profile.legacyAddress.cep.slice(0, 3)}••-•••
                 </p>
-                <button onClick={() => edit(undefined, true)}>Revisar endereço anterior</button>
+                <button type="button" className="account-secondary" onClick={() => edit(undefined, true)}>
+                  Revisar endereço anterior
+                </button>
               </div>
             )}
             {!profile.addresses.length && !profile.legacyAddress && <p>Nenhum endereço salvo.</p>}
             {profile.addresses.map(({ id, ...address }) => (
               <div key={id} className="account-location">
-                <strong>
-                  {address.street}, {address.number}
-                </strong>
-                <p>
+                <div className="account-location-head">
+                  <strong>
+                    {address.street}, {address.number}
+                  </strong>
+                  <span className="account-badge is-confirmed">Confirmado</span>
+                </div>
+                <p className="account-cep">
                   {[
                     address.complement,
                     address.neighborhood,
@@ -265,24 +372,30 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 {removeId === id ? (
                   <div className="account-row">
                     <button
+                      type="button"
                       className="account-danger"
                       onClick={() =>
-                        void run(async () => {
-                          await request('enderecos/' + id, 'DELETE', undefined, profile.version);
+                        void run(async (signal) => {
+                          await request('enderecos/' + id, 'DELETE', undefined, profile.version, signal);
                           setRemoveId('');
-                          await refresh();
+                          await refresh(signal);
                         })
                       }
                     >
                       Confirmar exclusão
                     </button>
-                    <button onClick={() => setRemoveId('')}>Cancelar</button>
+                    <button type="button" className="account-secondary" onClick={() => setRemoveId('')}>
+                      Cancelar
+                    </button>
                   </div>
                 ) : (
                   <>
                     <div className="account-row">
-                      <button onClick={() => edit({ id, ...address })}>Editar</button>
+                      <button type="button" onClick={() => edit({ id, ...address })}>
+                        Editar
+                      </button>
                       <button
+                        type="button"
                         className="account-danger"
                         onClick={() => {
                           setRemoveId(id);
@@ -292,8 +405,13 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                         Excluir
                       </button>
                     </div>
-                    {confirmUse === id && <small>Substituir os dados de entrega da lista atual?</small>}
+                    {confirmUse === id && (
+                      <small className="account-confirm-note">
+                        Substituir os dados de entrega da lista atual?
+                      </small>
+                    )}
                     <button
+                      type="button"
                       className="account-cta"
                       onClick={() => {
                         if (confirmUse !== id) {
@@ -301,13 +419,19 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                           setRemoveId('');
                           return;
                         }
-                        void run(async () => {
-                          const { profile: latest } = await request<{ profile: Profile | null }>('eu');
+                        void run(async (signal) => {
+                          const { profile: latest } = await request<{ profile: Profile | null }>(
+                            'eu',
+                            'GET',
+                            undefined,
+                            undefined,
+                            signal,
+                          );
                           if (
                             latest?.version !== profile.version ||
                             !latest.addresses.find(
                               (item) =>
-                                item.id === id && JSON.stringify(item) === JSON.stringify({ id, ...address })
+                                item.id === id && JSON.stringify(item) === JSON.stringify({ id, ...address }),
                             )
                           ) {
                             setProfile(latest);
@@ -329,8 +453,13 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 )}
               </div>
             ))}
-            <button className="account-add" onClick={() => edit()}>
-              <Plus size={17} /> Adicionar endereço
+            <button
+              type="button"
+              className="account-add"
+              disabled={profile.addresses.length >= 20}
+              onClick={() => edit()}
+            >
+              <Plus size={17} aria-hidden="true" /> Adicionar endereço
             </button>
           </>
         )}
@@ -338,23 +467,29 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
+              void run(async (signal) => {
                 const { id, ...address } = draft;
                 await request(
                   'enderecos/' + id,
                   'PUT',
                   { ...address, cep: digits(address.cep) },
-                  profile?.version
+                  profile?.version,
+                  signal,
                 );
-                await refresh();
+                await refresh(signal);
                 setDraft(undefined);
                 setMessage('Endereço salvo.');
               });
             }}
           >
             {legacy && (
-              <div className="account-location">
-                <strong>Registro original</strong>
+              <div className="account-location is-legacy">
+                <div className="account-location-head">
+                  <strong>Registro original</strong>
+                  <span className="account-badge is-legacy">
+                    Sugestão · confirme rua e número antes de usar
+                  </span>
+                </div>
                 <p>{profile?.legacyAddress?.line}</p>
                 <small>Confira a rua e o número antes de salvar.</small>
               </div>
@@ -377,6 +512,13 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                       {names[key]}
                       {optional ? ' (opcional)' : ''}
                       <input
+                        ref={
+                          key === 'street'
+                            ? streetInputRef
+                            : key === 'cep'
+                              ? cepInputRef
+                              : undefined
+                        }
                         required={!optional}
                         value={draft[key]}
                         inputMode={key === 'cep' ? 'numeric' : 'text'}
@@ -396,35 +538,35 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                           setDraft({
                             ...draft,
                             [key]:
-                              key === 'cep' ? formatCep(value) : key === 'uf' ? value.toUpperCase() : value,
+                              key === 'cep'
+                                ? formatCep(value)
+                                : key === 'uf'
+                                  ? value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2)
+                                  : value,
                           });
                         }}
                       />
                     </label>
                   );
-                }
+                },
               )}
             </div>
+            {feedback}
             <button className="account-cta" type="submit">
               Salvar endereço
             </button>
             <button
               type="button"
+              className="account-secondary"
               onClick={() => {
                 setDraft(undefined);
                 setError('');
               }}
             >
-              <ArrowLeft size={17} /> Voltar sem salvar
+              <ArrowLeft size={17} aria-hidden="true" /> Voltar sem salvar
             </button>
           </form>
         )}
-        {message && <p role="status">{message}</p>}
-        {!profile && hasCode && message && (
-          <button type="button" disabled={busy} onClick={onClose}>Continuar cotação sem entrar</button>
-        )}
-        {error && <p role="alert">{error}</p>}
-        {!profile && !(hasCode && message) && <button onClick={close}>Continuar sem entrar</button>}
       </fieldset>
     </dialog>
   );

@@ -30,7 +30,7 @@
   .singles .shop-filters .country-options .shop-view-picker span { display: block; }
   .country-options .lucide-chevron-down { width: 18px; }
   .country-shelf { --filter-offset: calc(var(--shop-filter-height) + 56px); }
-  .country-shelf .country-back { display: none; }
+  .country-shelf :is(.country-back, .country-open) { display: none; }
   /* O seletor já nomeia o primeiro grupo. O h3 ainda é a âncora de rolagem e foco. */
   .country-group:first-child .country-heading { position: relative; height: 0; margin: 0; }
   .country-group:first-child .country-heading h3 {
@@ -113,7 +113,7 @@
   .legend-gallery { padding: 16px 0; border-bottom: 1px solid var(--line); }
   .legend-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 12px; }
   .singles .legend-heading button {
-    padding: 0; min-height: 28px; color: var(--ink); font: 700 21px/1.2 var(--ac-font-display); text-align: left;
+    padding: 0; min-height: 44px; color: var(--ink); font: 700 21px/1.2 var(--ac-font-display); text-align: left;
   }
   .legend-heading small { display: flex; gap: 6px; align-items: center; font-weight: 600; color: var(--muted); }
   .legend-heading .code { white-space: nowrap; padding: 5px 8px; }
@@ -193,12 +193,6 @@
   .import-status .unrecognized {
     border-left: 3px solid var(--ac-feedback-danger); background: var(--ac-feedback-danger-bg);
     color: var(--ac-feedback-danger-ink); padding: 8px 12px; border-radius: 8px;
-  }
-  .unrecognized .pending-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .pending-tokens button {
-    max-width: 100%; overflow-wrap: anywhere; min-height: 44px; background: var(--ac-surface);
-    border: 1px solid currentColor; color: inherit; border-radius: 12px; padding: 4px 12px;
-    font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
   }
   .copy-success { border-radius: 12px; background: var(--lime); padding: 12px; flex-wrap: nowrap; gap: 8px; }
   .copy-success svg { flex: none; }

@@ -1,0 +1,132 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../../public/fonts/plus-jakarta-sans-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../../public/fonts/plus-jakarta-sans-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../../public/fonts/plus-jakarta-sans-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../../public/fonts/plus-jakarta-sans-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../../../public/fonts/space-grotesk-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: var(--ac-brand-primary);
+  --lime: var(--ac-cta-bg);
+  --paper: var(--ac-surface);
+  --muted: var(--ac-ink-muted);
+  --line: var(--ac-border);
+  --red: var(--ac-feedback-danger);
+  --title: 'Space Grotesk', sans-serif;
+  color: var(--ink);
+  background: #e6ebe6;
+  font: 500 14px/1.5 'Plus Jakarta Sans', sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing:border-box }
+body, h1, h2, h3, h4, p, ul { margin:0 }
+body { min-width:320px }
+button, input, select, textarea { color:inherit; font:inherit; border:0; background:transparent; padding:0 }
+button, .brand, .flex { display:flex; align-items:center; gap:8px }
+button, select { cursor:pointer; min-height:44px; font-weight:700 }
+button { justify-content:center; line-height:1.3; transition:background-color 120ms, color 120ms, transform 120ms }
+button:active:not(:disabled) { transform:translateY(1px) }
+button:disabled { opacity:.5; cursor:not-allowed }
+select { appearance:none }
+input, textarea, select { font-size:16px; min-width:0 }
+svg { flex-shrink:0; pointer-events:none }
+img { display:block; max-width:100%; object-fit:contain }
+h2, h3, h4, .brand { font-family:var(--title); line-height:1.08; letter-spacing:-.04em; font-weight:700 }
+h2 { font-size:29px }
+h3 { font-size:21px }
+h4 { font-size:17px }
+p { line-height:1.55 }
+small { font-size:13px; color:var(--muted); line-height:1.45; display:block }
+b, strong { font-weight:700 }
+strong { display:block; font-size:16px; letter-spacing:-.025em; line-height:1.35 }
+:focus-visible { outline:3px solid #236c50; outline-offset:2px; box-shadow:0 0 0 2px white }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.studio, footer, .identity, nav, .view, .switcher, .switcher label { display:flex; align-items:center }
+.studio { min-height:74px; padding:10px 3vw; background:#f9faf6; border-bottom:1px solid #cbd4ca; justify-content:space-between; gap:16px }
+.identity, .view { flex:1; gap:14px }
+.view { justify-content:flex-end }
+.brand { gap:4px; font-size:20px; letter-spacing:-.055em; white-space:nowrap }
+.brand svg { width:29px; height:29px }
+.identity>span+span { border-left:1px solid #c9d2c8; padding-left:16px; font-size:13px; color:var(--muted) }
+nav, .switcher { background:#e8ede6; padding:4px; border-radius:14px; gap:4px }
+nav button, .mode { border-radius:11px; padding:0 17px; font-size:14px }
+nav b { font-family:var(--title); color:#527060 }
+nav [aria-pressed=true] { background:var(--ink); color:white }
+nav [aria-pressed=true] b { color:var(--lime) }
+.mode { border:1px solid #bdcabf }
+.switcher label { position:relative }
+.switcher select { width:192px; font-size:14px; padding-right:20px }
+.switcher label svg, .years svg, .selectline svg { position:absolute; right:0; width:17px }
+.switcher button { min-width:44px; border-radius:9px }
+main { display:grid; grid-template-columns:repeat(var(--cols), calc(390px * var(--scale))); gap:var(--gap);
+  margin:0 auto; width:calc(100% - 56px); justify-content:center; padding:clamp(12px, 3vh, 44px) 0 0 }
+.caption { justify-content:flex-start; width:100%; font-size:clamp(14px, 1.1vw, 17px); padding:0 4px 6px; letter-spacing:-.02em }
+.caption b { color:#436452; font:700 13px var(--title); border:1px solid #afc1b4; padding:3px 7px; border-radius:6px }
+.caption svg { margin-left:auto; width:17px }
+.frame { position:relative; height:calc(844px * var(--scale)); background:var(--paper); border-radius:calc(26px * var(--scale));
+  box-shadow:0 0 0 1px #14332124, 0 8px 24px #19322010, 0 2px 4px #1932200c; overflow:hidden }
+.phone { position:absolute; width:390px; height:844px; transform:scale(var(--scale)); transform-origin:0 0;
+  display:flex; flex-direction:column; container-type:inline-size; background:var(--paper) }
+.paper { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#9baea0 transparent; overscroll-behavior:contain }
+.paper:focus-visible { outline-offset:-3px }
+footer { color:#4e6255; justify-content:center; gap:20px; padding:12px 0 16px; font-size:13px }
+footer button { color:var(--ink) }
+.solo main { display:block; max-width:390px }
+.solo .frame { height:min(844px, max(540px, calc(100dvh - 135px))); border-radius:26px }
+.solo .phone { width:100%; height:100%; transform:none }
+.solo .caption { display:none }
+
+@media (hover:hover) {
+  nav button[aria-pressed=false]:hover, .switcher button:hover, .mode:hover { background:#dae4db }
+  .caption:hover b { background:var(--ink); color:white }
+}
+@media(max-width:1240px) {
+  .identity>span+span, .solo .identity { display:none }
+  .studio { padding-inline:2vw }
+  .view,.identity { flex:unset }
+  nav button, .mode { padding-inline:12px }
+}
+@media(max-width:940px) {
+  .identity { display:none }
+  .studio { flex-wrap:wrap; justify-content:center; gap:6px }
+  .solo .studio { flex-direction:column }
+  main { width:calc(100% - 32px) }
+  .solo .frame { height:min(844px, max(480px, calc(100dvh - 180px))) }
+}
+@media(max-width:680px) {
+  .studio { padding:4px; background:#e8ede6; gap:0 }
+  .studio .mode, footer { display:none }
+  nav, .switcher { padding:0; width:100%; max-width:450px; justify-content:center }
+  nav button { padding-inline:4px; flex:1; gap:5px; font-size:13px; white-space:nowrap }
+  .view, .switcher label { flex:1; width:100% }
+  .switcher select { width:100%; text-align:center; font-size:16px; text-align-last:center }
+  .solo main { width:100%; max-width:480px; padding:0 }
+  .solo .frame { height:calc(100dvh - 97px); min-height:365px; border-radius:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important }
+}

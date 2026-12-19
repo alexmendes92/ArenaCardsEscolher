@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Check, Copy, Paperclip } from 'lucide-react';
 import { AttachmentList } from './RequestMaterials';
 import { ClearListControl } from './shared';
@@ -41,15 +41,40 @@ export function OrderConfirmationCard({
   onClear: () => void;
 }) {
   const hasFiles = files.length > 0;
+  const [protocolCopied, setProtocolCopied] = useState(false);
+
+  useEffect(() => {
+    setProtocolCopied(false);
+  }, [submitted.protocol]);
+
+  async function copyProtocol() {
+    try {
+      await navigator.clipboard.writeText(submitted.protocol);
+      setProtocolCopied(true);
+    } catch {
+      onCopy(submitted.protocol);
+    }
+  }
 
   return (
     <div className="confirmation-stack">
       <section className="confirmation-card" aria-labelledby="confirmation-title">
         <div className="confirmation-head">
           <Check size={36} aria-hidden="true" />
-          <span className="protocol-badge">
-            <small>Protocolo</small> #{submitted.protocol}
-          </span>
+          <div className="protocol-row">
+            <span className="protocol-badge">
+              <small>Protocolo</small> #{submitted.protocol}
+            </span>
+            <button
+              type="button"
+              className={'protocol-copy-btn' + (protocolCopied ? ' is-copied' : '')}
+              onClick={() => void copyProtocol()}
+            >
+              {protocolCopied
+                ? <><Check size={16} aria-hidden="true" /> Protocolo copiado</>
+                : <><Copy size={16} aria-hidden="true" /> Copiar protocolo</>}
+            </button>
+          </div>
           <h2 ref={confirmHeadingRef} id="confirmation-title" tabIndex={-1}>
             Recebemos sua lista!
           </h2>

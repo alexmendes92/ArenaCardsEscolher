@@ -1,7 +1,7 @@
 .journey-bar, .journey-page, .journey-preview, .review-extras {
   --j-ink: var(--ink);
   --j-muted: var(--muted);
-  --j-accent: #106450;
+  --j-accent: var(--forest);
   --j-line: var(--line);
   --j-paper: var(--paper);
   --j-tint: color-mix(in srgb, var(--j-accent) 8%, var(--j-paper));
@@ -44,7 +44,9 @@
   background: transparent;
 }
 .journey-bar button { cursor: pointer; }
-.journey-bar button:hover { text-decoration: underline; }
+@media (hover: hover) {
+  .journey-bar button:hover { text-decoration: underline; }
+}
 .journey-bar .journey-number {
   display: grid;
   place-items: center;
@@ -97,11 +99,26 @@
   border-radius: 16px;
   cursor: pointer;
 }
-.journey-options button:hover { border-color: var(--j-accent); background: var(--j-tint); }
+@media (hover: hover) {
+  .journey-options button:hover { border-color: var(--j-accent); background: var(--j-tint); }
+}
 .journey-options button > svg:first-child { flex: none; padding: 11px; width: 46px; height: 46px; border-radius: 14px; background: var(--j-tint); }
 .journey-options button > svg:last-child { flex: none; margin-left: auto; }
 .journey-options strong, .journey-options small { display: block; }
 .journey-options small { color: var(--j-muted); line-height: 1.35; margin-top: 4px; font-size: .86rem; }
+.copy-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.copy-success svg { flex: none; }
 .journey-body textarea.journey-copy {
   display: block;
   resize: vertical;
@@ -113,11 +130,13 @@
   color: var(--j-ink);
   border-radius: 14px;
   font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
   line-height: 1.55;
 }
 .journey-actions { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; }
 .journey-actions > button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; gap: 8px; }
-.journey-bar button:focus-visible, .journey-page button:focus-visible { outline: 3px solid var(--j-ink); outline-offset: 3px; }
+.journey-bar button:focus-visible, .journey-page button:focus-visible { outline: 3px solid var(--ac-focus-ring); outline-offset: 3px; }
 @media (max-width: 720px) {
   .journey-bar ol { width: 100%; padding: 10px 4px 8px; }
   .journey-bar li, .journey-bar li:not(:last-child) { flex: 1 1 0; min-width: 0; position: relative; justify-content: center; }

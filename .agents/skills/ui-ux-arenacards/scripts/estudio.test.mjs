@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { contrast, matrix, palette, root } from './cores.mjs';
 import { brief, surfaces } from './direcoes.mjs';
 import { acervo, board } from './estudio.mjs';
+import { mockupBases, mockupFiles } from './mockups.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skill = resolve(here, '..');
@@ -69,6 +70,7 @@ test('Acervo local reconhece acentos, ART, nomes, edição e variantes de Legend
   assert((await lookup('vinicius 2022')).includes('public/fotos/thumb/2022-BRA20.webp'));
   assert((await lookup('2022 messi ouro')).includes('public/fotos/thumb/2022-EXTRA01-ouro.webp'));
   assert((await lookup('2026 messi prata')).includes('public/fotos/thumb/2026-LM-prata.webp'));
+  assert((await lookup('2026 BRA14')).includes('public/fotos/destaques-2026/BRA14.webp'));
   const icons = await acervo('collectoricon');
   assert(icons.items.some(item => item.path === 'src/escolher/CollectorIcons.tsx' && item.name === 'CollectorIcon'));
   assert((await lookup('categoryart')).includes('src/escolher/CategoryArt.tsx'));
@@ -96,6 +98,65 @@ test('Galeria da prancha filtra por nome e cor, limita imagens e rejeita busca v
   assert(images.every(img => img.path.includes('-ouro.webp')));
   assert.equal((await gallery('2022')).length, 24);
   await assert.rejects(board('sem-imagem-zzzz'), /Nenhuma imagem/);
+});
+
+test('Mockup independente dos estudos locais usa o catálogo, tokens e fontes do checkout', () => {
+  const files = mockupFiles();
+  const html = files.get('index.html');
+  const ids = [...html.matchAll(/<article id="([\w-]+)" data-nome=/g)].map(m => m[1]);
+  assert.deepEqual(ids, ['album', 'sumula', 'craque']);
+  assert.match(files.get('tema.css'), new RegExp('--ac-brand-primary: ' + palette()['brand-primary']));
+  const players = JSON.parse(files.get('amostra.js').split(' = ')[1].trim().slice(0, -1));
+  assert.equal(new Set(players.map(p => p.code)).size, 6);
+  for (const { code, name, flag } of players) {
+    assert(name);
+    for (const suffix of ['', '-bronze', '-prata', '-ouro']) {
+      const file = `2026-${code}${suffix}.webp`;
+      for (const dir of ['', 'thumb']) {
+        assert(existsSync(join(root, 'public/fotos', dir, file)), join(dir, file));
+      }
+    }
+    assert(existsSync(join(root, 'src/escolher/flags', flag)), flag);
+  }
+  for (const [name, content] of files) {
+    assert.doesNotMatch(content, /(?:src|href)="https?:|url\(["']?https?:|localStorage|sessionStorage|fetch\(/, name);
+    for (const [, url] of content.matchAll(/url\(['"]?(\.\.\/\.\.\/\.\.\/[^'")]+)/g)) {
+      assert(existsSync(join(root, url.slice(9))), url);
+    }
+  }
+});
+
+test('Bases instaladas geram fontes editáveis sem PNG antigo nem dependência de outra prancha', () => {
+  const result = command('mockup', '--json');
+  assert.equal(result.status, 0, result.stderr);
+  const bases = JSON.parse(result.stdout);
+  assert.deepEqual(bases, mockupBases());
+  assert.equal(bases.length, 9);
+  for (const { id, available } of bases) {
+    if (!available) {
+      assert.throws(() => mockupFiles(id), /Falta/);
+      continue;
+    }
+    const files = mockupFiles(id);
+    const html = files.get('index.html');
+    assert.doesNotMatch(html, /\.\.\/selecoes\//);
+    for (const [, src] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+      assert(files.has(src), id + ': ' + src);
+    }
+    if (id === 'revisao') {
+      assert.match(html, /iframe/);
+      assert.doesNotMatch(html, /class="tela" src=[^\n]*\.png/);
+    }
+  }
+});
+
+test('CLI de mockup limita pastas, bases e opções antes de gravar', () => {
+  for (const slug of ['..', '../teste', 'a\\b', 'C:/fora', 'nul', 'com1', 'teste.']) {
+    assert.equal(command('mockup', slug).status, 2, slug);
+  }
+  assert.equal(command('mockup', 'teste', '--base', 'constructor').status, 2);
+  assert.equal(command('mockup', '--docs').status, 2);
+  assert.equal(command('prancha', '--docs').status, 2);
 });
 
 test('CLI produz JSON fora da pasta do app e sinaliza reprovação ou erro', () => {

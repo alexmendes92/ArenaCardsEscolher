@@ -1,0 +1,193 @@
+.phone {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--forest);
+  font: 500 15px/1.45 var(--body);
+}
+
+.phone .view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.phone .view::-webkit-scrollbar { display: none; }
+
+.phone :is(h2,h3), #modal :is(h2,h3) { font-family: var(--display); font-weight: 700; line-height: 1.08; letter-spacing: -.045em; }
+.card-photo.fallback { display: grid; place-items: center; aspect-ratio: 3/4; background: #eaece5; color: var(--forest); border-radius: 5px; font-size: 13px; }
+
+.phone header.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  padding: 0 18px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone header.bar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 20px/1 var(--display);
+  letter-spacing: -.03em;
+  color: var(--forest);
+}
+
+.phone header.bar .brand svg { width: 34px; height: 34px; flex-shrink: 0; }
+
+.phone header.bar button[data-list] {
+  padding: 0 12px;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(15, 53, 39, .08);
+  color: var(--forest);
+  font-size: 13px;
+}
+
+.phone header.bar button[data-list] b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--paper);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone .primary, #modal .primary {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 15px;
+  background: var(--forest);
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.phone .primary.remove, .phone .primary[data-pick][aria-pressed="true"] {
+  background: var(--paper);
+  border: 1px solid var(--ac-feedback-danger);
+  color: var(--ac-feedback-danger);
+}
+.phone button:disabled { opacity: .4; cursor: default; }
+.phone .pick {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(15, 53, 39, .08);
+  color: var(--forest);
+}
+
+.phone .pick[aria-pressed="true"], .phone .pick.is-picked {
+  background: var(--forest);
+  color: var(--lime);
+}
+
+.phone .flag { display: block; width: 22px; height: 15px; flex-shrink: 0; border-radius: 3px; object-fit: cover; }
+.phone img.card-photo, #modal img.card-photo { display: block; aspect-ratio: 3 / 4; object-fit: contain; }
+.phone .bio, #modal .bio { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.phone .meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); }
+.phone .meta b { padding: 2px 8px; border-radius: 6px; background: rgba(15, 53, 39, .08); color: var(--forest); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.phone button.identity { flex: 1; min-width: 0; gap: 14px; justify-content: flex-start; text-align: left; }
+.phone button.identity strong { font-size: 17px; line-height: 1.25; color: var(--ink); }
+.phone button.identity .card-photo { width: 60px; flex-shrink: 0; }
+
+.phone .jumbo { position: relative; margin: 0 auto; }
+.phone .jumbo .card-photo { width: 176px; }
+.phone .jumbo i {
+  position: absolute;
+  right: -12px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--forest);
+  border: 1px solid var(--line);
+}
+
+.phone .counter { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.phone .counter button { width: 44px; height: 44px; border-radius: 999px; color: var(--forest); }
+.phone .counter span, .phone .counter b, .phone .counter output { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#modal {
+  width: calc(100% - 32px);
+  max-width: 450px;
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--forest);
+  overflow: hidden;
+}
+
+#modal[open] { display: flex; flex-direction: column; }
+#modal::backdrop { background: rgba(15, 53, 39, .55); }
+
+#modal header.modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  flex-shrink: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+#modal #modal-title { font-size: 18px; }
+#modal header.modal-head [data-close] { width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; color: var(--forest); }
+
+#modal div.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+#modal .modal-body > img.card-photo { width: auto; max-width: 100%; max-height: 57dvh; margin: 0 auto; }
+#modal .modal-body > h3, #modal .modal-body > p { margin: 0; text-align: center; }
+#modal .modal-body > p { color: var(--muted); }
+
+#modal .basket-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+#modal .basket-row .card-photo { width: 48px; flex-shrink: 0; }
+#modal .basket-row span.bio { flex: 1; gap: 2px; }
+#modal .basket-row .bio strong { font-size: 15px; color: var(--ink); }
+#modal .basket-row .bio small { font-size: 13px; color: var(--muted); }
+#modal .basket-row button[data-drop] { width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; color: #b82b21; }
+
+@container (max-width: 360px) {
+  .phone header.bar { padding: 0 12px; gap: 4px; }
+  .phone header.bar .brand { font-size: 18px; gap: 6px; }
+  .phone header.bar button[data-list] { padding: 0 8px; gap: 5px; }
+  .phone button.identity .card-photo { width: 52px; }
+}
+
+@container (min-width: 700px) {
+  header.bar { padding: 0 28px; }
+  .jumbo .card-photo { width: 204px; }
+}

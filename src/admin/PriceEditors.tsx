@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -64,45 +65,77 @@ export function ConfirmPanel({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const descId = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     confirmRef.current?.focus();
   }, []);
+
+  function cancel() {
+    onCancel();
+    requestAnimationFrame(() => {
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus();
+      }
+    });
+  }
 
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape' && !busy) {
       event.stopPropagation();
-      onCancel();
+      cancel();
     }
   }
 
+  const hasDesc = lines.length > 0 || Boolean(impact);
+
   return (
-    <div className="admin-confirm" role="alertdialog" aria-label={title} onKeyDown={handleKey}>
+    <div
+      className="admin-confirm"
+      role="alertdialog"
+      aria-label={title}
+      aria-describedby={hasDesc ? descId : undefined}
+      onKeyDown={handleKey}
+    >
       <div className="admin-confirm-body">
         <strong className="admin-confirm-title">
           <AlertTriangle size={16} aria-hidden="true" /> {title}
         </strong>
-        {lines.length > 0 && (
-          <ul className="admin-diff">
-            {lines.map((line) => (
-              <li key={line.label}>
-                <span className="admin-diff-label">{line.label}</span>
-                <span className="admin-diff-before">{line.before}</span>
-                <ArrowRight size={16} aria-hidden="true" />
-                <span className="sr-only">para</span>
-                <span className="admin-diff-after">{line.after}</span>
-              </li>
-            ))}
-          </ul>
+        {hasDesc && (
+          <div id={descId}>
+            {lines.length > 0 && (
+              <ul className="admin-diff">
+                {lines.map((line) => (
+                  <li key={line.label}>
+                    <span className="admin-diff-label">{line.label}</span>
+                    <span className="admin-diff-before">{line.before}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                    <span className="sr-only">para</span>
+                    <span className="admin-diff-after">{line.after}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {impact && <p className="admin-confirm-impact">{impact}</p>}
+          </div>
         )}
-        {impact && <p className="admin-confirm-impact">{impact}</p>}
       </div>
       <div className="admin-confirm-actions">
-        <button ref={confirmRef} type="button" className="admin-btn is-forest" disabled={busy} onClick={onConfirm}>
+        <button
+          ref={confirmRef}
+          type="button"
+          className="admin-btn is-forest"
+          disabled={busy}
+          aria-busy={busy || undefined}
+          onClick={onConfirm}
+        >
           {busy ? <LoaderCircle size={16} aria-hidden="true" className="admin-spin" /> : <Check size={16} aria-hidden="true" />}
           {busy ? 'Gravando…' : confirmLabel}
         </button>
-        <button type="button" className="admin-btn" disabled={busy} onClick={onCancel}>
+        <button type="button" className="admin-btn" disabled={busy} onClick={cancel}>
           Cancelar
         </button>
       </div>

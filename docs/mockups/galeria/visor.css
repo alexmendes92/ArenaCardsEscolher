@@ -1,0 +1,15 @@
+/* Recorte 390 × 844 da tela de produto, sem os controles do estúdio original. */
+html{--view-w:390px;--view-h:844px}
+html,body[data-base]{padding:0!important;margin:0!important;min-width:0!important;width:100%;height:100%;overflow:auto!important}
+body[data-base]>header.studio,body[data-base]>footer,.studio>.mast,.studio>.note,
+body[data-base] main>article>.label,body[data-base] main>article>.caption,.study>.caption{display:none!important}
+body[data-base] main>article[hidden],body[data-base] .study[hidden]{display:none!important}
+body[data-base]>div.studio,body[data-base] main,body[data-base] main>article,body[data-base] main>.study,
+body[data-base] main>article>.frame,body[data-base] main>.study>.holder{
+  position:relative!important;inset:auto!important;display:block;width:var(--view-w)!important;height:var(--view-h)!important;
+  min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0 auto!important;padding:0!important;border:none!important;outline:none!important;box-shadow:none!important;border-radius:0!important
+}
+body[data-base] main>article>.frame>.phone,body[data-base] main .screen{
+  width:var(--view-w)!important;height:var(--view-h)!important;transform:none!important;zoom:1!important;border-radius:0!important;--scale:1!important
+}

@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { BadRequestError } from '../price-input';
 import type {
   AppSettingsState,
   CatalogItemKind,
@@ -304,24 +305,24 @@ export class PricesDatabase {
 
   updateRule(id: number, input: UpdateRuleInput): PriceRuleWithStats {
     if (!Number.isInteger(input.priceCents) || input.priceCents <= 0) {
-      throw new Error('O preço da regra deve ser um valor positivo em centavos.');
+      throw new BadRequestError('O preço da regra deve ser um valor positivo em centavos.');
     }
     if (
       input.compareAtCents !== null &&
       (!Number.isInteger(input.compareAtCents) || input.compareAtCents <= input.priceCents)
     ) {
-      throw new Error('O preço promocional "de" deve ser maior que o preço de venda.');
+      throw new BadRequestError('O preço promocional "de" deve ser maior que o preço de venda.');
     }
     if (
       input.costCents !== null &&
       (!Number.isInteger(input.costCents) || input.costCents < 0)
     ) {
-      throw new Error('O custo da regra deve ser maior ou igual a zero.');
+      throw new BadRequestError('O custo da regra deve ser maior ou igual a zero.');
     }
 
     return this.transaction(() => {
       const existing = this.getRuleById(id);
-      if (!existing) throw new Error('Regra não encontrada.');
+      if (!existing) throw new BadRequestError('Regra não encontrada.');
 
       const now = nowIso();
       const nextLabel = input.label?.trim() || existing.label;
@@ -537,11 +538,11 @@ export class PricesDatabase {
   updateItem(id: string, input: UpdateItemInput): CatalogItemRecord {
     return this.transaction(() => {
       const existing = this.getItemById(id);
-      if (!existing) throw new Error(`Item não encontrado: ${id}`);
+      if (!existing) throw new BadRequestError(`Item não encontrado: ${id}`);
 
       const nextRuleId = input.ruleId ?? existing.ruleId;
       const rule = this.getRuleById(nextRuleId);
-      if (!rule) throw new Error('Regra informada não existe.');
+      if (!rule) throw new BadRequestError('Regra informada não existe.');
 
       const nextOverridePrice =
         input.overridePriceCents !== undefined ? input.overridePriceCents : existing.overridePriceCents;
@@ -555,20 +556,20 @@ export class PricesDatabase {
       const nextActive = input.isActive !== undefined ? input.isActive : existing.isActive;
 
       if (nextOverridePrice !== null && (!Number.isInteger(nextOverridePrice) || nextOverridePrice <= 0)) {
-        throw new Error('Override de preço deve ser um valor inteiro positivo em centavos.');
+        throw new BadRequestError('Override de preço deve ser um valor inteiro positivo em centavos.');
       }
       const effectivePrice = nextOverridePrice ?? rule.priceCents;
       if (
         nextOverrideCompare !== null &&
         (!Number.isInteger(nextOverrideCompare) || nextOverrideCompare <= effectivePrice)
       ) {
-        throw new Error('O preço promocional "de" deve ser maior que o preço de venda efetivo.');
+        throw new BadRequestError('O preço promocional "de" deve ser maior que o preço de venda efetivo.');
       }
       if (nextOverrideCost !== null && (!Number.isInteger(nextOverrideCost) || nextOverrideCost < 0)) {
-        throw new Error('O custo individual deve ser maior ou igual a zero.');
+        throw new BadRequestError('O custo individual deve ser maior ou igual a zero.');
       }
       if (nextStatus !== 'priced' && nextStatus !== 'quote_only') {
-        throw new Error('Status de precificação inválido.');
+        throw new BadRequestError('Status de precificação inválido.');
       }
 
       const now = nowIso();

@@ -2,7 +2,8 @@
 // Exercita HTML local ou dist/ num contexto novo. Nenhuma rota repassa requisições à rede.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { board, scratch } from './estudio.mjs';
 import { launchBrowser } from '../../../../tools/qa/browser.mjs';
@@ -10,11 +11,11 @@ import { root } from './cores.mjs';
 
 const { values: options } = parseArgs({ options: {
   prancha: { type: 'boolean' }, capturas: { type: 'boolean' }, minimo: { type: 'boolean' },
-  browser: { type: 'string' }, help: { type: 'boolean' },
+  browser: { type: 'string' }, mockup: { type: 'string' }, help: { type: 'boolean' },
 }});
 if (options.help) {
-  console.log('qa-visual.mjs [--prancha] [--capturas] [--minimo] [--browser msedge|chrome|chromium]\n' +
-    'Padrão: testa dist/ após npm run build. --prancha: testa somente a amostra do estúdio. --minimo: inclui 320 px.');
+  console.log('qa-visual.mjs [--prancha | --mockup caminho/index.html] [--capturas] [--minimo] [--browser msedge|chrome|chromium]\n' +
+    'Padrão: testa dist/ após npm run build. --prancha: amostra didática. --mockup: galeria da base estudio e suas telas. --minimo: inclui 320 px.');
   process.exit(0);
 }
 
@@ -27,7 +28,7 @@ if (output) console.log('Capturas: ' + output);
 
 async function inspect(page, label, ml, capture = true) {
   await page.evaluate(() => document.fonts.ready);
-  const state = await page.evaluate(() => {
+  const state = await page.evaluate(mockup => {
     const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const controls = [...document.querySelectorAll('button, input:not([type=hidden]), select, textarea, a[href]')]
       .filter(visible);
@@ -37,9 +38,13 @@ async function inspect(page, label, ml, capture = true) {
     ].join(' '))].join(' ');
     const external = [...document.querySelectorAll('a[href]')].some(a => a.origin !== location.origin);
     const leak = /whats\s*app|wa\.me|\bpix\b|R\s*\$|\b(?:telefone|celular)\b|(?:\+55\s*)?\(?\d{2}\)?\s*9?\d{4}[- ]\d{4}/i.test(txt);
-    const overflow = document.documentElement.scrollWidth - window.innerWidth;
+    const phones = mockup ? [...document.querySelectorAll('.phone')].filter(visible) : [];
+    const overflow = Math.max(document.documentElement.scrollWidth - window.innerWidth,
+      ...phones.map(e => e.scrollWidth - e.clientWidth));
     // O botão de detalhes usa ::after para estender o alvo de toque por toda a linha.
     const targetHeight = e => {
+      // A comparação reduz a janela inteira. Meça o controle antes da escala.
+      if (mockup && e.closest('.phone')) return e.offsetHeight;
       const area = getComputedStyle(e, '::after');
       const extended = area.position === 'absolute' && area.pointerEvents !== 'none' &&
         area.content !== 'none' && area.inset === '0px' ? parseFloat(area.height) : 0;
@@ -48,7 +53,7 @@ async function inspect(page, label, ml, capture = true) {
     const small = controls.filter(e => targetHeight(e) < 43.9 &&
       !e.matches('[type=checkbox],[type=radio],.skip')).map(e => e.tagName + '.' + e.classList[0]);
     return { overflow, leak, external, small: [...new Set(small)].slice(0, 4) };
-  });
+  }, Boolean(options.mockup));
   assert(state.overflow <= 1, label + ': overflow horizontal de ' + state.overflow + 'px');
   if (ml) assert(!state.leak && !state.external, label + ': revisar contato, preço, Pix ou link externo no canal ML');
   if (state.small.length) console.warn('  REVER ' + label + ' · altura <44 px: ' + state.small.join(', '));
@@ -108,6 +113,26 @@ const channels = {
   ml: '?canal=ml',
   normalizado: '?canal=%20ML%20',
 };
+
+// A base estudio mantém uma moldura estável mesmo quando mudam assunto, telas e interações.
+async function exerciseMockup(page, name, channel) {
+  const base = pathToFileURL(resolve(root, options.mockup)).href + channels[channel];
+  const failures = [];
+  await page.route(/^https?:/, route => route.abort());
+  page.on('requestfailed', request => failures.push(request.resourceType()));
+  await page.goto(base);
+  const ids = await page.locator('main > article[data-nome]:has(> .frame > .phone)').evaluateAll(nodes => nodes.map(n => n.id));
+  assert(ids.length && ids.every(Boolean) && new Set(ids).size === ids.length,
+    'Esperada a galeria da base estudio com IDs únicos. Para bases históricas, use o roteiro manual.');
+  await inspect(page, name + '-galeria', channel !== 'direto');
+  for (const [i, id] of ids.entries()) {
+    await page.goto(base + (channels[channel] ? '&' : '?') + 'tela=' + encodeURIComponent(id));
+    const active = page.locator('body.isolada main > article:visible');
+    assert.equal(await active.getAttribute('id'), id, 'Tela isolada não corresponde à proposta');
+    await inspect(page, name + '-' + String(i + 1).padStart(2, '0'), channel !== 'direto');
+  }
+  assert.equal(failures.length, 0, 'Recursos ausentes ou rede bloqueada: ' + [...new Set(failures)].join(', '));
+}
 
 async function exerciseApp(page, name, channel) {
   const ml = channel !== 'direto';
@@ -199,7 +224,10 @@ async function exerciseApp(page, name, channel) {
 }
 
 async function run() {
-  if (!options.prancha && !existsSync(join(dist, 'escolher', 'index.html'))) throw new Error('Rode npm run build no app antes do QA.');
+  if (options.mockup !== undefined) {
+    if (options.prancha) throw new Error('Escolha --prancha ou --mockup, não ambos.');
+    if (!options.mockup || !existsSync(resolve(root, options.mockup))) throw new Error('Indique o index.html da base estudio.');
+  } else if (!options.prancha && !existsSync(join(dist, 'escolher', 'index.html'))) throw new Error('Rode npm run build no app antes do QA.');
   const browser = await launchBrowser(options.browser);
   try {
     for (const viewport of viewports) {
@@ -213,6 +241,7 @@ async function run() {
           page.on('pageerror', err => errors.push(err.message));
           page.setDefaultTimeout(6000);
           if (options.prancha) await exerciseBoard(page, name);
+          else if (options.mockup) await exerciseMockup(page, name, channel);
           else await exerciseApp(page, name, channel);
           assert.deepEqual(errors, [], 'Erro de execução: ' + errors.join('; '));
           console.log('OK ' + name);

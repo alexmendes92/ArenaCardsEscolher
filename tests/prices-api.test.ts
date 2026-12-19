@@ -19,7 +19,7 @@ function snapshotFixture(t: TestContext) {
   return { dir, file, read: () => JSON.parse(readFileSync(file, 'utf8')) };
 }
 
-async function startTestServer(options: { autoSeed?: boolean; snapshotPath?: string } = {}) {
+async function startTestServer(options: { autoSeed?: boolean; snapshotPath?: string; isProduction?: boolean } = {}) {
   const password = 'senha-segura-teste-2026';
   const instance = createPricesServer({
     dbPath: ':memory:',
@@ -28,7 +28,7 @@ async function startTestServer(options: { autoSeed?: boolean; snapshotPath?: str
     auth: {
       passwordHash: hashAdminPassword(password),
       sessionSecret: 'test-session-secret-0123456789abcdef',
-      isProduction: false,
+      isProduction: options.isProduction ?? false,
     },
   });
   await new Promise<void>((resolve) => instance.server.listen(0, '127.0.0.1', () => resolve()));
@@ -488,5 +488,110 @@ test('falha de publicação preserva commit e expõe pendência; só admin repub
     assert.deepEqual(snapshot.read(), await (await request('precos/snapshot')).json());
   } finally {
     await srv.close();
+  }
+});
+
+test('defesa Origin CSRF, BadRequestError explícito (400) e sanitização de falhas internas (500)', async () => {
+  const srv = await startTestServer();
+  const prodSrv = await startTestServer({ isProduction: true });
+  const originalConsoleError = console.error;
+  const loggedErrors: unknown[][] = [];
+  console.error = (...args: unknown[]) => {
+    loggedErrors.push(args);
+  };
+  try {
+    // 1. Cross-origin / Origin: null bloqueados com 403 antes de login, CSV, settings ou logout
+    for (const badOrigin of ['https://atacante.exemplo', 'null', 'https://arenacards.com.br.atacante.exemplo']) {
+      const blockedLogin = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: badOrigin },
+        body: JSON.stringify({ password: srv.password }),
+      });
+      assert.equal(blockedLogin.status, 403, `Origin ${badOrigin} deveria retornar 403`);
+      assert.equal(blockedLogin.headers.get('set-cookie'), null);
+    }
+
+    // Login com Origin legítima (mesmo host:port e proxy Vite dev localhost:3201 fora de produção)
+    const validLogin = await fetch(`${srv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: srv.baseUrl },
+      body: JSON.stringify({ password: srv.password }),
+    });
+    assert.equal(validLogin.status, 200);
+    const cookie = (validLogin.headers.get('set-cookie') ?? '').split(';')[0]!;
+
+    const devProxyPatch = await fetch(`${srv.baseUrl}/api/admin/precos/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'http://localhost:3201' },
+      body: JSON.stringify({ showPublicPrices: true, reason: 'Dev proxy Vite' }),
+    });
+    assert.equal(devProxyPatch.status, 200);
+
+    // Em modo produção, localhost:3201 não recebe passe livre de dev
+    const prodBlockedDevOrigin = await fetch(`${prodSrv.baseUrl}/api/admin/precos/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:3201' },
+      body: JSON.stringify({ password: prodSrv.password }),
+    });
+    assert.equal(prodBlockedDevOrigin.status, 403);
+
+    // CSRF cross-origin em rota autenticada (inclusive text/csv sem preflight) é barrado sem mutar banco
+    const csrfCsv = await fetch(`${srv.baseUrl}/api/admin/precos/import.csv`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/csv', Cookie: cookie, Origin: 'https://evil.example' },
+      body: 'id;override_price_brl\n2026-BRA1;999,00\n',
+    });
+    assert.equal(csrfCsv.status, 403);
+    assert.notEqual(srv.db.getItemById('2026-BRA1')?.effectivePriceCents, 99900);
+
+    // 2. BadRequestError explícito retorna 400 em validações de regra e item
+    const unknownRule = await fetch(`${srv.baseUrl}/api/admin/precos/rules/999999`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: srv.baseUrl },
+      body: JSON.stringify({ priceCents: 500, compareAtCents: null, costCents: null }),
+    });
+    assert.equal(unknownRule.status, 400);
+
+    const invalidPromo = await fetch(`${srv.baseUrl}/api/admin/precos/rules/1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: srv.baseUrl },
+      body: JSON.stringify({ priceCents: 1000, compareAtCents: 900, costCents: null }),
+    });
+    assert.equal(invalidPromo.status, 400);
+
+    const invalidItemStatus = await fetch(`${srv.baseUrl}/api/admin/precos/items/2026-BRA1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: srv.baseUrl },
+      body: JSON.stringify({ pricingStatus: 'desconhecido' }),
+    });
+    assert.equal(invalidItemStatus.status, 400);
+
+    const unknownItem = await fetch(`${srv.baseUrl}/api/admin/precos/items/2026-NAO-EXISTE`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: srv.baseUrl },
+      body: JSON.stringify({ pricingStatus: 'quote_only' }),
+    });
+    assert.equal(unknownItem.status, 400);
+
+    // 3. Erro interno inesperado (ex.: SQLite fechado) retorna 500 sanitizado e loga no servidor
+    srv.db.close();
+    const internalErr = await fetch(`${srv.baseUrl}/api/admin/precos/overview`, {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(internalErr.status, 500);
+    assert.equal(internalErr.headers.get('cache-control'), 'no-store');
+    const raw500 = await internalErr.text();
+    assert.equal(raw500.includes('SQLITE'), false);
+    assert.equal(raw500.includes('DatabaseSync'), false);
+    assert.equal(raw500.includes('closed'), false);
+    assert.deepEqual(JSON.parse(raw500), {
+      success: false,
+      error: 'Serviço de preços indisponível.',
+    });
+    assert.ok(loggedErrors.length >= 1);
+  } finally {
+    console.error = originalConsoleError;
+    await srv.close();
+    await prodSrv.close();
   }
 });

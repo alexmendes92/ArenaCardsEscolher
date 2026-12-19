@@ -1,0 +1,522 @@
+.detail {
+  color: var(--forest);
+}
+
+.detail .athlete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.detail .athlete small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f8eed3;
+  color: #6b4b0a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.detail .athlete small svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.detail .athlete h2 {
+  font-size: 34px;
+  line-height: 1.04;
+  color: var(--forest);
+}
+
+.detail .athlete .meta {
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+
+.detail .purchase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail .quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail .quantity-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.detail .quantity-label span {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--forest);
+}
+
+.detail .quantity-label small {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.detail .purchase .primary {
+  width: 100%;
+}
+
+/* ---------- Versão A: Foco / Vitrine ---------- */
+
+.detail.focused {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail.focused .showcase {
+  position: relative;
+  height: 385px;
+  padding: 16px 20px 36px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 44%, #1d5c44 0%, #12402f 44%, var(--forest) 78%);
+}
+
+.detail.focused .showcase::before,
+.detail.focused .showcase::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid rgba(232, 198, 106, 0.28);
+}
+
+.detail.focused .showcase::before {
+  width: min(344px, 80%);
+  height: 224px;
+  transform: translate(-50%, -50%) rotate(-14deg);
+}
+
+.detail.focused .showcase::after {
+  width: min(286px, 78%);
+  height: 182px;
+  border-color: rgba(232, 198, 106, 0.18);
+  transform: translate(-50%, -50%) rotate(11deg);
+}
+
+.detail.focused .ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  color: #e8c66a;
+}
+
+.detail.focused .ornaments svg {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.detail.focused .ornaments svg:nth-child(1) {
+  top: 52px;
+  left: 44px;
+}
+
+.detail.focused .ornaments svg:nth-child(2) {
+  top: 86px;
+  right: 40px;
+  width: 14px;
+  height: 14px;
+}
+
+.detail.focused .ornaments svg:nth-child(3) {
+  bottom: 72px;
+  left: 54px;
+  width: 12px;
+  height: 12px;
+}
+
+.detail.focused .jumbo {
+  z-index: 2;
+  min-height: 44px;
+}
+
+.detail.focused .jumbo img.card-photo {
+  width: 221px;
+  transform: rotate(-5deg);
+  border-radius: 10px;
+  box-shadow:
+    0 20px 36px rgba(4, 15, 11, 0.45),
+    0 4px 12px rgba(4, 15, 11, 0.28);
+}
+
+.detail.focused .sheet {
+  position: relative;
+  z-index: 3;
+  margin-top: -24px;
+  padding: 20px 20px 18px;
+  border-radius: 26px 26px 0 0;
+  background: var(--paper);
+}
+
+.detail.focused .sheet h3 {
+  margin-top: 14px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--forest);
+}
+
+.detail.focused .swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.detail.focused .swatches button {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 9px 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.detail.focused .swatches button .tone {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tone, #b9a1dc);
+  border: 1px solid rgba(16, 26, 21, 0.16);
+  flex-shrink: 0;
+}
+
+.detail.focused .swatches button i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--forest);
+  color: var(--lime);
+}
+
+.detail.focused .swatches button i:empty {
+  display: none;
+}
+
+.detail.focused .swatches button i svg {
+  width: 11px;
+  height: 11px;
+}
+
+.detail.focused .swatches button[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: #edf6c7;
+  box-shadow: inset 0 0 0 1px var(--forest);
+}
+
+/* ---------- Versão B: Comparação ---------- */
+
+.detail.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+.detail.compare .compare-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail.compare .compare-head .athlete {
+  min-width: 0;
+}
+
+.detail.compare .compare-head .athlete h2 {
+  font-size: 28px;
+  line-height: 1.06;
+}
+
+.detail.compare .zoom-chip {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detail.compare .zoom-chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.detail.compare .variants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail.compare .variants button {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 10px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  color: var(--forest);
+}
+
+.detail.compare .variants button[data-color="0"] {
+  background: #f2ecf9;
+  border-color: #dfd3f0;
+}
+
+.detail.compare .variants button[data-color="1"] {
+  background: #f6ede4;
+  border-color: #e4cbb4;
+}
+
+.detail.compare .variants button[data-color="2"] {
+  background: #eff1f4;
+  border-color: #d6dbe3;
+}
+
+.detail.compare .variants button[data-color="3"] {
+  background: #faf3dc;
+  border-color: #e7d59c;
+}
+
+.detail.compare .variants button img.card-photo {
+  width: 126px;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(15, 53, 39, 0.14);
+}
+
+.detail.compare .variants button span {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.detail.compare .variants button i {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--forest);
+  color: var(--lime);
+}
+
+.detail.compare .variants button i svg {
+  width: 14px;
+  height: 14px;
+}
+
+.detail.compare .variants button[aria-pressed="true"] {
+  border-color: var(--forest);
+  box-shadow: inset 0 0 0 1px var(--forest);
+}
+
+/* ---------- Celular menor (320px–360px) ---------- */
+
+@container (max-width: 360px) {
+  .detail.compare .compare-head { position: relative; }
+  .detail.compare .zoom-chip { position: absolute; top: 0; right: 0; }
+  .detail .athlete .meta { font-size: 12px; }
+  .detail.focused .showcase {
+    height: 336px;
+    padding-bottom: 32px;
+  }
+
+  .detail.focused .jumbo img.card-photo {
+    width: 188px;
+  }
+
+  .detail.focused .sheet {
+    padding: 18px 16px 16px;
+  }
+
+  .detail .athlete h2,
+  .detail.compare .compare-head .athlete h2 {
+    font-size: 26px;
+  }
+
+  .detail.focused .swatches {
+    gap: 6px;
+  }
+
+  .detail.focused .swatches button {
+    font-size: 11px;
+    min-height: 58px;
+  }
+
+  .detail.compare {
+    padding: 14px 16px 16px;
+  }
+
+  .detail.compare .variants {
+    gap: 10px;
+  }
+
+  .detail.compare .variants button img.card-photo {
+    width: 104px;
+  }
+}
+
+/* ---------- Desktop (1024px) ---------- */
+
+@container (min-width: 700px) {
+  .detail.focused {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: max(580px, 100%);
+  }
+
+  .detail.focused .showcase {
+    height: auto;
+    min-height: 580px;
+    padding: 36px;
+  }
+
+  .detail.focused .showcase::before {
+    width: min(460px, 80%);
+    height: 300px;
+  }
+
+  .detail.focused .showcase::after {
+    width: min(380px, 80%);
+    height: 244px;
+  }
+
+  .detail.focused .ornaments svg:nth-child(1) {
+    top: 84px;
+    left: 72px;
+  }
+
+  .detail.focused .ornaments svg:nth-child(2) {
+    top: 120px;
+    right: 68px;
+  }
+
+  .detail.focused .ornaments svg:nth-child(3) {
+    bottom: 96px;
+    left: 84px;
+  }
+
+  .detail.focused .jumbo img.card-photo {
+    width: 268px;
+  }
+
+  .detail.focused .sheet {
+    margin-top: 0;
+    border-radius: 0;
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .detail.focused .sheet h3 {
+    margin-top: 22px;
+    margin-bottom: 12px;
+  }
+
+  .detail.focused .swatches {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .detail.focused .swatches button {
+    min-height: 70px;
+    font-size: 13px;
+  }
+
+  .detail.compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 40px;
+    row-gap: 24px;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 40px;
+  }
+
+  .detail.compare .variants {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    gap: 14px;
+  }
+
+  .detail.compare .variants button {
+    padding: 16px 14px 14px;
+  }
+
+  .detail.compare .variants button img.card-photo {
+    width: 144px;
+  }
+
+  .detail.compare .compare-head {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    padding-top: 12px;
+  }
+
+  .detail.compare .compare-head .athlete h2 {
+    font-size: 34px;
+  }
+
+  .detail.compare .purchase {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    gap: 16px;
+  }
+}

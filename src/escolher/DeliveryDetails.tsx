@@ -1,7 +1,7 @@
 import { isPickup, PICKUP_NAME } from './pickup';
 import { recordUX } from './metrics';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { CheckCircle2, Truck } from 'lucide-react';
+import { CheckCircle2, MapPin, Truck } from 'lucide-react';
 import {
   digits, emptyAddress, formatCep, formatDays, isCompleteAddress, quoteFor, readDeliveryOptions,
   type Address, type DeliveryDraft,
@@ -84,8 +84,20 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
   valueRef.current = value;
   const address = value.address;
   const quote = quoteFor(value, quantity);
-  const pickup = isPickup(quote?.options.find(option => option.id === value.serviceId));
+  const selectedOption = quote?.options.find(option => option.id === value.serviceId);
+  const pickup = isPickup(selectedOption);
   const addressReady = isCompleteAddress(address);
+  const showingConfirmedCard = !pickup && !value.addressIntent && (value.useAddress || addressReady);
+  const destinationTitle = pickup
+    ? PICKUP_NAME
+    : selectedOption
+      ? `${selectedOption.name} · ${formatDays(selectedOption.deliveryDays)}`
+      : 'Sem endereço obrigatório · Combinar no atendimento';
+  const destinationHint = pickup
+    ? 'Local e horário combinados no atendimento · seu endereço não será enviado.'
+    : selectedOption && address.cep
+      ? `CEP ${address.cep} · estimativa sujeita a confirmação no atendimento.`
+      : 'Você pode calcular o prazo pelo CEP abaixo ou seguir direto para solicitar a cotação.';
   const missingAddress = !addressReady;
   const isDeliveryCleared =
     !address.cep &&
@@ -249,6 +261,16 @@ export function DeliveryDetails({ value, setValue, quantity, onConfirmed }: {
         </div>
         <p className="review-note">Consulte as opções pelo CEP. O atendimento confirma o frete ou combina a retirada em São Paulo/SP.</p>
       </header>
+
+      {!showingConfirmedCard && (
+        <div className={'delivery-destination-tag' + (pickup || Boolean(selectedOption) ? ' is-active' : '')}>
+          <MapPin size={18} aria-hidden="true" />
+          <div>
+            <strong>{destinationTitle}</strong>
+            <span>{destinationHint}</span>
+          </div>
+        </div>
+      )}
 
       <div className="delivery-lookup">
         <label className="checkout-field" htmlFor="delivery-cep">

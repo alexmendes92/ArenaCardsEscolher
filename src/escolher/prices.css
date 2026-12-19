@@ -50,7 +50,7 @@
 .legend-card.is-single.is-selected .item-price.is-quote,
 .rarity[aria-pressed="true"] .item-price.is-quote,
 .rarity-group .item-price.is-quote {
-  color: #e6dcf7;
+  color: var(--ac-legend-bg);
 }
 
 /* Linha de lista (StickerRow / Review / Summary / SearchDialog) */
@@ -63,7 +63,7 @@
 .item-price.is-pill {
   font-size: 0.72rem;
   font-weight: 700;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .legend-variant-label:has(.item-price) {
@@ -76,7 +76,8 @@
 .legend-variant-label .item-price.is-pill {
   flex-basis: 100%;
   justify-content: center;
-  font-size: 10px;
+  font-size: 11px;
+  opacity: 1;
 }
 
 .legend-variant[aria-pressed="true"] .item-price-now {
@@ -139,7 +140,7 @@
 
 .review-total .price-subtotal-line span,
 .review-total .price-subtotal-note {
-  color: #d2e2cf;
+  color: var(--ac-on-brand-muted, #d2e2cf);
 }
 
 .review-total .price-subtotal-line strong {

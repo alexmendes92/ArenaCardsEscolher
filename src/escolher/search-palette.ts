@@ -66,14 +66,39 @@ const synonyms = new Map(Object.entries({
   mascotes: 'mascote', estadios: 'estadio', brilhantes: 'brilhante',
 }));
 
-function tokenize(text: string): string[] {
-  const norm = purchaseTerms(text);
-  if (!norm) return [];
-  return norm.split(/\s+/).filter(Boolean).map((word) => synonyms.get(word) ?? word);
-}
-
 function compactQuery(token: string): string {
   return token.replace(/\s/g, '').replace(/^fw(?=\d)/, 'fwc').replace(/^([a-z]+)0+(\d+)$/, '$1$2');
+}
+
+const knownCompactCodes: ReadonlySet<string> = (() => {
+  const codes = new Set<string>();
+  for (const ed of editions) {
+    for (const sticker of getCatalogForPicker(ed)) {
+      const normCode = normalize(sticker.code).replace(/\s/g, '');
+      codes.add(normCode);
+      codes.add(compactQuery(normCode));
+      for (const alias of sticker.aliases ?? []) {
+        const normAlias = normalize(alias).replace(/\s/g, '');
+        codes.add(normAlias);
+        codes.add(compactQuery(normAlias));
+      }
+    }
+  }
+  return codes;
+})();
+
+/** Une prefixo e número separados por espaço apenas quando formam um código real do catálogo (ex.: "BRA 14" -> "bra14"). */
+export function collapseSpacedCodes(text: string): string {
+  return text.replace(/\b([a-z]{1,5})\s+(0*\d{1,3})\b/g, (raw, prefix: string, digits: string) => {
+    const candidate = compactQuery(prefix + digits);
+    return knownCompactCodes.has(candidate) ? candidate : raw;
+  });
+}
+
+function tokenize(text: string): string[] {
+  const norm = collapseSpacedCodes(purchaseTerms(text));
+  if (!norm) return [];
+  return norm.split(/\s+/).filter(Boolean).map((word) => synonyms.get(word) ?? word);
 }
 
 function scoreToken(sticker: PickerSticker, token: string): number {
@@ -131,7 +156,7 @@ export function isResultsMode(query: PaletteQuery): boolean {
 }
 
 export function exactCodeHit(text: string, edition: EditionScope): PickerSticker | null {
-  const norm = normalize(text);
+  const norm = collapseSpacedCodes(normalize(text).replace(/\s+/g, ' '));
   if (!norm || /\s/.test(norm)) return null;
   const compact = compactQuery(norm);
   const targetEditions = edition === 'all' ? editions : [edition];
@@ -316,4 +341,119 @@ export function suggestionsFor(collection: Collection, scope: EditionScope) {
     coca: items.slice(0, 4).map((item) => item.name.split(' - ')[0]),
   };
   return terms[collection].map((text) => ({ label: text, text }));
+}
+
+type VocabEntry = { readonly norm: string; readonly display: string };
+
+const SPELLING_STOP_WORDS = new Set([
+  'extra', 'sticker', 'legend', 'parte', 'foto', 'selecao', 'fifa', 'world',
+]);
+
+const vocabCache = new Map<EditionScope, readonly VocabEntry[]>();
+
+function getVocabulary(scope: EditionScope): readonly VocabEntry[] {
+  const cached = vocabCache.get(scope);
+  if (cached) return cached;
+
+  const targetEditions = scope === 'all' ? editions : [scope];
+  const counts = new Map<string, { display: string; weight: number }>();
+
+  const register = (word: string, boost: number) => {
+    const clean = word.trim();
+    const norm = normalize(clean);
+    if (norm.length < 4 || /\d/.test(norm) || SPELLING_STOP_WORDS.has(norm)) return;
+    const prev = counts.get(norm);
+    if (prev) {
+      prev.weight += boost;
+    } else {
+      counts.set(norm, { display: clean, weight: boost });
+    }
+  };
+
+  for (const label of ['Escudos', 'Campeões', 'Estádios', 'Brilhantes']) {
+    register(label, 30);
+  }
+  if (scope !== '2018') register('Legends', 30);
+
+  for (const ed of targetEditions) {
+    for (const team of getSortedTeamsForPicker(ed)) {
+      if (!/\s/.test(team.name)) register(team.name, 50);
+      for (const part of team.name.split(/[^\p{L}\p{M}]+/u)) {
+        register(part, 25);
+      }
+    }
+    for (const sticker of getCatalogForPicker(ed)) {
+      const weight = sticker.collection === 'legends' ? 20 : 2;
+      const baseName = sticker.name
+        .replace(/\s*\(Extra Sticker Legend\)/i, '')
+        .replace(/\s*\([^)]*\)$/, '');
+      for (const part of baseName.split(/[^\p{L}\p{M}]+/u)) {
+        register(part, weight);
+      }
+      if (sticker.alternateName) {
+        for (const part of sticker.alternateName.split(/[^\p{L}\p{M}]+/u)) {
+          register(part, 1);
+        }
+      }
+    }
+  }
+
+  const list = [...counts.entries()]
+    .sort((a, b) => b[1].weight - a[1].weight)
+    .map(([norm, { display }]) => ({ norm, display }));
+
+  vocabCache.set(scope, list);
+  return list;
+}
+
+function isOneEditOrSwap(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let diff = -1;
+    let count = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) {
+        count += 1;
+        if (count === 1) diff = i;
+        else if (count === 2) {
+          if (i !== diff + 1 || a[diff] !== b[i] || a[i] !== b[diff]) return false;
+        } else {
+          return false;
+        }
+      }
+    }
+    return count === 1 || count === 2;
+  }
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  let i = 0;
+  let j = 0;
+  let skipped = false;
+  while (i < long.length && j < short.length) {
+    if (long[i] === short[j]) {
+      i += 1;
+      j += 1;
+    } else {
+      if (skipped) return false;
+      skipped = true;
+      i += 1;
+    }
+  }
+  return true;
+}
+
+/** Sugere correção explícita de 1 edição/transposição para consultas sem resultado (nunca substitui automaticamente). */
+export function suggestSpelling(text: string, edition: EditionScope): string | null {
+  const raw = normalize(text).replace(/\s+/g, ' ').trim();
+  if (raw.length < 4 || raw.length > 28 || /[\s\d]/.test(raw)) return null;
+
+  const vocab = getVocabulary(edition);
+  if (vocab.some((entry) => entry.norm === raw)) return null;
+
+  let fallback: string | null = null;
+  for (const entry of vocab) {
+    if (!isOneEditOrSwap(raw, entry.norm)) continue;
+    if (entry.norm[0] === raw[0]) return entry.display;
+    if (!fallback) fallback = entry.display;
+  }
+  return fallback;
 }

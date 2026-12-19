@@ -1,0 +1,139 @@
+/* Leituras para desktop dos estudos originalmente desenhados em 390 × 844.
+   Os mesmos elementos, dados, gestos e diálogos continuam sob controle de cada estudo. */
+@media(min-width:960px){
+  html.galeria-desktop{--view-w:min(100vw,1160px);--view-h:max(844px,100dvh)}
+  .galeria-desktop body[data-base]{background:#e9ede7;max-width:none!important}
+  .galeria-desktop [data-base=especiais] .phone:not(.v1,.v5) .appbar,
+  .galeria-desktop [data-base=legends] .phone:not(.v1,.v5) .appbar{color:#0f3527}
+  .galeria-desktop [data-base=especiais] .phone:not(.v1,.v5) .appbar .basket,
+  .galeria-desktop [data-base=legends] .phone:not(.v1,.v5) .appbar .basket{background:#0f3527;color:#fff}
+  .galeria-desktop :is(.phone,.screen){--pad:32px;--g:32px;--edge:32px;box-shadow:0 0 0 1px #162e2012}
+  .galeria-desktop :is(.phone,.screen) :is(.appbar,.album-bar,header.mast){padding-inline:32px}
+  .galeria-desktop .phone .appbar{border-bottom:1px solid #18362616}
+  .galeria-desktop :is(.phone,.screen) .brand{font-size:24px}
+  .galeria-desktop :is(.phone,.screen) :is(.hero,.team-hero,.banner,.pitch,.compact-head,.stadium-mini) h2{font-size:36px;line-height:1.08}
+  .galeria-desktop :is(.phone,.screen) :is(.hero,.team-hero,.banner,.pitch,.compact-head,.stadium-mini) p{font-size:16px}
+  .galeria-desktop .phone :is(.hero,.team-hero,.banner){padding-inline:32px}
+  .galeria-desktop .phone .tools{width:auto;margin-inline:32px}
+  .galeria-desktop .phone .heading{margin-inline:32px}
+  .galeria-desktop .phone .foot{padding-inline:32px;justify-content:center;gap:16px}
+  .galeria-desktop .phone .foot button.primary{max-width:430px}
+  .galeria-desktop :is(.phone,.screen) :is(.sheet,.tray,.dialog)[role=dialog]{max-width:580px;margin-inline:auto}
+
+  /* Países e jogadores. As colunas seguem o tamanho do cromo, não o número de itens. */
+  .galeria-desktop .phone :is(.hero,.team-hero):has(>.book) .book{left:auto;right:42px}
+  .galeria-desktop [data-base=selecoes] .v3 .hero::before,
+  .galeria-desktop [data-base=selecoes] .v5 .hero::after{left:auto;width:420px;right:0}
+  .galeria-desktop [data-base=por-grupo] .v3 .hero::before,
+  .galeria-desktop [data-base=por-grupo] .v3 .hero::after{left:auto;right:0;width:410px;transform:scaleX(-1)}
+  .galeria-desktop [data-base=selecoes] .phone .grid-layout{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .galeria-desktop [data-base=selecoes] .phone .compact-layout{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+  .galeria-desktop [data-base=selecoes] .phone .art-layout{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  .galeria-desktop [data-base=selecoes] .phone.v3 .results:has(.pool-row),
+  .galeria-desktop [data-base=selecoes] .phone.v4 .results:has(>section):not(.picks),
+  .galeria-desktop [data-base=por-grupo] .phone .directory{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start
+  }
+  .galeria-desktop [data-base=selecoes] .phone.v4 .results:has(>section):not(.picks){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .galeria-desktop [data-base=selecoes] .phone .picks{grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
+  .galeria-desktop [data-base=selecoes] .phone.v3 .picks,
+  .galeria-desktop [data-base=por-grupo] .phone .picks{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .galeria-desktop [data-base=selecoes] .phone.v4 .picks,
+  .galeria-desktop [data-base=por-grupo] .phone.v3 .picks{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+  .galeria-desktop [data-base=selecoes] .phone.v5 .picks{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .galeria-desktop :is([data-base=selecoes],[data-base=por-grupo]) .phone .strip{justify-content:center}
+  .galeria-desktop [data-base=selecoes] .phone .indices{justify-content:safe center}
+  .galeria-desktop [data-base=selecoes] .phone .strip{justify-content:safe center}
+  .galeria-desktop [data-base=selecoes] .phone .roll{padding-inline:12px}
+  .galeria-desktop :is([data-base=selecoes],[data-base=por-grupo]) .phone .picks .pick{min-height:70px}
+  .galeria-desktop [data-base=selecoes] .phone:is(.v1,.v2) .picks .pick{min-height:92px}
+  .galeria-desktop .phone:has(.team-hero) .heading{margin-block:28px 22px}
+  .galeria-desktop [data-base=por-grupo] .phone.v3 .directory{grid-template-columns:1fr 1fr}
+
+  /* Especiais e Legends. */
+  .galeria-desktop :is([data-base=especiais],[data-base=legends]) .phone .banner{height:156px;flex:none;margin-top:18px}
+  .galeria-desktop :is([data-base=especiais],[data-base=legends]) .phone .results:has(>.line,>.chapter,>.theme,>.quartet,>.player){
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px;align-items:start
+  }
+  .galeria-desktop [data-base=especiais] .phone .results>.section-title{grid-column:1/-1}
+  .galeria-desktop [data-base=especiais] .phone .tiles,.galeria-desktop [data-base=legends] .phone.v3 .results{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px}
+  .galeria-desktop :is([data-base=especiais],[data-base=legends]) .phone.v5{
+    display:grid;grid-template:70px 1fr/55% 1fr;align-items:stretch
+  }
+  .galeria-desktop .v5:has(.museum) .appbar{grid-column:1/-1}
+  .galeria-desktop .v5 .museum{min-height:0;padding:20px 66px 40px}
+  .galeria-desktop .v5 .tray{height:100%;border-radius:0;padding:70px 56px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .galeria-desktop .v5 .tray .bio{height:auto;min-height:90px}
+  .galeria-desktop .v5 .tray .bio :is(h2,h3){font-size:32px;line-height:1.1}
+  .galeria-desktop .v5 .museum .stage{min-height:0}
+
+  /* Central de ajuda: leitura com largura limitada e ilustração ao lado. */
+  .galeria-desktop [data-base=ajuda] .phone .roll{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:start;gap:24px;padding:40px}
+  .galeria-desktop [data-base=ajuda] .phone .hero{position:sticky;top:0;height:260px;border-radius:16px;padding:22px}
+  .galeria-desktop [data-base=ajuda] .phone .hero h2{font-size:30px}
+  .galeria-desktop [data-base=ajuda] .phone .body{padding-top:0}
+  .galeria-desktop [data-base=ajuda] .phone .body p{font-size:16px;line-height:1.65}
+}
+
+@media(min-width:960px){
+  /* Entrada, edição e atalhos após escolher uma Copa. */
+  .galeria-desktop .stadium .stands{height:445px}
+  .galeria-desktop .stadium .team{position:relative;width:390px;margin:auto;transform:scale(1.13);transform-origin:50% 0}
+  .galeria-desktop .stadium .intro p{max-width:620px;font-size:19px}
+  .galeria-desktop .stadium .actions,.galeria-desktop .quick .actions{display:grid;grid-template-columns:1fr 1fr;max-width:650px;margin-inline:auto;gap:20px}
+  .galeria-desktop .editions{padding:220px 48px 0;text-align:center}
+  .galeria-desktop .editions .books{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:80px 0 46px}
+  .galeria-desktop .editions .books button{height:176px}
+  .galeria-desktop .editions h2{font-size:52px}
+  .galeria-desktop .editions .kicker{justify-content:center}
+  .galeria-desktop .quick .pitch .search{left:50%;width:612px;transform:translateX(-50%)}
+  .galeria-desktop .quick .pitch{padding-left:calc(50% - 306px);padding-top:105px}
+  .galeria-desktop .quick .pitch h2{font-size:52px}
+  .galeria-desktop .quick .featured{max-width:660px;margin:auto}
+  .galeria-desktop .quick .stars{max-width:460px;margin-inline:auto}
+  .galeria-desktop .match .ticket{max-width:650px;margin:auto}
+  .galeria-desktop .match .stub .primary{max-width:380px;margin:auto}
+  .galeria-desktop .desk .photo{width:390px;height:570px;top:52%;left:25%;transform:translate(-50%,-50%) scale(1.6)}
+  .galeria-desktop .desk .sheet{width:50%;inset:0 0 0 auto;height:auto;border-radius:0;padding:220px 7% 0}
+  .galeria-desktop .desk .mast{background:var(--paper)}
+  .galeria-desktop .by-team .stadium-mini,.galeria-desktop .by-code .compact-head{padding-inline:56px}
+  .galeria-desktop .by-team .team-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .galeria-desktop .by-team .catalog-body{padding-inline:56px}
+  .galeria-desktop .by-photo .player-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .galeria-desktop .by-photo .shelf-head,.galeria-desktop .by-photo .shelf-cards,.galeria-desktop .by-photo .shelf-tabs{padding-inline:42px}
+  .galeria-desktop .by-code .code-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .galeria-desktop .by-code :is(.code-grid,.code-info,.team-strip){padding-inline:56px}
+
+  /* Vitrine inicial, por código, por país ou álbum. */
+  .galeria-desktop [data-base=tela-principal] .screen .gallery{max-width:780px;margin:auto;gap:28px}
+  .galeria-desktop [data-base=tela-principal] .screen .codes .code{min-height:97px}
+  .galeria-desktop [data-base=tela-principal] .screen .series-row{min-height:108px}
+  .galeria-desktop [data-base=tela-principal] .screen .codes{grid-template-columns:repeat(10,minmax(0,1fr));gap:14px}
+  .galeria-desktop [data-base=tela-principal] .screen .posters{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .galeria-desktop [data-base=tela-principal] .screen .series{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+  .galeria-desktop [data-base=tela-principal] .screen .dock{padding-inline:40px}
+  .galeria-desktop [data-base=tela-principal] .screen .dock .primary{max-width:360px}
+  .galeria-desktop [data-base=tela-principal] .screen .shortcuts{justify-content:space-evenly}
+  body[data-base=primeira-tela-mobile]{max-width:1160px;--gutter:36px}
+  [data-base=primeira-tela-mobile] .products.grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px}
+  [data-base=primeira-tela-mobile] .products.rows{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+  [data-base=primeira-tela-mobile] .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  [data-base=primeira-tela-mobile] .books{max-width:760px;margin:auto;gap:22px}
+
+  /* Produtos, comparação de capas e área de colagem da lista. */
+  .galeria-desktop [data-base=albuns-kits-lista] .phone .bar{display:flex;justify-content:center;align-items:center}
+  .galeria-desktop [data-base=albuns-kits-lista] .phone .bar>*{width:min(100%,620px)}
+  .galeria-desktop .g16 .paper .pad:has(>.productrow),.galeria-desktop .g16 .paper .options{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px
+  }
+  .galeria-desktop .g16 .pad>h3{grid-column:1/-1}
+  .galeria-desktop .g16 .paper .gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .galeria-desktop .g16 .pad .guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+  .galeria-desktop .g16 .guide h3{grid-column:1/-1}
+  .galeria-desktop .g17 .pad,.galeria-desktop .g18 .pad{max-width:800px;margin-inline:auto}
+  .galeria-desktop .g17.v0 .paper{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center}
+  .galeria-desktop .g17.v0 .paper .zoomart{height:100%;display:flex;justify-content:center;align-items:center}
+  .galeria-desktop .g17.v0 .paper .zoomart .art{width:410px;height:390px}
+  .galeria-desktop .g17 .pad .alternatives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .galeria-desktop .g18 .pad textarea{font-size:18px}
+}

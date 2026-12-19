@@ -1,0 +1,228 @@
+/* Parte comum do produto. A moldura e as escalas pertencem a prancha.css. */
+.phone {
+  container-type: size;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.mast, .titulo, dialog form { display: flex; align-items: center; justify-content: space-between }
+.mast { height: 68px; padding: 0 18px; flex: none; position: relative; z-index: 2 }
+.ver { font-size: 14px; background: #0f35270c; border-radius: 14px; padding: 0 12px; gap: 6px }
+.ver b { color: var(--paper); background: var(--forest); min-width: 22px; border-radius: 7px; font-size: 13px; line-height: 22px }
+:is(#album, #craque) .mast { --canto: #e8c568; color: #f2f0e8 }
+:is(#album, #craque) .ver { background: #ffffff19 }
+:is(#album, #craque) .ver b { background: var(--lime); color: var(--forest) }
+h2, .nome { font: 700 36px/1.04 var(--display); letter-spacing: -.055em }
+.kicker { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .1em; font-weight: 700; text-transform: uppercase }
+.kicker::before { content: ''; width: 20px; height: 2px; background: currentColor }
+.miolo { padding: 0 20px 20px }
+.foto { display: block; width: 100%; aspect-ratio: 3/4; object-fit: contain; filter: drop-shadow(0 4px 3px #0f352728) }
+.sem-foto:not(.leque)::before { content: 'Sem foto'; position: absolute; inset: 0; display: grid; place-content: center; font-size: 13px; text-align: center; border: 1px dashed currentColor; border-radius: 4px }
+.bandeira { display: inline-block; width: 22px; height: 15px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px #101a1514 }
+.nome { display: block; font-size: 19px; letter-spacing: -.037em; overflow-wrap: anywhere }
+.meta, .codigo { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 14px; color: var(--muted); font-weight: 500 }
+.retrato { position: relative; display: block }
+[data-cor="base"] { --metal: #b9a1dc; --luz: #e5d3fa; --tom: #f0eaf7 }
+[data-cor="bronze"] { --metal: #b87333; --luz: #ffc893; --tom: #faebdd }
+[data-cor="prata"] { --metal: #9ea3ab; --luz: #e6e8ec; --tom: #edeff2 }
+[data-cor="ouro"] { --metal: #b8891d; --luz: #f8db87; --tom: #fbf0d4 }
+.cores { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px }
+.cores button { gap: 6px; border-radius: 11px; background: var(--tom); font-size: 14px; min-height: 46px }
+[data-cor] > i {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(132deg,#0002,transparent 20%,#fff9 42%,transparent 54%,#0002),var(--metal);
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.cores [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--forest); color: var(--forest) }
+.cores [aria-pressed=true] i { background: var(--forest); color: var(--paper) }
+.cores i svg { width: 13px; height: 13px; stroke-width: 3 }
+.cores button:focus-visible, .cromo:focus-visible { outline-offset: 2px; outline-color: var(--ac-focus-ring) }
+
+/* 01. A arquibancada apresenta a coleção; o recorte curvo devolve a página ao papel. */
+.campo { height: 277px; position: relative; isolation: isolate }
+.campo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 19px;
+  z-index: -1;
+  clip-path: ellipse(92% 100% at 50% 0);
+  background:
+    linear-gradient(180deg,#08281af2,transparent 40%,#0a392676 92%),
+    url('../../../src/escolher/hero-stadium.webp') 79% 48% / cover,
+    var(--forest);
+}
+.campo::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 72px 0 36px;
+  background:
+    linear-gradient(-18deg,transparent 47%,#dfff5e 47.3% 52%,transparent 52.4% 54%,#ffcf60 54.4% 55%,transparent 55.4%),
+    radial-gradient(#fdfad788 1px,transparent 1px) 0 0/5px 5px;
+  mask-image: linear-gradient(transparent,black 32%,black 76%,transparent);
+}
+.leque { position: relative; width: min(100%,390px); height: 204px; margin: auto }
+.leque .foto { width: 29%; position: absolute; top: 21%; left: 11%; transform: rotate(-15deg); filter: drop-shadow(0 10px 7px #031d1ab0) }
+.leque .foto:nth-of-type(2) { left: auto; right: 11%; transform: rotate(15deg) }
+.leque .foto:last-child { width: 35%; top: 6%; left: 32.5%; transform: rotate(2deg) }
+.leque svg { position: absolute; z-index: 1; left: 24%; top: 6%; width: 32px; height: 32px; color: var(--paper) }
+.leque svg + svg { left: auto; right: 15%; top: 62%; color: #ffe09b; width: 26px }
+#album .kicker { color: var(--ac-brand-accent-ink); justify-content: center; margin-top: 8px }
+#album .kicker::after { content: ''; width: 20px; height: 2px; background: currentColor }
+#album h2 { width: fit-content; margin: 2px auto 20px; position: relative; font-size: 44px }
+#album h2::after { content: ''; position: absolute; inset: 100% 9% auto; height: 7px; border-top: 3px solid #dbab45; border-radius: 50%; transform: rotate(-2deg) }
+.grade { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px 9px; margin-top: 20px }
+.cromo { flex-direction: column; justify-content: start; gap: 5px; border-radius: 10px; padding: 3px 0 8px }
+.cromo .retrato { width: 86%; margin-bottom: 2px }
+.cromo .codigo { font-size: 12px; margin: 0; gap: 5px }
+.cromo .bandeira { width: 18px; height: 12px }
+.cromo .nome { display: flex; align-items: center; flex: 1; font: 700 13px/1.23 Jakarta,sans-serif; letter-spacing: -.03em }
+.cromo .sinal { display: grid; place-items: center; position: absolute; right: -5px; bottom: -1px; width: 30px; height: 30px; border: 2px solid var(--paper); border-radius: 50%; background: var(--forest); color: var(--paper) }
+.cromo .sinal svg { width: 17px }
+.cromo[aria-pressed=true] { background: var(--tom); box-shadow: inset 0 0 0 2px var(--forest) }
+.cromo[aria-pressed=true] .sinal { background: var(--lime); color: var(--forest); border-color: var(--forest) }
+
+/* 02. Capa e lombada, uma linha por atleta. Controle e foto mostram a mesma variante. */
+.capa {
+  min-height: 126px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--paper);
+  background:
+    linear-gradient(119deg,transparent 61%,#f4d889 61.2% 69%,transparent 69.2% 70%,#f4d889 70.2% 70.8%,transparent 71%),
+    repeating-radial-gradient(circle at 114% -32%,transparent 0 16px,#fef5b223 17px,transparent 18px),
+    linear-gradient(115deg,#31193f,#582e64);
+  border-radius: 18px;
+  padding-left: 20px;
+}
+.capa img { width: min(28%,92px); margin-right: 8%; transform: rotate(9deg); filter: drop-shadow(0 5px 4px #16041987) }
+.capa h2 { font-size: 38px; margin: 5px 0 6px }
+.capa p { font-size: 13px; font-weight: 700 }
+.capa .kicker { color: #f7d98b }
+.busca { display: flex; align-items: center; gap: 9px; margin: 18px 0 5px; border: 1px solid var(--ac-border-strong); border-radius: 14px; background: white; padding: 0 14px }
+.busca input { flex: 1; border: 0; min-height: 50px; min-width: 0; font-size: 16px }
+.busca input::placeholder { color: var(--muted) }
+.linha { display: grid; grid-template-columns: 21% minmax(0,1fr); gap: 14px; padding: 14px 0; align-items: center }
+.linha + .linha, .resumo > div + div { border-top: 1px solid var(--line) }
+.linha .cores { margin-top: 10px; gap: 4px }
+.linha .cores button { font-size: 12px; flex-direction: column; line-height: 1.1; gap: 4px; min-height: 48px }
+.linha .meta { font-size: 13px }
+.vazio { margin: 34px auto; text-align: center }
+.vazio button { margin: 8px auto; text-decoration: underline }
+
+/* 03. A luz acompanha o metal escolhido, sem repintar a arte. A ficha permanece no papel. */
+#craque .phone { display: flex; flex-direction: column; background: linear-gradient(155deg,#0f3527,#071d19); color: var(--paper); padding-bottom: 0 }
+.palco { flex: 1 0 auto; display: flex; flex-direction: column; padding: 10px 18px 24px; overflow: clip }
+.titulo { padding: 0 3px; color: var(--luz) }
+.titulo h2 { font-size: 40px }
+.folhear {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  justify-items: center;
+  min-height: 350px;
+  background: radial-gradient(ellipse closest-side,color-mix(in srgb,var(--metal) 35%,transparent),transparent);
+}
+.folhear::before, .folhear::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--luz) 0deg 1deg,transparent 1.1deg 9deg);
+  mask-image: radial-gradient(closest-side,transparent 53%,#0006 71%,transparent);
+}
+.folhear::after {
+  width: 85%;
+  height: 91%;
+  background: none;
+  mask-image: none;
+  transform: rotate(21deg);
+  box-shadow: 0 0 0 1px var(--metal),0 0 0 11px #092820,0 0 0 12px var(--metal);
+  opacity: .46;
+}
+.folhear button { border-radius: 50%; border: 1px solid #d9dfc999; color: var(--luz); z-index: 2 }
+.folhear button:first-child svg { transform: rotate(180deg) }
+.arte { position: relative; width: 88%; max-width: 227px; transform: rotate(-7deg) }
+.arte .foto { filter: drop-shadow(0 16px 14px #001811aa) }
+.arte::after { content: '✦'; position: absolute; color: var(--luz); font-size: 43px; top: -25px; right: -12px }
+.indice { text-align: center; color: var(--luz); font-size: 13px; font-weight: 700; letter-spacing: .13em }
+.ficha { background: var(--paper); color: var(--forest); border-radius: 28px 28px 0 0; padding: 25px 20px max(24px,env(safe-area-inset-bottom)); text-align: center }
+.jogador .nome { font-size: 29px }
+.jogador .meta { justify-content: center; margin: 8px 0 21px }
+.acao { width: 100%; min-height: 54px; border-radius: 14px; background: var(--forest); color: var(--paper); font-size: 16px; margin-top: 16px }
+.acao svg { color: var(--lime) }
+.acao[aria-pressed=true] { background: var(--lime); color: var(--ac-cta-ink) }
+.acao[aria-pressed=true] svg { color: inherit }
+
+dialog { color: var(--forest); background: var(--paper); border: 0; border-radius: 24px; padding: 20px; width: min(390px,94vw); max-height: 85dvh }
+dialog::backdrop { background: #031b13aa }
+dialog h2 { font-size: 27px }
+dialog p { margin: 10px 0; color: var(--muted) }
+.resumo > div { display: grid; grid-template-columns: 52px 1fr 44px; gap: 14px; align-items: center; padding: 14px 0 }
+.resumo b { font-size: 13px; display: flex; align-items: center; gap: 6px; margin-top: 6px }
+@media (hover: hover) {
+  .ver:hover, .folhear button:hover, .cores button:hover, .cromo:hover { outline: 1px solid currentColor; outline-offset: 1px }
+  .acao:hover { text-decoration: underline }
+}
+@container (max-width: 365px) {
+  .mast { padding-inline: 12px }
+  .brand { font-size: 19px }
+  .miolo, .ficha { padding-inline: 12px }
+  .linha { gap: 10px }
+  .folhear { min-height: 310px }
+  .titulo h2 { font-size: 32px }
+  .cores { gap: 4px }
+  .cores button { gap: 3px; font-size: 13px }
+  .cromo .nome { font-size: 12px }
+  .campo { height: 254px }
+  .leque { height: 179px }
+}
+/* A barra da prancha também ocupa altura. Preserve o gesto principal no celular curto. */
+@container (max-height: 730px) and (max-width: 839px) {
+  #craque .mast { height: 56px }
+  .palco { padding-block: 4px 12px }
+  .titulo h2 { font-size: 28px }
+  .folhear { min-height: 248px }
+  .arte { max-width: clamp(134px,75cqh - 300px,227px) }
+  .ficha { padding-block: 16px max(14px,env(safe-area-inset-bottom)) }
+  .jogador .nome { font-size: 25px }
+  .jogador .meta { margin-block: 4px 12px }
+  .acao { margin-top: 10px; min-height: 48px }
+}
+@container (min-width: 480px) {
+  .mast, .miolo { width: 100%; max-width: 1040px; margin-inline: auto }
+  .grade { grid-template-columns: repeat(3,minmax(0,150px)); justify-content: center }
+  .folhear { width: 420px; margin-inline: auto }
+  .ficha { padding-inline: max(22px, (100cqw - 400px) / 2) }
+  #album .cores { max-width: 450px; margin-inline: auto }
+  .linha { grid-template-columns: 84px minmax(0,1fr) }
+}
+@media (min-width: 840px) {
+  .isolada .linhas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 40px }
+  .isolada .linha { border-bottom: 1px solid var(--line); border-top: none }
+  .isolada .capa { padding: 22px 32px }
+  .isolada .capa h2 { font-size: 42px }
+}
+@media (min-width: 960px) {
+  .isolada .campo { height: 335px }
+  .isolada .leque { width: 480px; height: 257px }
+  .isolada .grade { grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 32px; gap: 18px }
+  .isolada .cromo .nome { font-size: 16px }
+  .isolada #album h2 { font-size: 56px }
+  .isolada #craque .phone { display: grid; grid-template-columns: repeat(2,minmax(0,500px)); justify-content: center; align-content: center; gap: 24px }
+  .isolada #craque .mast { grid-column: 1/-1 }
+  .isolada .ficha { padding: 44px 36px; border-radius: 28px; align-self: center; margin-right: 18px }
+  .isolada .folhear { min-height: 480px }
+  .isolada .arte { max-width: 290px }
+}

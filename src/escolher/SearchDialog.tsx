@@ -38,6 +38,7 @@ import {
   isResultsMode,
   isCodeList,
   suggestionsFor,
+  suggestSpelling,
   groupDestination,
   searchPalette,
   type EditionScope,
@@ -358,6 +359,10 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
   const exact = useMemo(() => isOpen && !canImport && text && text === deferredText
     ? exactCodeHit(text, editionScope) : null, [isOpen, canImport, text, deferredText, editionScope]);
   const hasAnyResults = Boolean(result && (result.teams.length > 0 || result.groups.length > 0));
+  const spellingSuggestion = useMemo(
+    () => (!isOpen || hasAnyResults || canImport || !text.trim() ? null : suggestSpelling(text, editionScope)),
+    [isOpen, hasAnyResults, canImport, text, editionScope],
+  );
 
   useEffect(() => {
     if (!isOpen || !text.trim() || hasAnyResults || canImport || result?.otherEditions.length) return;
@@ -798,6 +803,21 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
                     ? 'Tente outro código ou limpe os filtros.'
                     : 'Confira o nome ou o código, ou tente outra Copa.'}
                 </p>
+                {spellingSuggestion && (
+                  <button
+                    type="button"
+                    data-palette-item=""
+                    className="palette-spelling-btn"
+                    onClick={() => {
+                      setText(spellingSuggestion);
+                      setResultLimit(PAGE_SIZE);
+                      onAnnounce('Buscando por ' + spellingSuggestion + '.');
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    Você quis dizer “{spellingSuggestion}”?
+                  </button>
+                )}
                 <div className="palette-empty-actions">
                   {result?.otherEditions.map((match) => (
                     <button

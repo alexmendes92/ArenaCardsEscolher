@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>Galeria de mockups · ArenaCards</title>
+  <link rel="icon" href="../../public/favicon.svg">
+  <link rel="stylesheet" href="galeria/galeria.css">
+  <script defer src="galeria/icones.js"></script>
+  <script defer src="galeria/acervo.js"></script>
+  <style>
+    .mast .novas-telas{background:var(--green);color:white;font-size:13px;white-space:nowrap;padding:0 14px}
+    .novas-telas b{display:none}
+    @media(max-width:760px){.mast .novas-telas{padding:0 7px}.novas-telas span{display:none}.novas-telas b{display:block}}
+    @media(max-width:370px){.mast .brand{font-size:18px}.mast .brand svg{width:22px}}
+  </style>
+  <script defer src="edicao-de-colecionador/amostra.js"></script>
+  <script defer src="edicao-de-colecionador/galeria.js"></script>
+  <script defer src="central-da-lista/galeria.js"></script>
+  <script defer src="galeria/galeria.js"></script>
+</head>
+<body>
+  <a href="#comparacao" class="skip">Ir para a comparação</a>
+  <header class="mast">
+    <button id="menu" aria-label="Mostrar ou ocultar áreas" aria-controls="rail" aria-expanded="true"></button>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" aria-hidden="true" focusable="false"><path d="M 20.59 103.48 L 32.03 16.35 A 5 5 0 0 1 36.99 12 L 56 12 L 100 56 L 100 104 A 4 4 0 0 1 96 108 L 78 108 L 72 84 L 48 84 L 42 108 L 24.56 108 A 4 4 0 0 1 20.59 103.48 Z M 59.5 37 L 46.5 68 L 72.5 68 Z" fill="#0F3527" fill-rule="evenodd"></path><path d="M 69 12 L 95 12 A 5 5 0 0 1 100 17 L 100 43 Z" fill="#B67C10"></path></svg>ArenaCards</div>
+    <span class="mast-title">Galeria de mockups</span>
+    <div class="right">
+      <button id="find" aria-label="Buscar mockups" aria-keyshortcuts="/">Buscar</button>
+      <button id="help" aria-label="Como comparar"></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="rail" aria-label="Índice de áreas">
+      <div class="rail-title"><strong>Áreas</strong><span id="amount"></span><button id="close-nav" aria-label="Fechar áreas"></button></div>
+      <nav id="areas" aria-label="Áreas da galeria"></nav>
+    </aside>
+    <main id="comparacao" tabindex="-1">
+      <section class="controls" aria-label="Visualização">
+        <div class="topic">
+          <div id="eyebrow"></div>
+          <div class="title"><h1></h1><div class="sequential"><button id="prev" aria-label="Área anterior"></button><button id="next" aria-label="Próxima área"></button></div></div>
+        </div>
+        <div class="modes" role="group" aria-label="Formato de comparação"></div>
+      </section>
+      <section id="workspace" aria-label="Protótipos interativos"></section>
+      <footer><span id="tip"></span><button id="reset">Reiniciar telas</button></footer>
+    </main>
+  </div>
+  <dialog aria-labelledby="modal-heading"></dialog>
+  <div id="announcement" class="sr" role="status"></div>
+  <noscript>Ative o JavaScript para abrir os mockups interativos.</noscript>
+</body>
+</html>

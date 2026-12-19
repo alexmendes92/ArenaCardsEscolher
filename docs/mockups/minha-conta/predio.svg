@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" fill="none">
+  <defs>
+    <!-- Silhueta identica de selo postal perfurado (18x20 picotes semicirculares uniformes) -->
+    <path id="stamp-paper" d="M3 3h3a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h3v3a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v3h-3a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-3v-3a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-3Z"/>
+
+    <clipPath id="art-window">
+      <rect x="13.5" y="13.5" width="91" height="103" rx="0.8"/>
+    </clipPath>
+
+    <!-- Recortes das 5 fileiras de janelas modernistas em perspectiva 3/4 -->
+    <clipPath id="front-windows-clip">
+      <polygon points="34.2,41.4 61.4,30.1 61.4,36.8 34.2,47.3"/>
+      <polygon points="34.2,50.3 61.4,40.8 61.4,47.5 34.2,56.2"/>
+      <polygon points="34.2,59.2 61.4,51.5 61.4,58.2 34.2,65.1"/>
+      <polygon points="34.2,68.1 61.4,62.2 61.4,68.9 34.2,74.0"/>
+      <polygon points="34.2,77.0 61.4,72.9 61.4,79.6 34.2,82.9"/>
+    </clipPath>
+
+    <clipPath id="side-windows-clip">
+      <polygon points="66.6,31.2 84.8,42.3 84.8,48.1 66.6,37.8"/>
+      <polygon points="66.6,41.8 84.8,51.1 84.8,56.9 66.6,48.4"/>
+      <polygon points="66.6,52.4 84.8,59.9 84.8,65.7 66.6,59.0"/>
+      <polygon points="66.6,63.0 84.8,68.7 84.8,74.5 66.6,69.6"/>
+      <polygon points="66.6,73.6 84.8,77.5 84.8,83.3 66.6,80.2"/>
+    </clipPath>
+
+    <rect id="corner-dot" width="2.2" height="2.2" fill="#FAF4E4"/>
+
+    <!-- Nuvem branca art deco -->
+    <g id="cloud-white">
+      <path d="M2 9.2h21.5a3.3 3.3 0 0 0-.4-6.5A5.1 5.1 0 0 0 13.5 1a4.3 4.3 0 0 0-7.7 2A3.1 3.1 0 0 0 2 9.2Z" fill="#FFFFFF"/>
+      <path d="M1.4 8.6h22.7c-.4.4-.9.6-1.6.6H2c-.3 0-.5-.2-.6-.6Z" fill="#D5E9F8"/>
+    </g>
+
+    <!-- Modulo vertical de caixilho azul cobalto e reflexo nas janelas frontais -->
+    <g id="front-bay">
+      <rect x="0" y="28" width="5.2" height="58" fill="#1857B8"/>
+      <rect x="0.7" y="28" width="3.8" height="58" fill="#5EB2EE"/>
+      <rect x="0.7" y="28" width="1.5" height="58" fill="#AEE0FC"/>
+      <rect x="0" y="28" width="0.8" height="58" fill="#0B3373"/>
+      <line x1="2.6" y1="28" x2="2.6" y2="86" stroke="#FAF2DC" stroke-width="0.75"/>
+    </g>
+
+    <!-- Modulo vertical de janelas na fachada lateral em sombra azul petroleo -->
+    <g id="side-bay">
+      <rect x="0" y="30" width="4.6" height="56" fill="#0A3144"/>
+      <rect x="0.7" y="30" width="3.2" height="56" fill="#216C8C"/>
+      <rect x="0.7" y="30" width="1.1" height="56" fill="#3C8CAE"/>
+      <line x1="2.3" y1="30" x2="2.3" y2="86" stroke="#082433" stroke-width="0.7"/>
+    </g>
+
+    <!-- Janelas repetidas dos predios menores ao fundo -->
+    <g id="bg-win-row">
+      <rect x="0" y="0" width="2.4" height="3.2" fill="#CBE7FC"/>
+      <rect x="3.8" y="0" width="2.4" height="3.2" fill="#CBE7FC"/>
+      <rect x="7.6" y="0" width="2.4" height="3.2" fill="#CBE7FC"/>
+    </g>
+
+    <!-- Arvore urbana exuberante na calcada -->
+    <g id="sidewalk-tree">
+      <rect x="7.1" y="15" width="2.2" height="10.5" fill="#5A422E"/>
+      <rect x="7.1" y="15" width="1" height="10.5" fill="#7D5D41"/>
+      <circle cx="8.2" cy="10.5" r="7.4" fill="#155D46"/>
+      <circle cx="5.2" cy="11.8" r="5.2" fill="#155D46"/>
+      <circle cx="11.4" cy="12" r="5" fill="#0E4433"/>
+      <path d="M3.2 13.5a6.8 6.8 0 0 1 10-8.2 5.4 5.4 0 0 1 1.6 6.8c-3.5 1.8-8.2 2.2-11.6 1.4Z" fill="#258967"/>
+      <circle cx="6.2" cy="7.4" r="3.6" fill="#4DB891"/>
+    </g>
+
+    <!-- Canteiro verde de calcada -->
+    <g id="sidewalk-hedge">
+      <path d="M0 7C0 3.5 2.8 1 6.2 1c1.8 0 3.4.7 4.5 1.9A4.8 4.8 0 0 1 14.8 1c3.1 0 5.4 2.4 5.4 6H0Z" fill="#145A44"/>
+      <path d="M1.5 7c.5-2.6 2.5-4.4 5-4.4 1.6 0 3 .7 3.9 1.8.8-.9 2-1.4 3.3-1.4 2.2 0 3.9 1.6 4.3 4H1.5Z" fill="#2D9672"/>
+      <path d="M3.2 7c.6-1.6 1.9-2.6 3.6-2.6 1.3 0 2.5.6 3.1 1.6h-6.7v1Z" fill="#5CC59E"/>
+    </g>
+  </defs>
+
+  <!-- Sombra deslocada sutil e papel marfim perfurado -->
+  <use href="#stamp-paper" x="2.2" y="2.6" fill="#D2CCC0"/>
+  <use href="#stamp-paper" fill="#FAF4E4" stroke="#B8B1A0" stroke-width="0.9" stroke-linejoin="round"/>
+
+  <!-- Moldura estreita azul cobalto com filete marfim -->
+  <rect x="10" y="10" width="98" height="110" rx="1.4" fill="#164FA3"/>
+  <rect x="12.4" y="12.4" width="93.2" height="105.2" rx="1" stroke="#FAF4E4" stroke-width="1"/>
+  <use href="#corner-dot" x="10.8" y="10.8"/>
+  <use href="#corner-dot" x="105" y="10.8"/>
+  <use href="#corner-dot" x="10.8" y="117"/>
+  <use href="#corner-dot" x="105" y="117"/>
+
+  <!-- Cena principal recortada na janela do selo -->
+  <g clip-path="url(#art-window)">
+    <!-- Ceu celeste em duas faixas serigraficas -->
+    <rect x="13.5" y="13.5" width="91" height="103" fill="#93D2F6"/>
+    <rect x="13.5" y="56" width="91" height="46" fill="#BCE4FB"/>
+
+    <!-- Sol amarelo no alto a esquerda -->
+    <circle cx="26.5" cy="27.5" r="11" fill="#FDE68E"/>
+    <circle cx="26.5" cy="27.5" r="8.2" fill="#F4C124"/>
+
+    <!-- Nuvens brancas -->
+    <use href="#cloud-white" transform="translate(14 34) scale(0.9)"/>
+    <use href="#cloud-white" transform="translate(79 21.5) scale(0.96)"/>
+
+    <!-- PREDIOS MENORES AO FUNDO (skyline urbano modernista) -->
+    <!-- Predio menor esquerdo -->
+    <rect x="15.5" y="61" width="14.5" height="42" fill="#689AD4"/>
+    <rect x="30" y="61" width="4.5" height="42" fill="#4675AE"/>
+    <use href="#bg-win-row" x="17.6" y="65"/>
+    <use href="#bg-win-row" x="17.6" y="71"/>
+    <use href="#bg-win-row" x="17.6" y="77"/>
+    <use href="#bg-win-row" x="17.6" y="83"/>
+    <rect x="13.5" y="75" width="8.5" height="28" fill="#82B0E3"/>
+
+    <!-- Predios menores a direita -->
+    <rect x="89.5" y="55" width="12.5" height="48" fill="#6E9FD7"/>
+    <rect x="86" y="55" width="3.5" height="48" fill="#436F9E"/>
+    <use href="#bg-win-row" x="90.8" y="59.5"/>
+    <use href="#bg-win-row" x="90.8" y="65.5"/>
+    <use href="#bg-win-row" x="90.8" y="71.5"/>
+    <use href="#bg-win-row" x="90.8" y="77.5"/>
+    <rect x="83.5" y="69" width="9.5" height="34" fill="#5281B9"/>
+    <path d="M85 73h6.5M85 77h6.5M85 81h6.5M85 85h6.5" stroke="#B7DDFB" stroke-width="1.2"/>
+
+    <!-- PREDIO COMERCIAL ALTO MODERNISTA DE 5 ANDARES EM PERSPECTIVA 3/4 -->
+    <!-- Volume de cobertura / caixa d'agua modernista no topo -->
+    <polygon points="46,25.5 61.5,19.2 61.5,25.5 46,30.5" fill="#F4EAD0"/>
+    <polygon points="61.5,19.2 74.5,24.8 74.5,30.5 61.5,25.5" fill="#0E3D52"/>
+    <polygon points="46,24.2 61.5,17.8 74.5,23.5 74.5,25 61.5,19.4 46,25.7" fill="#1857B8"/>
+
+    <!-- Fachada frontal-esquerda iluminada em creme -->
+    <polygon points="32,35.2 64,22 64,105 32,103.5" fill="#FAF2DC"/>
+    <polygon points="62.2,22.7 64,22 64,105 62.2,104.9" fill="#FFFDF6"/>
+
+    <!-- Fachada lateral direita em sombra azul petroleo -->
+    <polygon points="64,22 87,37.4 87,103.2 64,105" fill="#114860"/>
+    <polygon points="64,22 65.8,23.2 65.8,104.9 64,105" fill="#0A3144"/>
+
+    <!-- Platibanda superior azul cobalto (frente) e petroleo escuro (lateral) -->
+    <polygon points="31.2,34.6 64,21 64,24.6 31.2,37.8" fill="#1857B8"/>
+    <polygon points="32,37.5 64,24.6 64,26.8 32,39.4" fill="#D5C8AA"/>
+    <polygon points="64,21 87.8,36.9 87.8,40.1 64,24.6" fill="#092C3D"/>
+
+    <!-- Faixas estruturais azul cobalto sob cada um dos 5 andares frontais -->
+    <polygon points="34.2,47.3 61.4,36.8 61.4,38.7 34.2,49.0" fill="#1857B8"/>
+    <polygon points="34.2,56.2 61.4,47.5 61.4,49.4 34.2,57.9" fill="#1857B8"/>
+    <polygon points="34.2,65.1 61.4,58.2 61.4,60.1 34.2,66.8" fill="#1857B8"/>
+    <polygon points="34.2,74.0 61.4,68.9 61.4,70.8 34.2,75.7" fill="#1857B8"/>
+    <polygon points="34.2,82.9 61.4,79.6 61.4,81.5 34.2,84.5" fill="#1857B8"/>
+
+    <!-- 5 fileiras de janelas frontais recortadas em perspectiva 3/4 -->
+    <g clip-path="url(#front-windows-clip)">
+      <rect x="33.5" y="29" width="28.5" height="56" fill="#FAF2DC"/>
+      <use href="#front-bay" x="34.2"/>
+      <use href="#front-bay" x="41.1"/>
+      <use href="#front-bay" x="48.1"/>
+      <use href="#front-bay" x="55.4"/>
+      <polygon points="34.2,41.4 61.4,30.1 61.4,31.7 34.2,42.8" fill="#0B3373"/>
+      <polygon points="34.2,50.3 61.4,40.8 61.4,42.4 34.2,51.7" fill="#0B3373"/>
+      <polygon points="34.2,59.2 61.4,51.5 61.4,53.1 34.2,60.6" fill="#0B3373"/>
+      <polygon points="34.2,68.1 61.4,62.2 61.4,63.8 34.2,69.5" fill="#0B3373"/>
+      <polygon points="34.2,77.0 61.4,72.9 61.4,74.5 34.2,78.4" fill="#0B3373"/>
+    </g>
+
+    <!-- 5 fileiras de janelas laterais na fachada em sombra azul petroleo -->
+    <g clip-path="url(#side-windows-clip)">
+      <rect x="66" y="30" width="19.5" height="55" fill="#114860"/>
+      <use href="#side-bay" x="67.2"/>
+      <use href="#side-bay" x="73.4"/>
+      <use href="#side-bay" x="79.5"/>
+    </g>
+
+    <!-- Terreo comercial envidracado com pilotis e luz interna quente -->
+    <polygon points="33.8,88.2 62.2,86.2 62.2,104.9 33.8,103.6" fill="#0D397D"/>
+    <polygon points="32,88.5 64,86.2 64,92.2 32,93.2" fill="#07224F"/>
+    <polygon points="35.6,91.6 45.8,91.1 45.8,103.9 35.6,103.5" fill="#4BA3E3"/>
+    <polygon points="48.2,90.9 59.8,90.3 59.8,104.7 48.2,104.1" fill="#F8D568"/>
+    <line x1="54" y1="90.6" x2="54" y2="104.4" stroke="#0D397D" stroke-width="1.3"/>
+    <rect x="32" y="88.5" width="2.2" height="15.1" fill="#EFE4C8"/>
+    <rect x="45.8" y="87.6" width="2.4" height="16.5" fill="#FAF2DC"/>
+    <rect x="60.4" y="86.5" width="3.6" height="18.5" fill="#FAF2DC"/>
+
+    <!-- Porta/vitrine lateral em sombra petroleo -->
+    <polygon points="67.2,87.5 84.2,89.4 84.2,103.3 67.2,104.7" fill="#092A3A"/>
+    <polygon points="69,90.5 75.2,91.1 75.2,104.1 69,104.6" fill="#1C6382"/>
+    <polygon points="77.2,91.3 82.6,91.8 82.6,103.5 77.2,103.9" fill="#17546E"/>
+
+    <!-- MARQUISE AMARELA MODERNISTA EM BALANCO -->
+    <polygon points="27,90.1 66.5,87.2 72.8,89.3 70.5,89.9 64,88.0 32,90.5" fill="#A87008"/>
+    <polygon points="32,86.0 64,83.4 66.5,84.4 27,87.6" fill="#FDE27A"/>
+    <polygon points="64,83.4 70.5,85.7 72.8,86.8 66.5,84.4" fill="#E8B01E"/>
+    <polygon points="27,87.6 66.5,84.4 66.5,87.2 27,90.1" fill="#F5BE22"/>
+    <polygon points="66.5,84.4 72.8,86.8 72.8,89.3 66.5,87.2" fill="#CE8E0E"/>
+
+    <!-- Calcada creme-pedra e meio-fio em perspectiva -->
+    <polygon points="13.5,102.2 64,105 104.5,101.8 104.5,112.5 64,115.2 13.5,111.8" fill="#EFE6CE"/>
+    <polygon points="64,105 87,103.2 104.5,106.2 104.5,111.5 64,114.2" fill="#C9BEA4"/>
+    <polygon points="13.5,110.8 64,114.2 104.5,111.4 104.5,113 64,115.8 13.5,112.4" fill="#BFB396"/>
+    <polygon points="13.5,112.4 64,115.8 104.5,113 104.5,116.5 13.5,116.5" fill="#234F8C"/>
+    <line x1="25" y1="103" x2="18" y2="111" stroke="#D5C8AC" stroke-width="0.9"/>
+    <line x1="44" y1="104" x2="39" y2="112.4" stroke="#D5C8AC" stroke-width="0.9"/>
+    <line x1="64" y1="105" x2="64" y2="114.2" stroke="#B5A88B" stroke-width="0.9"/>
+
+    <!-- ARVORES E VEGETACAO VERDE NA CALCADA -->
+    <use href="#sidewalk-tree" x="15" y="79"/>
+    <use href="#sidewalk-hedge" x="13.5" y="98.5"/>
+    <use href="#sidewalk-tree" x="85.5" y="78.5"/>
+    <use href="#sidewalk-tree" transform="translate(94 82.5) scale(0.8)"/>
+    <use href="#sidewalk-hedge" x="83" y="99"/>
+    <!-- Floreira modernista junto a entrada -->
+    <polygon points="27.5,101.4 36.8,101.9 36.8,104.6 27.5,104.1" fill="#1857B8"/>
+    <use href="#sidewalk-hedge" transform="translate(27.3 98.2) scale(0.48)"/>
+  </g>
+
+  <!-- Contorno interno nitido da janela de arte -->
+  <rect x="13.5" y="13.5" width="91" height="103" rx="0.8" stroke="#0E3B7D" stroke-width="0.8"/>
+</svg>

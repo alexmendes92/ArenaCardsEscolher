@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 133" fill="none">
+  <defs>
+    <radialGradient id="light" cx=".28" cy=".2" r=".85">
+      <stop stop-color="#fff"/>
+      <stop offset=".57" stop-color="#fdfcf8"/>
+      <stop offset=".84" stop-color="#e3ead3"/>
+      <stop offset="1" stop-color="#b9c5a8"/>
+    </radialGradient>
+    <pattern id="dot" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#0f3527"/>
+    </pattern>
+    <clipPath id="edge"><circle r="47"/></clipPath>
+  </defs>
+  <path d="M2 91Q53 45 118 22L85 68Z" fill="#b4d137"/>
+  <path d="M8 106Q56 67 105 58L71 80Z" fill="#f7ffce"/>
+  <path d="M16 72Q54 43 86 33M37 105Q62 87 92 83M23 112l6-4" stroke="#0f3527" stroke-width="2" stroke-linecap="round"/>
+  <g transform="translate(104 65) rotate(17)" stroke="#0f3527" stroke-linejoin="round">
+    <circle cx="2" cy="4" r="47" fill="#0f3527"/>
+    <circle r="47" stroke-width="3" fill="url(#light)"/>
+    <g clip-path="url(#edge)">
+      <path d="M-51 5Q-34 61 12 30 45 14 38-40L68 6 44 43 4 56-47 41Z" fill="url(#dot)" opacity=".42" stroke="none"/>
+      <path d="M-12-18-12-37M-28-6-41-11M-22 12Q-27 23-26 31M0 11 13 27M5-6 24-12M20-43Q21-25 33-19M39-1Q48 8 47 19M34 30Q26 40 17 42M0 40Q-10 43-22 40M-42 25Q-46 15-46 3M-43-28Q-33-36-23-40M6-45-8-39" stroke-width="1.6"/>
+      <g fill="#0f3527" stroke-width="1.8">
+        <path d="M-12-19 6-7 0 13-23 12-30-7Z"/>
+        <path d="M-25-41-12-35 4-42 4-51-18-52Z"/>
+        <path d="M-41-16-51-9-50 8-42 3-38-9Z"/>
+        <path d="M22-13 33-26 46-19 48-5 35 1Z"/>
+        <path d="M11 26 26 18 36 31 28 44 13 45Z"/>
+        <path d="M-27 29-16 40-22 48-39 38-43 23Z"/>
+      </g>
+      <path d="M-25-6-12-15 1-7-11-10Z" fill="#486958" stroke="none"/>
+    </g>
+  </g>
+  <path d="M51 7q1 13 13 14-12 1-13 14-2-13-14-14Q49 20 51 7Zm101 73q1 12 12 13-11 1-12 13-1-12-12-13 11-1 12-13Z" fill="#0f3527"/>
+  <path d="m138 3 3 10 9 2-9 2-3 10-2-10-10-2 10-2ZM64 98q1 11 10 12-9 1-10 12-1-11-10-12 9-1 10-12Z" fill="#fff"/>
+</svg>

@@ -41,6 +41,28 @@ export function AudioRecorder({ onAdd }: { onAdd: (file: File) => string | undef
     if (recorded) addRef.current?.focus();
   }, [recorded]);
 
+  function cancelRecording() {
+    window.clearInterval(timerRef.current);
+    const recorder = sessionRef.current;
+    sessionRef.current = null;
+    if (recorder) {
+      recorder.ondataavailable = recorder.onstop = recorder.onerror = null;
+      if (recorder.state !== 'inactive') {
+        try {
+          recorder.stop();
+        } catch {
+          // O gravador já foi encerrado pelo navegador.
+        }
+      }
+      recorder.stream.getTracks().forEach((track) => track.stop());
+    }
+    if (mountedRef.current) {
+      setElapsed(0);
+      setError('');
+      setStatus('idle');
+    }
+  }
+
   function stopRecording() {
     const recorder = sessionRef.current;
     if (!recorder || recorder.state !== 'recording') {
@@ -147,10 +169,22 @@ export function AudioRecorder({ onAdd }: { onAdd: (file: File) => string | undef
           </div>
         </>
       ) : status === 'recording' ? (
-        <button className="primary record-stop" type="button" onClick={stopRecording}>
-          <Square size={17} aria-hidden="true" />
-          Parar gravação <span aria-hidden="true">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</span>
-        </button>
+        <div className="audio-recording-panel" aria-busy="true">
+          <div className="audio-recording-timer">
+            <span className="audio-recording-dot" aria-hidden="true" />
+            <strong>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</strong>
+            <span>/ 2:00</span>
+          </div>
+          <div className="intake-actions">
+            <button type="button" className="secondary" onClick={cancelRecording}>
+              Descartar
+            </button>
+            <button className="primary record-stop" type="button" onClick={stopRecording}>
+              <Square size={17} aria-hidden="true" />
+              Parar gravação
+            </button>
+          </div>
+        </div>
       ) : supported && (
         <button type="button" className="primary" disabled={status !== 'idle'} onClick={() => void start()}>
           <Mic size={19} aria-hidden="true" />

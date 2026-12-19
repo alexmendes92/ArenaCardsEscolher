@@ -1,7 +1,7 @@
 import { PICKUP_ID } from './pickup';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import { AlertCircle, ArrowRight, Check, ChevronDown, Copy, ListChecks, UserRound, MessageCircle, Paperclip, Plus, Send, Share2, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, ChevronDown, Copy, ListChecks, UserRound, MessageCircle, Paperclip, Plus, Send, Share2, ShieldCheck, Truck } from 'lucide-react';
 import type { Edition } from './catalog';
 import { DeliveryDetails } from './DeliveryDetails';
 import {
@@ -31,6 +31,7 @@ import './send.css';
 export type { SubmittedOrder };
 
 const packagingTrustImage = new URL('./packaging-trust.webp', import.meta.url).href;
+const emptyAlbumArt = new URL('./empty-album.webp', import.meta.url).href;
 
 function canShareFilesSafely(files: File[]): boolean {
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
@@ -447,6 +448,7 @@ export function SendStep({
 
       {!contents ? (
         <div className="empty-step">
+          <img className="empty-art" src={emptyAlbumArt} alt="" width={156} height={156} loading="lazy" decoding="async" />
           <h2>Sua lista ainda está vazia</h2>
           <div className="empty-step-actions">
             <button type="button" className="primary" onClick={onChoose}>
@@ -528,7 +530,13 @@ export function SendStep({
                     />
                   </div>
                   <div className="checkout-panel" id="delivery-panel">
-                    <button type="button" className="text-button" onClick={() => journey?.select(3)}>Rever entrega</button>
+                    <div className="delivery-summary-row">
+                      <div className="delivery-summary-copy">
+                        <strong><Truck size={18} aria-hidden="true" /> Entrega</strong>
+                        <span>{deliverySummary || 'A combinar com o atendimento (sem endereço na solicitação)'}</span>
+                      </div>
+                      <button type="button" className="text-button" onClick={() => journey?.select(3)}>Rever entrega</button>
+                    </div>
                   </div>
                 </>
               ))}
@@ -581,6 +589,11 @@ export function SendStep({
                           </span>
                         </p>
                       )}
+
+                      <details className="quote-message-disclosure">
+                        <summary>Ver texto que acompanha a cotação</summary>
+                        <pre className="quote-message-preview">{message}</pre>
+                      </details>
 
                       <p className="send-divider">Outras formas de enviar</p>
 

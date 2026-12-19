@@ -77,6 +77,53 @@ function matchesIfNoneMatch(header: string | string[] | undefined, etag: string)
   });
 }
 
+function isLoopbackSocket(remoteAddress: string | undefined): boolean {
+  return (
+    remoteAddress === '127.0.0.1' ||
+    remoteAddress === '::1' ||
+    remoteAddress === '::ffff:127.0.0.1'
+  );
+}
+
+function isAllowedAdminOrigin(req: IncomingMessage, config: AdminAuthConfig): boolean {
+  const originHeader = req.headers.origin;
+  if (originHeader === undefined) return true;
+  if (typeof originHeader !== 'string') return false;
+  const trimmed = originHeader.trim();
+  if (!trimmed) return false;
+
+  let parsedOrigin: string;
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.origin !== trimmed) {
+      return false;
+    }
+    parsedOrigin = parsed.origin.toLowerCase();
+  } catch {
+    return false;
+  }
+
+  const allowed = new Set<string>(['https://arenacards.com.br']);
+  const configuredOrigin = process.env.PRICES_ADMIN_ORIGIN?.trim();
+  if (configuredOrigin) {
+    try {
+      allowed.add(new URL(configuredOrigin).origin.toLowerCase());
+    } catch {
+      // Ignora valor de ambiente malformado.
+    }
+  }
+  const host = typeof req.headers.host === 'string' ? req.headers.host.trim().toLowerCase() : '';
+  if (host) {
+    const proto = isHttpsRequest(req) ? 'https' : 'http';
+    allowed.add(`${proto}://${host}`);
+  }
+  if (!config.isProduction && isLoopbackSocket(req.socket.remoteAddress)) {
+    allowed.add('http://localhost:3201');
+    allowed.add('http://127.0.0.1:3201');
+  }
+  return allowed.has(parsedOrigin);
+}
+
 export interface PricesServerOptions {
   db?: PricesDatabase;
   dbPath?: string;
@@ -234,6 +281,17 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         return;
       }
 
+      // --- Defesa CSRF por Origin nas rotas mutáveis do admin ---
+      if (
+        (pathname === '/api/admin/precos' || pathname.startsWith('/api/admin/precos/')) &&
+        method !== 'GET' &&
+        method !== 'HEAD' &&
+        !isAllowedAdminOrigin(req, authConfig)
+      ) {
+        sendNoStoreJson(res, 403, { success: false, error: 'Origem não autorizada.' });
+        return;
+      }
+
       // --- Autenticação admin ---
       if (method === 'POST' && pathname === '/api/admin/precos/login') {
         const ip = resolveRequestIp(req);
@@ -332,6 +390,9 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         const ruleMatch = pathname.match(/^\/api\/admin\/precos\/rules\/(\d+)$/);
         if (method === 'PATCH' && ruleMatch) {
           const ruleId = Number(ruleMatch[1]);
+          if (!Number.isSafeInteger(ruleId) || ruleId <= 0) {
+            throw new BadRequestError('Identificador de regra inválido.');
+          }
           const raw = await readBody(req, MAX_JSON_BYTES);
           const body = parseJsonObject(raw);
           if (typeof body.priceCents !== 'number' || !Number.isInteger(body.priceCents)) {
@@ -401,6 +462,13 @@ export function createPricesServer(options: PricesServerOptions = {}): {
             }
             nextRuleId = body.ruleId;
           }
+          let nextPricingStatus: PricingStatus | undefined;
+          if (body.pricingStatus !== undefined) {
+            if (body.pricingStatus !== 'priced' && body.pricingStatus !== 'quote_only') {
+              throw new BadRequestError('Campo "pricingStatus" deve ser "priced" ou "quote_only".');
+            }
+            nextPricingStatus = body.pricingStatus;
+          }
           const updated = db.updateItem(itemId, {
             ...(nextRuleId !== undefined ? { ruleId: nextRuleId } : {}),
             ...(body.overridePriceCents !== undefined
@@ -417,9 +485,7 @@ export function createPricesServer(options: PricesServerOptions = {}): {
             ...(body.overrideCostCents !== undefined
               ? { overrideCostCents: parseNullableCents(body.overrideCostCents, 'overrideCostCents') }
               : {}),
-            ...(typeof body.pricingStatus === 'string'
-              ? { pricingStatus: body.pricingStatus as PricingStatus }
-              : {}),
+            ...(nextPricingStatus !== undefined ? { pricingStatus: nextPricingStatus } : {}),
             reason: typeof body.reason === 'string' ? body.reason : undefined,
             actor: session.actor,
           });
@@ -496,16 +562,20 @@ export function createPricesServer(options: PricesServerOptions = {}): {
         sendNoStoreJson(res, 413, { success: false, error: 'Corpo da requisição excede o limite.' });
         return;
       }
-      const message = error instanceof Error ? error.message : 'Erro interno ao processar requisição.';
-      const isBadRequest =
-        error instanceof BadRequestError ||
-        error instanceof SyntaxError ||
-        error instanceof URIError ||
-        /inválid|obrigatóri|maior que|maior ou igual|não encontrad|não existe|desconhecid|deve ser|centavos|positivo/i.test(
-          message,
-        );
-      const status = isBadRequest ? 400 : 500;
-      sendNoStoreJson(res, status, { success: false, error: message });
+      if (error instanceof BadRequestError) {
+        sendNoStoreJson(res, 400, { success: false, error: error.message });
+        return;
+      }
+      if (error instanceof SyntaxError) {
+        sendNoStoreJson(res, 400, { success: false, error: 'JSON inválido.' });
+        return;
+      }
+      if (error instanceof URIError) {
+        sendNoStoreJson(res, 400, { success: false, error: 'Identificador inválido na URL.' });
+        return;
+      }
+      console.error('[arenacards-escolher/prices] Erro interno ao processar requisição:', error);
+      sendNoStoreJson(res, 500, { success: false, error: 'Serviço de preços indisponível.' });
     }
   });
 

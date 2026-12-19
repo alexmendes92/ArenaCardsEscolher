@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" fill="none">
+  <defs>
+    <!-- Silhueta de selo postal perfurado (18x20 picotes semicirculares uniformes) -->
+    <path id="stamp-paper" d="M3 3h3a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h3v3a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v3h-3a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0h-3v-3a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4v-3Z"/>
+
+    <clipPath id="art-window">
+      <rect x="13.5" y="13.5" width="91" height="103" rx="0.8"/>
+    </clipPath>
+
+    <!-- Ornamento art deco de canto da moldura -->
+    <rect id="corner-dot" width="2.2" height="2.2" fill="#FAF4E4"/>
+
+    <!-- Nuvem art deco em creme -->
+    <g id="cloud-cream">
+      <path d="M2 9.5h23a3.5 3.5 0 0 0-.4-6.9 5.5 5.5 0 0 0-10.3-1.8 4.6 4.6 0 0 0-8.2 2.2A3.3 3.3 0 0 0 2 9.5Z" fill="#FFF9EA"/>
+      <path d="M1.3 8.8h24.3c-.3.4-.6.7-1.1.7H2c-.3 0-.6-.3-.7-.7Z" fill="#E8DEC6"/>
+    </g>
+
+    <!-- Pinheiro estilizado de plano de fundo -->
+    <g id="bg-pine">
+      <rect x="4.1" y="21" width="1.8" height="7" fill="#0B3528"/>
+      <path d="M5 0 9.6 9.5H7.3L10.2 16H7.6L10.5 22H-.5L2.4 16H-.2L2.7 9.5H.4L5 0Z" fill="#135743"/>
+      <path d="M5 0v22h5.5L7.6 16h2.6L7.3 9.5h2.3L5 0Z" fill="#0D4031"/>
+    </g>
+
+    <!-- Janela frontal em verde escuro com venezianas e sombra dura -->
+    <g id="house-window">
+      <polygon points="-0.8,14.5 12.2,14.5 13.6,16.5 0.6,16.5" fill="#CFC1A2"/>
+      <rect x="-2.4" y="0.5" width="2.4" height="13.2" fill="#17614B"/>
+      <rect x="11" y="0.5" width="2.4" height="13.2" fill="#0B382B"/>
+      <path d="M-2 2.5h1.6M-2 5h1.6M-2 7.5h1.6M-2 10h1.6M-2 12.2h1.6M11.4 2.5H13M11.4 5H13M11.4 7.5H13M11.4 10H13M11.4 12.2H13" stroke="#08281E" stroke-width="0.7"/>
+      <rect x="0" y="0" width="11" height="14.2" fill="#0D4233"/>
+      <rect x="1.3" y="1.3" width="8.4" height="11.6" fill="#1C6F56"/>
+      <polygon points="1.3,1.3 6.5,1.3 1.3,9.2" fill="#59BA9D"/>
+      <polygon points="1.3,1.3 9.7,1.3 9.7,2.5 2.4,2.5 2.4,12.9 1.3,12.9" fill="#092E23"/>
+      <path d="M5.5 1.3v11.6M1.3 7.1h8.4" stroke="#FAF2DC" stroke-width="1.1"/>
+      <rect x="-1.2" y="13.6" width="13.4" height="1.6" fill="#EFE3C6"/>
+    </g>
+
+    <!-- Moita tropical de jardim com flor dourada -->
+    <g id="garden-bush">
+      <path d="M0 11C0 5.8 4.2 2 9.2 2c2.5 0 4.8 1 6.3 2.7A6.2 6.2 0 0 1 20.8 2c4.4 0 7.7 3.5 7.7 9H0Z" fill="#145A45"/>
+      <path d="M1.8 11c.5-4.1 3.7-7 7.6-7 2.2 0 4.1.9 5.5 2.4 1.1-1.3 2.7-2 4.6-2 3.1 0 5.6 2.5 6 6.6H1.8Z" fill="#258668"/>
+      <path d="M4.2 11c.7-2.6 2.8-4.3 5.4-4.3 2 0 3.7 1 4.6 2.6.9-1.1 2.2-1.7 3.7-1.7 2 0 3.7 1.3 4.3 3.4H4.2Z" fill="#53BC99"/>
+      <circle cx="8.5" cy="5.2" r="1.3" fill="#F5C52C"/>
+      <circle cx="19.2" cy="6.2" r="1.2" fill="#F5C52C"/>
+      <circle cx="14" cy="7.6" r="1.1" fill="#FCE282"/>
+    </g>
+
+    <!-- Tufo escultural de folhagem tropical -->
+    <g id="tropical-tuft">
+      <path d="M8 12C3.5 11 0 6.8 0 2.5 4.2 3 7.2 6.5 8 12Z" fill="#18664E"/>
+      <path d="M8 12C5.2 7.2 5.4 2.4 8 0c2.6 2.4 2.8 7.2 0 12Z" fill="#3EA986"/>
+      <path d="M8 12c.8-5.5 3.8-9 8-9.5 0 4.3-3.5 8.5-8 9.5Z" fill="#114C3A"/>
+      <path d="M8 12c1.8-3.8 4.4-5.8 7.4-5.8-1 3.1-3.8 5.2-7.4 5.8Z" fill="#6BCEAC"/>
+    </g>
+  </defs>
+
+  <!-- Sombra deslocada sutil e papel marfim perfurado -->
+  <use href="#stamp-paper" x="2.2" y="2.6" fill="#D2CCC0"/>
+  <use href="#stamp-paper" fill="#FAF4E4" stroke="#B8B1A0" stroke-width="0.9" stroke-linejoin="round"/>
+
+  <!-- Moldura estreita verde jade com filete marfim -->
+  <rect x="10" y="10" width="98" height="110" rx="1.4" fill="#136B54"/>
+  <rect x="12.4" y="12.4" width="93.2" height="105.2" rx="1" stroke="#FAF4E4" stroke-width="1"/>
+  <use href="#corner-dot" x="10.8" y="10.8"/>
+  <use href="#corner-dot" x="105" y="10.8"/>
+  <use href="#corner-dot" x="10.8" y="117"/>
+  <use href="#corner-dot" x="105" y="117"/>
+
+  <!-- Cena principal recortada na janela do selo -->
+  <g clip-path="url(#art-window)">
+    <!-- Ceu verde menta em duas faixas serigraficas -->
+    <rect x="13.5" y="13.5" width="91" height="103" fill="#BCEAD7"/>
+    <rect x="13.5" y="52" width="91" height="32" fill="#D4F3E5"/>
+
+    <!-- Disco de sol amarelo no canto esquerdo -->
+    <circle cx="28.5" cy="29.5" r="12.5" fill="#FBE48E"/>
+    <circle cx="28.5" cy="29.5" r="9.4" fill="#F4C124"/>
+
+    <!-- Nuvens creme -->
+    <use href="#cloud-cream" x="14" y="34"/>
+    <use href="#cloud-cream" transform="translate(55 19.5) scale(0.86)"/>
+
+    <!-- Colinas distantes em tons de jade -->
+    <path d="M13.5 73C30 66 50 67 68 71c13 3 25 1 36.5-3v24h-91V73Z" fill="#6ABAA0"/>
+    <path d="M13.5 79c22-4 49-3 91 1v16h-91V79Z" fill="#3C9277"/>
+
+    <!-- Pinheiros e palmeira imperial a direita no plano de fundo -->
+    <use href="#bg-pine" transform="translate(85.5 54) scale(0.86)"/>
+    <use href="#bg-pine" transform="translate(94.5 51.5) scale(0.95)"/>
+
+    <!-- Palmeira imperial brasileira -->
+    <g>
+      <path d="M88.8 83c.9-15 2.1-31 2.2-47h2.4c.1 16-.6 32-1.2 47h-3.4Z" fill="#145643"/>
+      <path d="M88.8 83c.9-15 2.1-31 2.2-47h1.2c0 16-.8 32-1.7 47h-1.7Z" fill="#77BFA5"/>
+      <path d="M92 36c-6-8-14-9-19-4 6-1 12 1 19 4Z" fill="#2A8D6F"/>
+      <path d="M92 36c-8-3-16 1-19 8 5-3 12-5 19-8Z" fill="#135A45"/>
+      <path d="M92 36c-3-9-9-15-16-15 5 3 10 8 16 15Z" fill="#46AD8C"/>
+      <path d="M92 36c2-9 8-14 14-14-4 3-9 8-14 14Z" fill="#38A07F"/>
+      <path d="M92 36c7-6 13-5 17-1-5-1-11 0-17 1Z" fill="#1D755B"/>
+      <path d="M92 36c7-1 13 3 15 9-4-4-9-7-15-9Z" fill="#0F4B39"/>
+      <path d="M92 36c-2 3-6 9-7 14 3-4 6-9 7-14Z" fill="#18664E"/>
+      <circle cx="92" cy="36.3" r="1.8" fill="#E8B428"/>
+    </g>
+
+    <!-- Gramado do jardim -->
+    <rect x="13.5" y="90" width="91" height="26.5" fill="#278B6B"/>
+    <path d="M13.5 99c28-3 60-2 91 3v14.5h-91V99Z" fill="#1B6E54"/>
+    <path d="M13.5 91.5c19 0 36 2 52 5.5l-52 2V91.5Z" fill="#3FA885"/>
+
+    <!-- Sombra projetada da casa no gramado -->
+    <polygon points="73,95 90,93.2 101,98.5 76,100" fill="#114C3A"/>
+
+    <!-- CASA TERREA BRASILEIRA EM CREME (tema principal grande) -->
+    <!-- Parede lateral direita em sombra (perspectiva 3/4) -->
+    <polygon points="73,63.5 89.5,63 89.5,93.2 73,95" fill="#DFD2B4"/>
+    <polygon points="73,63.5 89.5,63 89.5,68.2 73,69.5" fill="#BFB192"/>
+    <polygon points="73,91.2 89.5,89.8 89.5,93.2 73,95" fill="#B5A687"/>
+
+    <!-- Janela lateral em perspectiva -->
+    <polygon points="78,71.2 84.8,70.8 84.8,83.2 78,83.8" fill="#0B3A2C"/>
+    <polygon points="79,72.3 83.8,72 83.8,82.1 79,82.6" fill="#17614B"/>
+    <line x1="81.4" y1="72.1" x2="81.4" y2="82.4" stroke="#EDE1C5" stroke-width="0.9"/>
+    <line x1="79" y1="77.3" x2="83.8" y2="77" stroke="#EDE1C5" stroke-width="0.9"/>
+    <polygon points="77.3,83.8 85.4,83.1 85.4,84.5 77.3,85.2" fill="#D5C7A8"/>
+
+    <!-- Parede frontal principal em creme iluminado -->
+    <polygon points="21,63.5 47,44.2 73,63.5 73,95 21,95" fill="#FCF4DE"/>
+
+    <!-- Embasamento arquitetonico frontal -->
+    <rect x="20.5" y="91.2" width="52.8" height="3.8" fill="#D9CCB0"/>
+    <rect x="20.5" y="90.3" width="52.8" height="1" fill="#EFE4CA"/>
+
+    <!-- Sombra dura sob o beiral de duas aguas -->
+    <polygon points="21,65.2 47,45.8 73,65.2 73,69.8 47,50.4 21,69.8" fill="#CFC1A2"/>
+
+    <!-- Roseta / oculo dourado e verde sob a cumeeira -->
+    <circle cx="47" cy="56.2" r="5" fill="#F2BC28"/>
+    <circle cx="47" cy="56.2" r="3.6" fill="#0D4233"/>
+    <path d="M47 52.6v7.2M43.4 56.2h7.2M44.5 53.7l5 5M49.5 53.7l-5 5" stroke="#F8D254" stroke-width="0.9"/>
+    <circle cx="47" cy="56.2" r="1.2" fill="#F8D254"/>
+
+    <!-- Telhado verde escuro em duas aguas bem marcado + pano lateral -->
+    <polygon points="47,39.8 83.5,44.2 93.2,63.6 76.5,64.8 47,43.2" fill="#0A372A"/>
+    <path d="M53 45.2l31.5 3.6M59 49.8l28 3.2M65 54.4l24.5 2.8M71 59l20.5 2.3" stroke="#155844" stroke-width="1.1"/>
+    <path d="M57 42.2 67 60M66 43.2l10.2 18.2M75 44.3l10.2 18.4" stroke="#07261D" stroke-width="0.9"/>
+
+    <!-- Duas aguas frontais espessas em verde escuro -->
+    <polygon points="15.5,64.2 47,39.8 78.5,64.2 75.3,67.8 47,45.8 18.7,67.8" fill="#0E4938"/>
+    <polygon points="15.5,64.2 47,39.8 47,42.2 17.1,65.5" fill="#1E735A"/>
+
+    <!-- Detalhe dourado no telhado (friso das duas aguas, cumeeira e pinaculo art deco) -->
+    <line x1="47" y1="40.8" x2="83.2" y2="45.1" stroke="#DDA218" stroke-width="1.6" stroke-linecap="round"/>
+    <polyline points="17.8,65.4 47,42.8 76.2,65.4" stroke="#F5C32E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="47,34.5 49.8,39.5 47,42.6 44.2,39.5" fill="#F7CA3E"/>
+    <polygon points="47,34.5 49.8,39.5 47,42.6" fill="#CF9112"/>
+
+    <!-- Janelas frontais em verde escuro -->
+    <use href="#house-window" x="25.2" y="71.2"/>
+    <use href="#house-window" x="57.8" y="71.2"/>
+
+    <!-- Portal e porta amarelo-ouro -->
+    <rect x="40" y="67.5" width="14" height="27.5" rx="0.8" fill="#EDE1C4"/>
+    <polygon points="54,68.5 56,70.2 56,95 54,95" fill="#CFC1A2"/>
+    <rect x="41.2" y="68.7" width="11.6" height="26.3" fill="#0D4233"/>
+    <rect x="42.2" y="69.7" width="9.6" height="25.3" fill="#F4BE24"/>
+    <polygon points="42.2,69.7 51.8,69.7 50.6,71 43.4,71" fill="#FDE17A"/>
+    <rect x="43.3" y="70.8" width="7.4" height="3.6" fill="#0D4233"/>
+    <rect x="43.9" y="71.4" width="2.8" height="2.4" fill="#FDE17A"/>
+    <rect x="47.3" y="71.4" width="2.8" height="2.4" fill="#F5C432"/>
+    <rect x="43.5" y="76" width="7" height="7.4" fill="#D5960E"/>
+    <rect x="44.3" y="76.8" width="5.4" height="5.8" fill="#F8CD46"/>
+    <rect x="43.5" y="85" width="7" height="7.6" fill="#D5960E"/>
+    <rect x="44.3" y="85.8" width="5.4" height="6" fill="#F8CD46"/>
+    <circle cx="50.3" cy="84.2" r="0.85" fill="#0D4233"/>
+
+    <!-- Degraus de entrada -->
+    <rect x="39.2" y="94.2" width="15.6" height="1.8" fill="#F8F0DA"/>
+    <rect x="39.2" y="95.7" width="15.6" height="1.1" fill="#D1991B"/>
+    <rect x="37.6" y="96.6" width="18.8" height="1.9" fill="#F3E8CC"/>
+
+    <!-- Caminho de acesso em pedra creme com perspectiva suave -->
+    <path d="M39.2 98.5h15.6c2.2 6 5.8 12 9.4 18H27.4c5.4-6 9.4-12 11.8-18Z" fill="#145541"/>
+    <path d="M40.4 98.5h13.2c2.1 6 5.4 12 8.7 18H29.7c5.1-6 8.6-12 10.7-18Z" fill="#F5EBD2"/>
+    <path d="M51.5 98.5h2.1c2.1 6 5.4 12 8.7 18h-3.1c-3-6-5.8-12-7.7-18Z" fill="#DFD2B3"/>
+    <path d="M38.2 102.5h17.4M35.8 107.2h21.5M32.8 112.4h26.8" stroke="#D4C5A3" stroke-width="1.1"/>
+
+    <!-- Vegetacao exuberante no jardim (canteiros junto a fachada e primeiro plano) -->
+    <use href="#garden-bush" transform="translate(17.5 87.8) scale(0.72)"/>
+    <use href="#garden-bush" transform="translate(56.5 87.8) scale(0.72)"/>
+    <use href="#garden-bush" transform="translate(76 86) scale(0.68)"/>
+    <use href="#tropical-tuft" transform="translate(15 95.5) scale(0.92)"/>
+    <use href="#tropical-tuft" transform="translate(61 95.5) scale(0.92)"/>
+
+    <!-- Canteiros frontais exuberantes emoldurando o caminho -->
+    <use href="#garden-bush" x="5" y="106"/>
+    <use href="#garden-bush" x="61.5" y="106"/>
+    <use href="#garden-bush" x="81" y="105.5"/>
+    <use href="#tropical-tuft" x="87" y="99"/>
+  </g>
+
+  <!-- Contorno interno nitido da janela de arte -->
+  <rect x="13.5" y="13.5" width="91" height="103" rx="0.8" stroke="#0C4A39" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,67 @@
+/* Recorte dos tokens de style.css e singles.css. Fontes locais do projeto. */
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 700; font-display: swap; src: url('../../../public/fonts/space-grotesk-latin-700.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../../public/fonts/plus-jakarta-sans-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('../../../public/fonts/plus-jakarta-sans-latin-500.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('../../../public/fonts/plus-jakarta-sans-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../../../public/fonts/plus-jakarta-sans-latin-700.woff2') format('woff2'); }
+:root {
+  color-scheme: light;
+  --ac-bg: #F6F4EC;
+  --ac-surface: #FDFCF8;
+  --ac-surface-muted: #EAE7DC;
+  --ac-surface-brand-hover: #164634;
+  --ac-brand-primary: #0F3527;
+  --ac-brand-accent: #B67C10;
+  --ac-brand-accent-ink: #6B4B0A;
+  --ac-brand-accent-bg: #F8EED3;
+  --ac-ink: #101A15;
+  --ac-ink-muted: #55645C;
+  --ac-border: #D5D1C3;
+  --ac-border-strong: #837F70;
+  --ac-cta-bg: #CCE854;
+  --ac-cta-hover: #B8D936;
+  --ac-cta-ink: #0F3527;
+  --ac-focus-ring: #1F5C44;
+  --ac-feedback-success-bg: #E5F2E6;
+  --ac-feedback-success-ink: #164A29;
+  --ac-feedback-warning-bg: #FBF1DA;
+  --ac-feedback-warning-ink: #6E4606;
+  --ac-feedback-danger: #B82B21;
+  --ac-feedback-danger-bg: #FCE9E7;
+  --ac-feedback-danger-ink: #8B1E17;
+  --ac-legend-bg: #EFE9F7;
+  --ac-legend-ink: #4A276B;
+  --ac-font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ac-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--ac-font-sans);
+  color: var(--ac-ink);
+  background: var(--ac-bg);
+  font-synthesis: none;
+  --ink: var(--ac-ink);
+  --muted: var(--ac-ink-muted);
+  --line: var(--ac-border);
+  --line-strong: var(--ac-border-strong);
+  --paper: var(--ac-surface);
+  --bg: var(--ac-bg);
+  --lime: var(--ac-cta-bg);
+  --lime-strong: var(--ac-cta-hover);
+  --forest: var(--ac-brand-primary);
+  --forest-2: var(--ac-surface-brand-hover);
+  --tint: var(--ac-surface-muted);
+  --gold-bg: var(--ac-brand-accent-bg);
+  --gold-ink: var(--ac-brand-accent-ink);
+  --violet-bg: var(--ac-legend-bg);
+  --violet-ink: var(--ac-legend-ink);
+  --ok-bg: var(--ac-feedback-success-bg);
+  --ok-ink: var(--ac-feedback-success-ink);
+  --warn-bg: var(--ac-feedback-warning-bg);
+  --warn-ink: var(--ac-feedback-warning-ink);
+  --danger: var(--ac-feedback-danger);
+  --radius: 12px;
+  --ac-icon-gold: #ffda48;
+  --ac-icon-sky: #6ecbfa;
+  --ac-icon-foil: #5fcfc1;
+  --ac-icon-green: #1d995a;
+  --ac-icon-cola: #64312a;
+  --ac-icon-red: #fc5446;
+}

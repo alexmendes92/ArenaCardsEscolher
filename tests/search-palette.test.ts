@@ -6,9 +6,11 @@ import { editions, normalize, stickersById } from '../src/escolher/catalog';
 import { filtersForEdition, initialFilters, seriesLabel } from '../src/escolher/shopping';
 import { clearRecent, pushRecent, readRecent } from '../src/escolher/recent-searches';
 import {
+  collapseSpacedCodes,
   exactCodeHit,
   groupDestination,
   suggestionsFor,
+  suggestSpelling,
   isCodeList,
   isResultsMode,
   popularFor,
@@ -305,4 +307,37 @@ test('escudos e fotos identificam a seleção nas três edições', () => {
     assert.ok(item);
     assert.equal(productName(item), expected);
   }
+});
+
+test('normaliza códigos reais digitados com espaço sem afetar consultas com anos ou nomes', () => {
+  assert.equal(collapseSpacedCodes('bra 14'), 'bra14');
+  assert.equal(collapseSpacedCodes('fwc 8'), 'fwc8');
+  assert.equal(collapseSpacedCodes('c 4'), 'c4');
+  assert.equal(collapseSpacedCodes('messi 2026'), 'messi 2026');
+  assert.equal(collapseSpacedCodes('brasil 1994'), 'brasil 1994');
+
+  assert.equal(exactCodeHit('BRA 14', '2026')?.id, '2026-BRA14');
+  assert.equal(exactCodeHit('FWC 8', '2026')?.id, '2026-FWC8');
+  assert.equal(exactCodeHit('C 4', '2022')?.id, '2022-C4');
+  assert.equal(exactCodeHit('Messi 2026', '2026'), null);
+
+  const bra14 = searchPalette(makeQuery({ text: 'BRA 14', edition: '2026' }), {});
+  assert.equal(bra14.facets.all, 1);
+  const firstHit = bra14.groups[0]?.rows[0];
+  assert.equal(firstHit?.kind, 'single');
+  if (firstHit?.kind === 'single') {
+    assert.equal(firstHit.sticker.id, '2026-BRA14');
+  }
+});
+
+test('suggestSpelling propõe correção de 1 edição ou transposição sem tocar termos válidos ou códigos', () => {
+  assert.equal(suggestSpelling('Vinicus', '2026')?.toLowerCase(), 'vinícius');
+  assert.equal(suggestSpelling('Mbape', '2026')?.toLowerCase(), 'mbappé');
+  assert.equal(suggestSpelling('Braisl', '2026'), 'Brasil');
+  assert.equal(suggestSpelling('Argntina', '2026'), 'Argentina');
+
+  // Termos que já existem no vocabulário ou contêm números/espaços não geram sugestão espúria.
+  assert.equal(suggestSpelling('Messi', '2026'), null);
+  assert.equal(suggestSpelling('BRA99', '2026'), null);
+  assert.equal(suggestSpelling('Messi ouro', '2026'), null);
 });

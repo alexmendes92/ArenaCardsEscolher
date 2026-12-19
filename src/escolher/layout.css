@@ -268,8 +268,11 @@
 .review-shell .intake-options button { border-radius: 12px; }
 .review-shell .step-head h1, .send-shell .quote-title h1 { letter-spacing: -.04em; line-height: 1.1; }
 @media (min-width: 1024px) {
-  .step-shell.review-shell.has-step-footer, .step-shell.send-shell:has(.send-stack) { width: min(100% - 80px, 1120px); }
-  .review-shell .review-layout, .send-shell .send-stack {
+  .step-shell.review-shell.has-step-footer,
+  .step-shell.send-shell:has(.send-stack, .confirmation-stack) { width: min(100% - 80px, 1120px); }
+  .review-shell .review-layout,
+  .send-shell .send-stack,
+  .send-shell .confirmation-stack {
     width: 100%;
     grid-template-columns: minmax(0, 1fr) 336px;
     gap: 24px;
@@ -280,6 +283,7 @@
   .send-stack .send-support { grid-template-columns: minmax(0, 1fr); }
   .send-stack .send-footer { align-self: start; justify-content: center; }
   .send-stack .send-footer > .secondary { width: 100%; }
+  .confirmation-stack > .trust-card { position: sticky; top: 72px; }
 }
 @media (max-width: 620px) {
   .review-shell .step-head { gap: 8px; margin-bottom: 14px; }

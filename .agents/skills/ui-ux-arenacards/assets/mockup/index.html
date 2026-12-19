@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Legends · Copa 2026 · ArenaCards</title>
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="prancha.css">
+  <link rel="stylesheet" href="telas.css">
+  <script defer src="amostra.js"></script>
+  <script defer src="telas.js"></script>
+  <script defer src="prancha.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <!-- Geometria de ArenaCardsMark.tsx, variantes color e inverted. -->
+    <symbol id="marca" viewBox="0 0 120 120">
+      <path fill="currentColor" fill-rule="evenodd" d="M 20.59 103.48 L 32.03 16.35 A 5 5 0 0 1 36.99 12 L 56 12 L 100 56 L 100 104 A 4 4 0 0 1 96 108 L 78 108 L 72 84 L 48 84 L 42 108 L 24.56 108 A 4 4 0 0 1 20.59 103.48 Z M 59.5 37 L 46.5 68 L 72.5 68 Z"/>
+      <path fill="var(--canto,#b67c10)" d="M 69 12 L 95 12 A 5 5 0 0 1 100 17 L 100 43 Z"/>
+    </symbol>
+    <symbol id="brilho" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0C22 14 26 18 40 20C26 22 22 26 20 40C18 26 14 22 0 20C14 18 18 14 20 0"/></symbol>
+    <symbol id="ampliar" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="busca" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="lista" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8m-8 5h6"/></symbol>
+    <symbol id="mais" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="seta" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="fechar" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+  <header class="studio">
+    <span class="brand"><svg aria-hidden="true"><use href="#marca"/></svg>ArenaCards</span>
+    <h1>Legends · Copa 2026</h1>
+    <nav aria-label="Visualização"><button type="button">Comparar</button></nav>
+    <select aria-label="Proposta"></select>
+  </header>
+  <main>
+    <!-- Cada article vira uma janela da prancha. O id também abre a tela isolada. -->
+    <article id="album" data-nome="Por cor">
+      <div class="phone">
+        <div class="campo">
+          <header class="mast"></header>
+          <div class="leque" aria-hidden="true">
+            <svg><use href="#brilho"/></svg><svg><use href="#brilho"/></svg>
+          </div>
+        </div>
+        <div class="miolo">
+          <span class="kicker">Copa 2026</span>
+          <h2>Legends</h2>
+          <div class="cores" role="group" aria-label="Filtrar por cor"></div>
+          <div class="grade"></div>
+        </div>
+      </div>
+    </article>
+    <article id="sumula" data-nome="Por jogador">
+      <div class="phone">
+        <header class="mast"></header>
+        <div class="miolo">
+          <div class="capa">
+            <div><span class="kicker">Copa 2026</span><h2>Legends</h2><p>6 jogadores · 4 cores</p></div>
+            <img src="../../../src/escolher/album-2026.webp" alt="">
+          </div>
+          <label class="busca"><svg aria-hidden="true"><use href="#busca"/></svg>
+            <input type="search" aria-label="Buscar jogador, código ou seleção" placeholder="Jogador, código ou seleção">
+          </label>
+          <div class="linhas"></div>
+          <div class="vazio" hidden>
+            <p>Nenhum destaque encontrado.</p>
+            <button type="button">Limpar busca</button>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article id="craque" data-nome="Mostruário">
+      <div class="phone">
+        <header class="mast"></header>
+        <div class="palco">
+          <div class="titulo"><h2>Legends</h2><span class="kicker">Copa 2026</span></div>
+          <div class="folhear">
+            <button aria-label="Anterior"><svg aria-hidden="true"><use href="#seta"/></svg></button>
+            <div class="arte"></div>
+            <button aria-label="Próximo"><svg aria-hidden="true"><use href="#seta"/></svg></button>
+          </div>
+          <div class="indice"></div>
+        </div>
+        <div class="ficha">
+          <div class="jogador" aria-live="polite"></div>
+          <div class="cores" role="group" aria-label="Escolher versão"></div>
+          <button class="acao"></button>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer>Protótipo interativo · A lista de teste é compartilhada entre as propostas. Nada é enviado.</footer>
+  <dialog aria-labelledby="minha-lista">
+    <form method="dialog"><h2 id="minha-lista">Sua lista</h2><button aria-label="Fechar"><svg aria-hidden="true"><use href="#fechar"/></svg></button></form>
+    <p>Copa 2026</p>
+    <div class="resumo"></div>
+  </dialog>
+</body>
+</html>

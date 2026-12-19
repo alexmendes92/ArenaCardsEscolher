@@ -1,0 +1,119 @@
+/* Prancha local. Cada tela tem a mesma referência de 390 × 844 px. */
+body {
+  background: #e5e9e3;
+  padding: 0 clamp(16px, 3vw, 70px) 36px;
+  min-height: 100vh;
+}
+.studio, main { max-width: 2094px; margin: auto }
+.studio, .studio nav, .label, dialog header { display: flex; align-items: center }
+.studio {
+  min-height: 91px;
+  gap: 21px;
+  border-bottom: 1px solid #14352430;
+}
+.studio h1 {
+  padding-left: 21px;
+  border-left: 1px solid #14352440;
+  font: 700 20px/1.25 var(--display);
+  letter-spacing: -.045em;
+}
+.studio nav { margin-left: auto; gap: 4px }
+.studio nav button {
+  min-width: 44px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+}
+.studio nav button:first-child { border-radius: 25px; padding: 0 19px; font-size: 14px }
+.studio nav button[aria-pressed="true"] { background: var(--forest); color: white }
+main {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  align-items: start;
+  gap: clamp(14px,1.55vw,36px);
+  padding-top: 23px;
+}
+article { width: 100%; max-width: 390px; justify-self: center }
+article[hidden] { display: none }
+main.single { grid-template-columns: minmax(0,1fr) }
+.single article { max-width: 430px }
+.label {
+  width: 100%;
+  justify-content: flex-start;
+  font: 700 clamp(16px,1.25vw,22px)/1.2 var(--display);
+  letter-spacing: -.04em;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.label span { color: #58715e; font: 700 .76em var(--body); letter-spacing: .02em }
+.label svg { margin-left: auto; width: 19px; color: #53725c }
+.frame {
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 390/844;
+  border-radius: 7% / 3.24%;
+  box-shadow: 0 15px 32px -14px #0f352742,0 1px 3px #0f352719;
+  outline: 1px solid #0f352717;
+}
+.frame .screen { position: absolute; inset: 0 auto auto 0; transform-origin: top left; transform: scale(var(--scale,1)) }
+dialog {
+  position: fixed;
+  border: none;
+  background: var(--paper);
+  color: var(--forest);
+  padding: 21px 27px 30px;
+  width: min(400px,94vw);
+  border-radius: 22px;
+  max-height: 90dvh;
+  box-shadow: 0 14px 70px #06160d66;
+}
+dialog::backdrop { background: #0b251dc9 }
+dialog header { justify-content: space-between }
+dialog header button { width: 44px; margin-right: -10px }
+dialog h2 { font-size: 30px; margin: 15px 0 20px }
+dialog p, dialog ol { font-size: 15px; color: var(--muted) }
+dialog ol { padding-left: 19px; line-height: 1.65; margin: 0 }
+dialog li + li { margin-top: 12px }
+dialog textarea, dialog input {
+  width: 100%; resize: vertical; margin-top: 10px;
+  padding: 13px; font-size: 16px; border-radius: 10px; border: 1px solid #89968e;
+}
+dialog label { font-weight: 700; font-size: 14px }
+dialog .sample { display: flex; align-items: center; padding-top: 18px; gap: 14px }
+dialog .sample img { width: 67px; border-radius: 3px; box-shadow: 0 2px 6px #0002 }
+dialog .sample strong { display: block; margin-bottom: 3px }
+dialog .portrait { width: 56%; margin: 12px auto 18px; box-shadow: 0 5px 14px #0002 }
+dialog .portrait + p { text-align: center }
+@media (hover: hover) {
+  .studio nav button[aria-pressed="false"]:hover { background: #0f352711 }
+  .label:hover { text-decoration: underline; text-underline-offset: 4px }
+}
+@media (max-width: 1199px) {
+  main { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media (max-width: 840px) {
+  main { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .studio { flex-wrap: wrap; justify-content: center; gap: 12px; padding: 12px 0 }
+  .studio nav { width: 100%; justify-content: center }
+  .studio .brand, .studio h1 { font-size: 18px }
+  .studio h1 { padding-left: 12px }
+  .studio .brand svg { width: 29px; height: 29px }
+  main { padding-top: 8px }
+}
+@media (max-width: 560px) {
+  .studio { gap: 5px; padding: 7px 0; min-height: 0 }
+  body:has(.single) .studio :is(.brand, h1) { display: none }
+  main.single { padding-top: 0 }
+  .studio nav { gap: 0; flex-wrap: wrap }
+  .label { margin-bottom: 4px; font-size: 17px; gap: 6px }
+  main:not(.single) .label { font-size: 14px }
+  main:not(.single) .label svg { display: none }
+  .studio nav button:first-child { padding-inline: 10px }
+}
+@media (max-width: 355px) {
+  main { grid-template-columns: minmax(0,1fr) }
+  .studio nav button:first-child { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

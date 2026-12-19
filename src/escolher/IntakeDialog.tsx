@@ -17,12 +17,17 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
   const [errors, setErrors] = useState<string[]>([]);
   const inputId = useId();
   const documents = type === 'documents';
+  const totalCount = existing.length + pending.length;
   return (
     <div className="sheet-content file-intake">
       <label className="file-drop" htmlFor={inputId}>
+        <span className="file-quota-badge">{totalCount}/{maxFiles} arquivos</span>
         <Upload size={20} aria-hidden="true" />
         <span>{documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}</span>
-        <small>Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total. Ficam só nesta aba. Recarregar ou fechar a página remove os anexos.</small>
+        <small>
+          {documents ? 'Deixe o ano da Copa e os códigos bem visíveis. ' : ''}
+          Até {maxFiles} arquivos, 15 MB por arquivo e 40 MB no total. Ficam só nesta aba até recarregar ou fechar.
+        </small>
       </label>
       <input
         id={inputId}
@@ -80,6 +85,12 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
     () => rawList.trim() ? parse(rawList, edition) : null,
   );
   const units = parsed?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const parsedByEdition = parsed ? editions.flatMap((year) => {
+    const editionItems = parsed.items.filter((item) => item.sticker.edition === year);
+    if (!editionItems.length) return [];
+    const editionUnits = editionItems.reduce((sum, item) => sum + item.quantity, 0);
+    return [{ year, codes: editionItems.length, units: editionUnits }];
+  }) : [];
 
   useEffect(() => {
     if (method !== 'codes' || parsed || !rawList.trim()) return;
@@ -203,7 +214,9 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
               setCleared('');
             }}>Desfazer limpeza</button>}
           </div>
-          <p className="paste-help" id="paste-help">Cole os códigos que faltam, um por linha ou separados por vírgula. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}.</p>
+          <p className="paste-help" id="paste-help">
+            Cole os códigos que faltam, um por linha ou separados por vírgula. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}. Para misturar edições, escreva <b>Copa 2022:</b> em uma nova linha.
+          </p>
           <textarea id="pasted-list" aria-describedby="paste-help" rows={3} spellCheck={false} value={rawList}
             placeholder="Cole os códigos aqui"
             onChange={(event) => {
@@ -214,12 +227,28 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
                 ? parse(value, codesEdition) : null);
             }} />
           {parsed && <div className={'import-status' + (parsed.items.length ? '' : ' is-error')} role="status">
-            <p>{mobile && parsed.items.length > 0 && <CheckCircle2 size={18} aria-hidden="true" />}
+            <div className="import-tally" aria-label="Resumo da conferência">
+              <div><b>{parsed.items.length}</b><span>{parsed.items.length === 1 ? 'código' : 'códigos'}</span></div>
+              <div><b>{units}</b><span>{units === 1 ? 'unidade' : 'unidades'}</span></div>
+              <div className={parsed.unrecognized.length > 0 ? 'has-pending' : undefined}>
+                <b>{parsed.unrecognized.length}</b><span>a revisar</span>
+              </div>
+            </div>
+            <p>{(mobile || parsed.items.length > 0) && parsed.items.length > 0 && <CheckCircle2 size={18} aria-hidden="true" />}
               <strong>{parsed.items.length || !parsed.limits.length ? plural(parsed.items.length, 'código reconhecido', 'códigos reconhecidos') : 'Nenhuma unidade a adicionar'}</strong>
               {units > 0 && <> · {plural(units, 'unidade', 'unidades')}</>}</p>
-            {parsed.unrecognized.length > 0 && (mobile ? (
+            {parsedByEdition.length > 1 && (
+              <div className="import-editions-summary">
+                {parsedByEdition.map(({ year, codes, units: editionUnits }) => (
+                  <span key={year} className="import-edition-badge">
+                    Copa {year}: {plural(codes, 'código', 'códigos')} ({editionUnits} un.)
+                  </span>
+                ))}
+              </div>
+            )}
+            {parsed.unrecognized.length > 0 && (
               <p className="unrecognized">
-                <strong>Não encontrados ({parsed.unrecognized.length})</strong>. Toque para corrigir.
+                <strong>Não encontrados ({parsed.unrecognized.length})</strong>. {mobile ? 'Toque para corrigir.' : 'Selecione um código para localizar e corrigir acima.'}
                 {parsed.items.length > 0 && ' Ficarão no campo para revisão.'}
                 <span className="pending-tokens">
                   {parsed.unrecognized.map((token, index) => (
@@ -227,12 +256,7 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
                   ))}
                 </span>
               </p>
-            ) : (
-              <p className="unrecognized">
-                Não encontrados ({parsed.unrecognized.length}): {parsed.unrecognized.join(', ')}
-                {parsed.items.length > 0 ? ' — permanecerão no campo para você revisar.' : ''}
-              </p>
-            ))}
+            )}
             {parsed.limits.length > 0 && <p role="alert">Limite de 99 unidades por item. O excedente não será adicionado: {parsed.limits.join(', ')}.</p>}
             {parsed.suggestions.map(({ token, edition: year, item }) =>
               <button className="secondary" key={token + year} type="button" onClick={() => resolveToken(token, year, item.sticker.code, item.quantity)}>

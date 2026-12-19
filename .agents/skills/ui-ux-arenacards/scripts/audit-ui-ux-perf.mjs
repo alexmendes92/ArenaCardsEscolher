@@ -32,7 +32,7 @@ const TRANSITION_ONLY_SELECTED_ANIMS = /\b(sticker-paste|sticker-flap-seal|foil-
 const FORBIDDEN_TRANSITION_PROPS =
   /(?<![-\w])(all|width|min-width|max-width|inline-size|height|min-height|max-height|block-size|top|left|right|bottom|inset(?:-[a-z-]+)?|margin(?:-[a-z-]+)?|padding(?:-[a-z-]+)?|box-shadow|grid-template(?:-[a-z-]+)?)(?![-\w])/i;
 
-const HEX_EXEMPT_FILES = new Set(['legends.css', 'albums.css', 'welcome.css']);
+const HEX_EXEMPT_FILES = new Set(['legends.css', 'albums.css', 'welcome.css', 'country-themes.css']);
 
 const CHECK_CATALOG = [
   {

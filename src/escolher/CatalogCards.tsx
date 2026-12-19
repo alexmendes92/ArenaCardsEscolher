@@ -58,14 +58,14 @@ function LegendChoice({ sticker, quantity, update }: {
   const color = rarityLabel(sticker.rarity ?? 'base');
   const label = displayName(sticker) + ' ' + color;
   return (
-    <div className="legend-choice" data-selected={quantity > 0} data-just-selected={justSelected}>
+    <div className="legend-choice" data-rarity={sticker.rarity ?? 'base'} data-selected={quantity > 0} data-just-selected={justSelected}>
       <button type="button" className="legend-preview" aria-haspopup="dialog"
         aria-label={'Ver detalhes de ' + label + (quantity ? ', na lista: ' + quantity : '')}
         onClick={() => openProduct(sticker)}>
         <StickerThumb sticker={sticker} grid sizes="(max-width: 480px) 100px, 180px" />
         {quantity > 0 && <span className="legend-count"><Check size={14} strokeWidth={3} />{quantity}</span>}
       </button>
-      <strong>{color}</strong>
+      <strong><i className="legend-tone-dot" aria-hidden="true" />{color}</strong>
       {soldOut ? <span className="stock-label">Esgotado</span> : <ItemPriceTag itemId={sticker.id} variant="pill" />}
       <div className="legend-adjust">
         {quantity > 0 && (
@@ -92,7 +92,13 @@ export const LegendRow = memo(function LegendRow({
   const base = variants[0];
   const openProduct = useProduct();
   const name = displayName(base);
-  const picked = variants.find((variant) => (selection[variant.id] ?? 0) > 0);
+  let picked: StickerItem | undefined;
+  for (let i = variants.length - 1; i >= 0; i -= 1) {
+    if ((selection[variants[i].id] ?? 0) > 0) {
+      picked = variants[i];
+      break;
+    }
+  }
   const legendTheme = getCountryTheme(base.teamCode);
   const stockCode = base.aliases?.[0]?.split('-')[0];
   if (gallery && update) {

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { contrast, matrix, palette, root } from './cores.mjs';
 import { brief, surfaces } from './direcoes.mjs';
+import { createMockup, mockupBases } from './mockups.mjs';
 
 const usage = `Estúdio ArenaCards · execute na pasta do app
   node .agents/skills/ui-ux-arenacards/scripts/estudio.mjs <comando>
@@ -13,6 +14,8 @@ const usage = `Estúdio ArenaCards · execute na pasta do app
   acervo [busca] [--limite 12]               arquivos locais e arte reutilizável
   contraste [tinta fundo] [--admin] [--ui]    matriz ou par de tokens / "#RRGGBB"
   prancha [--busca termo]                    gera HTML offline com acervo em scratch/
+  mockup                                     lista bases editáveis e disponibilidade
+  mockup <slug> [--base nome] [--docs]       inicia estudo em scratch/mockups/ ou docs/mockups/
   --json                                     resultado para automações
 Ex.: contraste cta-ink cta-bg · contraste --ui -- --ac-focus-ring --ac-bg`;
 
@@ -31,7 +34,7 @@ export async function acervo(query = '', limit = 12, imagesOnly = false) {
     for (const { code, name } of players) names.set(year + '-' + code, name);
   }
   const results = [];
-  for (const dir of ['src/escolher', 'src/escolher/flags', 'public/fotos/thumb']) {
+  for (const dir of ['src/escolher', 'src/escolher/flags', 'public/fotos/thumb', 'public/fotos/destaques-2026']) {
     for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const file = entry.name;
@@ -41,7 +44,7 @@ export async function acervo(query = '', limit = 12, imagesOnly = false) {
           results.push({ name, path, type: 'React' });
         }
       } else if (/\.(?:svg|webp|png)$/i.test(file)) {
-        const id = file.replace(/\.\w+$/, '');
+        const id = (dir.endsWith('/destaques-2026') ? '2026-' : '') + file.replace(/\.\w+$/, '');
         const item = names.get(id.replace(/-(bordo|bronze|prata|ouro)$/, ''));
         results.push({ name: item ? id + ' · ' + item : id, path, type: 'imagem' });
       }
@@ -106,11 +109,12 @@ async function main() {
   const { values: opts, positionals: [command, ...args] } = parseArgs({
     allowPositionals: true,
     options: { canal: { type: 'string' }, limite: { type: 'string' },
+      base: { type: 'string' }, docs: { type: 'boolean' },
       busca: { type: 'string' }, admin: { type: 'boolean' }, ui: { type: 'boolean' },
       json: { type: 'boolean' }, help: { type: 'boolean' } },
   });
   if (opts.help || !command) return console.log(usage);
-  const allowed = { mapa: [], brief: ['canal'], acervo: ['limite'], contraste: ['admin', 'ui'], prancha: ['busca'] };
+  const allowed = { mapa: [], brief: ['canal'], acervo: ['limite'], contraste: ['admin', 'ui'], prancha: ['busca'], mockup: ['base', 'docs'] };
   if (!Object.hasOwn(allowed, command)) throw new Error(usage);
   for (const key of Object.keys(opts)) {
     if (key !== 'json' && !allowed[command].includes(key)) throw new Error('Opção inválida para ' + command + ': --' + key);
@@ -138,6 +142,15 @@ async function main() {
     const rows = args.length ? [contrast(palette(opts.admin), ...args, opts.ui ? 3 : 4.5)] : matrix(opts.admin);
     if (rows.some(r => !r.ok)) process.exitCode = 1;
     return print(rows, rows.map(r => [r.ok ? 'OK' : 'FAIL', r.ink, '/', r.paper, r.ratio + ':1', '(mín. ' + r.min + ')'].join(' ')).join('\n'));
+  }
+  if (command === 'mockup') {
+    if (!args.length && opts.base === undefined && !opts.docs) {
+      const bases = mockupBases();
+      return print(bases, bases.map(b => b.id.padEnd(23) + b.title + (b.available ? '' : ' (ausente)')).join('\n'));
+    }
+    if (args.length !== 1) throw new Error('Informe um nome de pasta: mockup <slug> [--base nome] [--docs].');
+    const result = createMockup(args[0], opts.base, opts.docs);
+    return print(result, result.path);
   }
   if (command === 'prancha' && !args.length) {
     const html = await board(opts.busca);

@@ -140,7 +140,7 @@ html:has(.search-dialog[open]) {
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -438,6 +438,28 @@ html:has(.search-dialog[open]) {
   justify-content: center;
   gap: 8px;
   margin-top: 6px;
+}
+
+.palette-spelling-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 16px;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--forest);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color .15s, border-color .15s;
+}
+
+@media (hover: hover) {
+  .palette-spelling-btn:hover {
+    background: var(--lime);
+  }
 }
 
 .palette-foot {

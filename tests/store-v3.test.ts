@@ -9,7 +9,7 @@ import { createMetrics } from '../server/metrics';
 import { buildDeliveryPayload, emptyDelivery, fitsDirectBody, formatDirectRequest } from '../src/escolher/delivery';
 import { mergePurchase, parsePurchaseList } from '../src/escolher/purchase-list';
 import { summarizeSelectionPricing } from '../src/escolher/pricing';
-import { formatRequest, isMercadoLivreChannel, listEntries } from '../src/escolher/selection';
+import { formatRequest, isMercadoLivreChannel, listEntries, readSelectionState, saveSelection } from '../src/escolher/selection';
 import { readRoute, storeURL } from '../src/escolher/store-route';
 
 test('loja começa em 2026 sem tomar a edição do álbum; links seguros e reversíveis', () => {
@@ -43,6 +43,52 @@ test('catálogo abre nas avulsas e ignora rotas antigas de coleção', () => {
     assert.deepEqual(readRoute('?acao=colar', ml, false), { ...home, paste: true });
   }
   assert.deepEqual(parsePurchaseList('KIT-COMP, BRA1', '2026').items.map(i => i.sticker.code), ['BRA1']);
+});
+
+test('readSelectionState e saveSelection preservam arenacards:meu-album:v1 intacta e isolada da lista de compra', () => {
+  const previousDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const store = new Map<string, string>();
+  const albumPayload = JSON.stringify({
+    edition: '2022',
+    counts: { '2022-BRA1': 1, '2022-BRA17': 3 },
+  });
+  store.set('arenacards:meu-album:v1', albumPayload);
+  store.set('arenacards:lista-do-cliente:v1', JSON.stringify({ '2026-BRA14': 2 }));
+
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      clear: () => store.clear(),
+    },
+  });
+
+  try {
+    const initial = readSelectionState();
+    assert.equal(initial.storageOk, true);
+    assert.deepEqual(initial.selection, { '2026-BRA14': 2 });
+    assert.equal(store.get('arenacards:meu-album:v1'), albumPayload);
+
+    assert.equal(saveSelection({ '2026-ARG10': 1, '2022-BRA5': 4 }), true);
+    assert.deepEqual(readSelectionState().selection, { '2026-ARG10': 1, '2022-BRA5': 4 });
+    assert.equal(store.get('arenacards:meu-album:v1'), albumPayload);
+
+    assert.equal(saveSelection({}), true);
+    assert.deepEqual(readSelectionState().selection, {});
+    assert.equal(store.get('arenacards:meu-album:v1'), albumPayload);
+  } finally {
+    if (previousDescriptor) {
+      Object.defineProperty(globalThis, 'localStorage', previousDescriptor);
+    } else {
+      delete (globalThis as { localStorage?: unknown }).localStorage;
+    }
+  }
 });
 
 test('sete códigos, oito unidades em três Copas; ida e volta pela mensagem original', () => {

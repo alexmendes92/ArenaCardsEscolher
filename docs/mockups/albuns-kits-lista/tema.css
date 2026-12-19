@@ -1,0 +1,27 @@
+:root {
+  --ac-bg: #F6F4EC;
+  --ac-surface: #FDFCF8;
+  --ac-surface-muted: #EAE7DC;
+  --ac-surface-brand-hover: #164634;
+  --ac-brand-primary: #0F3527;
+  --ac-brand-accent: #B67C10;
+  --ac-brand-accent-ink: #6B4B0A;
+  --ac-brand-accent-bg: #F8EED3;
+  --ac-ink: #101A15;
+  --ac-ink-muted: #55645C;
+  --ac-border: #D5D1C3;
+  --ac-border-strong: #837F70;
+  --ac-cta-bg: #CCE854;
+  --ac-cta-hover: #B8D936;
+  --ac-cta-ink: #0F3527;
+  --ac-focus-ring: #1F5C44;
+  --ac-feedback-success-bg: #E5F2E6;
+  --ac-feedback-success-ink: #164A29;
+  --ac-feedback-warning-bg: #FBF1DA;
+  --ac-feedback-warning-ink: #6E4606;
+  --ac-feedback-danger: #B82B21;
+  --ac-feedback-danger-bg: #FCE9E7;
+  --ac-feedback-danger-ink: #8B1E17;
+  --ac-legend-bg: #EFE9F7;
+  --ac-legend-ink: #4A276B;
+}

@@ -1,0 +1,349 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none">
+  <defs>
+    <!-- Recortes geométricos do cromo (138x194 externo, borda branca 6px -> 126x182 interno) e da camisa -->
+    <clipPath id="card-clip">
+      <rect x="-63" y="-91" width="126" height="182" rx="6"/>
+    </clipPath>
+    <clipPath id="jersey-clip">
+      <path d="M-16-54Q0-47 16-54L42-43 60-13 38 1 31-11 33 54Q0 60-33 54L-31-11-38 1-60-13-42-43Z"/>
+    </clipPath>
+
+    <!-- Gradientes de foil metálico -->
+    <linearGradient id="foil-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE992"/>
+      <stop offset=".28" stop-color="#FFC938"/>
+      <stop offset=".55" stop-color="#FFF5BE"/>
+      <stop offset=".78" stop-color="#F3A61E"/>
+      <stop offset="1" stop-color="#C97809"/>
+    </linearGradient>
+    <linearGradient id="foil-sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF7C8" stop-opacity=".05"/>
+      <stop offset=".45" stop-color="#FFE57E" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#FFFDF0" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#F2A31B" stop-opacity=".08"/>
+    </linearGradient>
+
+    <!-- Fundos dos três cromos -->
+    <linearGradient id="bg-bra" x1=".15" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#149463"/>
+      <stop offset=".48" stop-color="#0B6D47"/>
+      <stop offset="1" stop-color="#05422B"/>
+    </linearGradient>
+    <radialGradient id="glow-bra" cx=".5" cy=".46" r=".55">
+      <stop offset="0" stop-color="#28BD82" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#085236" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bg-arg" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#1E58C2"/>
+      <stop offset=".52" stop-color="#103783"/>
+      <stop offset="1" stop-color="#081C4B"/>
+    </linearGradient>
+
+    <linearGradient id="bg-por" x1=".15" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#D9650A"/>
+      <stop offset=".38" stop-color="#F69E1D"/>
+      <stop offset=".72" stop-color="#FFC642"/>
+      <stop offset="1" stop-color="#C85206"/>
+    </linearGradient>
+
+    <!-- Tecidos sedosos das camisas -->
+    <linearGradient id="silk-bra" x1="0" y1=".1" x2="1" y2=".25">
+      <stop offset="0" stop-color="#C88E04"/>
+      <stop offset=".14" stop-color="#FFE75E"/>
+      <stop offset=".42" stop-color="#FFDE2A"/>
+      <stop offset=".76" stop-color="#FACA16"/>
+      <stop offset="1" stop-color="#B57D04"/>
+    </linearGradient>
+    <linearGradient id="sleeve-bra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF584"/>
+      <stop offset="1" stop-color="#E3A107"/>
+    </linearGradient>
+
+    <linearGradient id="silk-arg" x1="0" y1=".1" x2="1" y2=".25">
+      <stop offset="0" stop-color="#CFDDF0"/>
+      <stop offset=".18" stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#F7FAFF"/>
+      <stop offset=".84" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C3D4EA"/>
+    </linearGradient>
+    <linearGradient id="stripe-arg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#78CEF9"/>
+      <stop offset="1" stop-color="#48A5DF"/>
+    </linearGradient>
+
+    <linearGradient id="silk-por" x1="0" y1=".1" x2="1" y2=".25">
+      <stop offset="0" stop-color="#7E0F1F"/>
+      <stop offset=".18" stop-color="#DC243C"/>
+      <stop offset=".48" stop-color="#EE334C"/>
+      <stop offset=".8" stop-color="#C71A31"/>
+      <stop offset="1" stop-color="#6E0B1A"/>
+    </linearGradient>
+    <linearGradient id="sleeve-por" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6445C"/>
+      <stop offset="1" stop-color="#9E1226"/>
+    </linearGradient>
+
+    <!-- Padrões de textura e foil -->
+    <pattern id="diag-fine" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path d="M1 0v9" stroke="#FFF8D6" stroke-width="1.2" opacity=".18"/>
+    </pattern>
+    <pattern id="arg-grid" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M0 6h12M6 0v12" stroke="#8AC2FF" stroke-width="1" opacity=".15"/>
+    </pattern>
+    <pattern id="weave" width="12" height="9" patternUnits="userSpaceOnUse">
+      <path d="m0 0 6 4 6-4v2.8L6 6.8 0 2.8Z" fill="#FFFBE0" opacity=".2"/>
+    </pattern>
+
+    <!-- Peças vetoriais reutilizáveis -->
+    <rect id="card-paper" x="-69" y="-97" width="138" height="194" rx="11"/>
+    <path id="jersey-base" d="M-16-54Q0-47 16-54L42-43 60-13 38 1 31-11 33 54Q0 60-33 54L-31-11-38 1-60-13-42-43Z"/>
+    <path id="jersey-sleeves" d="M-42-43Q-32-31-31-11L-38 1-60-13ZM42-43Q32-31 31-11L38 1 60-13Z"/>
+    <path id="jersey-folds" d="M-42-42Q-30-22-30-9l6 48-3-44 7-15-9 7ZM41-42Q31-24 31-11l-6 50 1-49-9-17 12 12ZM-27 18l-3 34 8 2-3-28ZM27 18l3 34-8 2 3-28Z"/>
+    <path id="jersey-shine" d="M-14-36Q-4-12-8 46L4 47Q8-10 2-37Z"/>
+    <path id="star" d="m0-6.4 1.9 4 4.4.5-3.3 3 1 4.3L0 3.2l-4 2.2 1-4.3-3.3-3 4.4-.5Z"/>
+    <!-- Brilhinho editorial irregular elegante de 4 pontas -->
+    <path id="spark" d="M0-16Q1.5-1.8 11.5-.3Q1.6 1.7.4 18Q-1.4 1.8-12.5.3Q-1.5-1.7 0-16Z"/>
+  </defs>
+
+  <!-- ==================== CROMO LATERAL ESQUERDO: ARGENTINA #11 ==================== -->
+  <g transform="translate(105 132) rotate(-18)">
+    <!-- Sombra deslocada sem filter -->
+    <use href="#card-paper" transform="translate(2 4.5)" fill="#03130D" opacity=".4"/>
+    <!-- Papel branco espesso (6px de margem exata) -->
+    <use href="#card-paper" fill="#FFFDF7" stroke="#E5DEC9" stroke-width=".8"/>
+
+    <g clip-path="url(#card-clip)">
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#bg-arg)"/>
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#arg-grid)"/>
+      <!-- Feixes e linhas diagonais dinâmicas -->
+      <path d="M-85-30 45-115h26L-59-30ZM-75 78 75-22v22L-75 100Z" fill="#6BB6FF" opacity=".18"/>
+      <path d="M-72 16 68-78l2 2.5-140 94ZM-68 48 72-46l1.5 2-140 94Z" fill="#FFE898" opacity=".42"/>
+      <rect x="-58" y="-86" width="116" height="172" rx="4" stroke="#8CC8FF" stroke-width="1.2" opacity=".42"/>
+
+      <!-- Sigla ARG no canto superior visível -->
+      <text x="-51" y="-69" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="14.5" letter-spacing=".6" fill="#F4F9FF">ARG</text>
+      <!-- Pequena insígnia celeste-branca-celeste -->
+      <g transform="translate(-51 -63)">
+        <rect width="22" height="2.2" rx="1" fill="#74C9F7"/>
+        <rect y="2.8" width="22" height="2.2" rx="1" fill="#FFFFFF"/>
+        <rect y="5.6" width="22" height="2.2" rx="1" fill="#74C9F7"/>
+      </g>
+
+      <!-- Camisa Argentina branca com listras verticais azul celeste e nº 11 preto -->
+      <g transform="translate(-7 3) scale(.88)">
+        <use href="#jersey-base" transform="translate(2.5 4)" fill="#04122E" opacity=".46"/>
+        <use href="#jersey-base" fill="#F5FAFF" stroke="#F5FAFF" stroke-width="6.5" stroke-linejoin="round"/>
+        <use href="#jersey-base" fill="url(#silk-arg)"/>
+
+        <g clip-path="url(#jersey-clip)">
+          <!-- Listras verticais azul celeste e faixa anatômica nas mangas -->
+          <rect x="-28" y="-56" width="11.5" height="118" fill="url(#stripe-arg)"/>
+          <rect x="-5.75" y="-56" width="11.5" height="118" fill="url(#stripe-arg)"/>
+          <rect x="16.5" y="-56" width="11.5" height="118" fill="url(#stripe-arg)"/>
+          <path d="M-25-51-57-21-51-15-19-45ZM25-51 57-21 51-15 19-45Z" fill="#5CB9EC" opacity=".88"/>
+          <use href="#jersey-sleeves" fill="#BFD2EA" opacity=".28"/>
+          <use href="#jersey-base" fill="url(#weave)"/>
+          <use href="#jersey-folds" fill="#18396B" opacity=".17"/>
+          <use href="#jersey-shine" fill="#FFFFFF" opacity=".32"/>
+          <!-- Punhos e gola escuros com friso celeste -->
+          <path d="M-62-12-37 4l3-5.5-25-16ZM62-12 37 4l-3-5.5 25-16Z" fill="#10213D"/>
+          <path d="M-59-17.5-34-1.5M59-17.5 34-1.5" stroke="#74CCF9" stroke-width="1.8"/>
+          <path d="M-17-54Q0-50 17-54Q10-40 0-39Q-12-42-17-54Z" fill="#0B172B"/>
+          <path d="M-17-54Q-13-42 0-39Q12-43 17-54" stroke="#10213D" stroke-width="5.4" stroke-linecap="round"/>
+          <path d="M-15.5-53.5Q-12-43 0-40.5Q11-44 15.5-53.5" stroke="#78CFF9" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M-32 49Q0 55 32 49" stroke="#7B93B6" stroke-width="1" stroke-dasharray="2.5 1.5"/>
+        </g>
+
+        <!-- Escudinho estilizado dourado/celeste -->
+        <path d="M11-23h9v5.5l-4.5 4.8-4.5-4.8Z" fill="#F4C43B" stroke="#10213D" stroke-width="1"/>
+        <path d="M13.2-21h4.6v3.4l-2.3 2.4-2.3-2.4Z" fill="#6EC8F7"/>
+
+        <!-- Número 11 preto atlético forte, totalmente visível no leque -->
+        <g fill="#101520" stroke="#FFFFFF" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round">
+          <path d="M-20 3-11.5-4H-5V34h-7.8V6.2L-20 11Z"/>
+          <path d="M-1 3 7.5-4H14V34H6.2V6.2L-1 11Z"/>
+        </g>
+      </g>
+
+      <!-- Três estrelinhas douradas visíveis na base esquerda -->
+      <g transform="translate(0 1.4)" fill="#04112C" opacity=".5">
+        <use href="#star" transform="translate(-43 75) scale(.9)"/>
+        <use href="#star" transform="translate(-27 75) scale(.9)"/>
+        <use href="#star" transform="translate(-11 75) scale(.9)"/>
+      </g>
+      <g fill="url(#foil-gold)">
+        <use href="#star" transform="translate(-43 75) scale(.9)"/>
+        <use href="#star" transform="translate(-27 75) scale(.9)"/>
+        <use href="#star" transform="translate(-11 75) scale(.9)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== CROMO LATERAL DIREITO: PORTUGAL #7 ==================== -->
+  <g transform="translate(295 132) rotate(18)">
+    <!-- Sombra deslocada sem filter -->
+    <use href="#card-paper" transform="translate(1 4.2)" fill="#03130D" opacity=".4"/>
+    <!-- Papel branco espesso (6px) -->
+    <use href="#card-paper" fill="#FFFDF7" stroke="#E5DEC9" stroke-width=".8"/>
+
+    <g clip-path="url(#card-clip)">
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#bg-por)"/>
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#diag-fine)"/>
+      <!-- Feixes de foil dourado-alaranjado e diagonais dinâmicas -->
+      <path d="M-75-12 58-105h30L-45-12ZM-65 95 82-8v24L-65 119Z" fill="url(#foil-sheen)"/>
+      <path d="M-70 28 70-70l2 2.4-140 98ZM-66 56 74-42l1.5 1.8-140 98Z" fill="#FFF4B2" opacity=".55"/>
+      <rect x="-58" y="-86" width="116" height="172" rx="4" stroke="#FFF0A6" stroke-width="1.2" opacity=".62"/>
+
+      <!-- Sigla POR no canto superior direito -->
+      <text x="51" y="-67.8" text-anchor="end" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="14.5" letter-spacing=".6" fill="#7A2600" opacity=".45">POR</text>
+      <text x="51" y="-69" text-anchor="end" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="14.5" letter-spacing=".6" fill="#FFFDF2">POR</text>
+      <!-- Detalhe bicolor verde-rubi discreto sob POR -->
+      <g transform="translate(29 -63)">
+        <rect width="8.5" height="4" rx="1" fill="#0E6B45"/>
+        <rect x="9.5" width="12.5" height="4" rx="1" fill="#A61428"/>
+      </g>
+
+      <!-- Camisa Portugal vermelha sedosa com nº 7 branco -->
+      <g transform="translate(7 3) scale(.88)">
+        <use href="#jersey-base" transform="translate(2.5 4)" fill="#591B00" opacity=".44"/>
+        <use href="#jersey-base" fill="#FFF6DC" stroke="#FFF6DC" stroke-width="6.5" stroke-linejoin="round"/>
+        <use href="#jersey-base" fill="url(#silk-por)"/>
+        <use href="#jersey-sleeves" fill="url(#sleeve-por)"/>
+
+        <g clip-path="url(#jersey-clip)">
+          <use href="#jersey-base" fill="url(#weave)"/>
+          <use href="#jersey-folds" fill="#3D030B" opacity=".28"/>
+          <use href="#jersey-shine" fill="#FF98A6" opacity=".2"/>
+          <!-- Punhos e gola verde-escuro com friso dourado -->
+          <path d="M-62-12-37 4l3-5.5-25-16ZM62-12 37 4l-3-5.5 25-16Z" fill="#0B5E3E"/>
+          <path d="M-59-17.5-34-1.5M59-17.5 34-1.5" stroke="#F7CB45" stroke-width="1.9"/>
+          <path d="M-17-54Q0-50 17-54Q10-40 0-39Q-12-42-17-54Z" fill="#4A0712"/>
+          <path d="M-17-54Q-13-42 0-39Q12-43 17-54" stroke="#0B5E3E" stroke-width="5.4" stroke-linecap="round"/>
+          <path d="M-15.5-53.5Q-12-43 0-40.5Q11-44 15.5-53.5" stroke="#F7CB45" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M-32 49Q0 55 32 49" stroke="#5E0815" stroke-width="1" opacity=".6" stroke-dasharray="2.5 1.5"/>
+        </g>
+
+        <!-- Escudinho estilizado ouro e verde -->
+        <path d="M12-23h9v5.5l-4.5 4.8-4.5-4.8Z" fill="#0B5E3E" stroke="#F7CB45" stroke-width="1.2"/>
+        <circle cx="16.5" cy="-19.5" r="1.7" fill="#F7CB45"/>
+
+        <!-- Número 7 branco atlético forte, totalmente visível no leque -->
+        <path d="M-9-4H16V4.2L3.5 35H-6L6.2 4.5H-2.5V9.5H-9Z" fill="#FFFFFF" stroke="#5E0815" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Acento de foil diagonal no canto inferior direito -->
+      <path d="M22 79h27l-4 4H18Z" fill="#FFF3B0" opacity=".7"/>
+    </g>
+  </g>
+
+  <!-- ==================== CROMO CENTRAL HERÓI: BRASIL #10 ==================== -->
+  <g transform="translate(200 115) rotate(-5)">
+    <!-- Dupla camada de sombra deslocada sem filter para destacar sobre cromos laterais e fundo -->
+    <rect x="-70" y="-98" width="140" height="196" rx="12" transform="translate(1 7.5)" fill="#02130D" opacity=".34"/>
+    <use href="#card-paper" transform="translate(1 4)" fill="#02130D" opacity=".3"/>
+    <!-- Papel branco espesso (6px) -->
+    <use href="#card-paper" fill="#FFFDF7" stroke="#EAE3CE" stroke-width=".8"/>
+
+    <g clip-path="url(#card-clip)">
+      <!-- Fundo verde esmeralda profundo com brilho central e foil diagonal dinâmico -->
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#bg-bra)"/>
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#glow-bra)"/>
+      <rect x="-63" y="-91" width="126" height="182" fill="url(#diag-fine)"/>
+
+      <!-- Feixes largos e linhas finas diagonais dinâmicas de foil dourado -->
+      <path d="M-82-22 52-116h28L-54-22ZM-72 86 78-18v18L-72 104Z" fill="url(#foil-sheen)" opacity=".45"/>
+      <path d="M-74-6 66-104l1.8 2.2-140 98ZM-74 34 66-64l2.2 2.6-140 98ZM-68 62 72-36l1.4 1.8-140 98Z" fill="url(#foil-gold)" opacity=".58"/>
+      <rect x="-58.5" y="-86.5" width="117" height="173" rx="4" stroke="url(#foil-gold)" stroke-width="1.4" opacity=".82"/>
+
+      <!-- Topo: Sigla BRA e bandeirinha do Brasil -->
+      <text x="-51" y="-68" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="16" letter-spacing=".8" fill="#03281A" opacity=".45" transform="translate(0 1.4)">BRA</text>
+      <text x="-51" y="-68" font-family="'Arial Black',Arial,sans-serif" font-weight="900" font-size="16" letter-spacing=".8" fill="#FFF6C4">BRA</text>
+
+      <g transform="translate(23 -82)">
+        <rect x="-.5" y="-.5" width="29" height="19" rx="2.5" fill="#04291B" opacity=".4" transform="translate(0 1.2)"/>
+        <rect width="28" height="18" rx="2" fill="#13824C" stroke="url(#foil-gold)" stroke-width="1.2"/>
+        <path d="m14 2.4 11 6.6-11 6.6L3 9Z" fill="#FFE03D"/>
+        <circle cx="14" cy="9" r="3.9" fill="#123A7D"/>
+        <path d="M10.3 8.3Q14 7.1 17.7 9.6" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+
+      <!-- Camisa Herói Brasil #10 (bem grande, inspirada em canarinho.svg) -->
+      <g transform="translate(0 3) scale(.96)">
+        <!-- Sombra sutil deslocada -->
+        <use href="#jersey-base" transform="translate(2.5 4.2)" fill="#032418" opacity=".52"/>
+        <!-- Contorno creme tipo adesivo (die-cut) -->
+        <use href="#jersey-base" fill="#FFFBD4" stroke="#FFFBD4" stroke-width="6.6" stroke-linejoin="round"/>
+        <!-- Corpo de seda amarela vibrante e mangas diferenciadas -->
+        <use href="#jersey-base" fill="url(#silk-bra)"/>
+        <use href="#jersey-sleeves" fill="url(#sleeve-bra)"/>
+
+        <g clip-path="url(#jersey-clip)">
+          <!-- Trama jacquard e dobras sedosas -->
+          <use href="#jersey-base" fill="url(#weave)"/>
+          <use href="#jersey-folds" fill="#A56600" opacity=".25"/>
+          <use href="#jersey-shine" fill="#FFFDE4" opacity=".34"/>
+          <!-- Punhos verdes canarinho com friso vivo -->
+          <path d="M-62-12-37 4l3.2-5.6-25-16ZM62-12 37 4l-3.2-5.6 25-16Z" fill="#06683E"/>
+          <path d="M-59-17.6-34-1.6M59-17.6 34-1.6" stroke="#18A162" stroke-width="1.6"/>
+          <!-- Gola anatômica verde de canarinho.svg -->
+          <path d="M-17-54Q0-50 17-54Q10-40 0-39Q-12-42-17-54Z" fill="#143D2B"/>
+          <path d="M-17-54Q-13-42 0-39Q12-43 17-54" stroke="#087343" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M-15.5-53.5Q-12-43 0-40.4Q11-44 15.5-53.5" stroke="#22AD6C" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- Costura dupla pontilhada na barra -->
+          <path d="M-32 49Q0 55 32 49" stroke="#946C0C" stroke-width="1.1" opacity=".55" stroke-dasharray="2.4 1.4"/>
+        </g>
+
+        <!-- Brasão canarinho.svg (5 mini-estrelas em arco + escudo verde e losango amarelo) e emblema oposto -->
+        <g fill="#085037">
+          <use href="#star" transform="translate(8 -25.5) scale(.34)"/>
+          <use href="#star" transform="translate(12 -26.8) scale(.34)"/>
+          <use href="#star" transform="translate(16 -27.7) scale(.34)"/>
+          <use href="#star" transform="translate(20 -26.8) scale(.34)"/>
+          <use href="#star" transform="translate(24 -25.5) scale(.34)"/>
+          <path d="M10-23.5h12v6.2l-6 6-6-6Z" stroke="#FFF4A8" stroke-width=".8"/>
+        </g>
+        <path d="m12-19.5 4-2.2 4 2.2-4 4.2Z" fill="#FFE356"/>
+        <circle cx="16" cy="-18.8" r="1.1" fill="#0F4880"/>
+        <path d="M-21-20h10l-5 4.2Z" fill="#0D6648"/>
+
+        <!-- Número #10 verde atlético forte desenhado (chanfrado estilo canarinho.svg ampliado) -->
+        <g transform="translate(-1.2 0)">
+          <path d="M-20 3.5-11-4.5h7v40h-8.2V6.2L-20 11.8ZM7.5-4.5h9L23 2v27l-6.5 6.5h-9L1 29V2Zm1 7.8v24.4l2.1 2.1h2.8l2.1-2.1V3.3l-2.1-2.1h-2.8Z" fill="#065A3B" fill-rule="evenodd" stroke="#FFF8BE" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"/>
+        </g>
+      </g>
+
+      <!-- Base: Cinco estrelinhas douradas em leve arco triunfal -->
+      <g transform="translate(0 1.6)" fill="#032417" opacity=".56">
+        <use href="#star" transform="translate(-38 76) scale(.94)"/>
+        <use href="#star" transform="translate(-19 74.6) scale(.98)"/>
+        <use href="#star" transform="translate(0 73.6) scale(1.06)"/>
+        <use href="#star" transform="translate(19 74.6) scale(.98)"/>
+        <use href="#star" transform="translate(38 76) scale(.94)"/>
+      </g>
+      <g fill="url(#foil-gold)" stroke="#FFF7C8" stroke-width=".45">
+        <use href="#star" transform="translate(-38 76) scale(.94)"/>
+        <use href="#star" transform="translate(-19 74.6) scale(.98)"/>
+        <use href="#star" transform="translate(0 73.6) scale(1.06)"/>
+        <use href="#star" transform="translate(19 74.6) scale(.98)"/>
+        <use href="#star" transform="translate(38 76) scale(.94)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== BRILHINHOS EXTERNOS (5x: 2 GRANDES E 3 MENORES) ==================== -->
+  <!-- 2 grandes dourados -->
+  <g fill="url(#foil-gold)">
+    <use href="#spark" transform="translate(46 22) rotate(-8) scale(.96)"/>
+    <use href="#spark" transform="translate(369 206) rotate(-6) scale(.95)"/>
+  </g>
+  <!-- Miolo quente luminoso nos 2 grandes -->
+  <g fill="#FFFDF2" opacity=".85">
+    <use href="#spark" transform="translate(46 22) rotate(-8) scale(.38)"/>
+    <use href="#spark" transform="translate(369 206) rotate(-6) scale(.38)"/>
+  </g>
+  <!-- 3 menores brancos e dourado-claro nos cantos livres externos -->
+  <use href="#spark" transform="translate(22 35) rotate(7) scale(.48)" fill="#FFFFFF"/>
+  <use href="#spark" transform="translate(354 24) rotate(10) scale(.58)" fill="#FFFFFF"/>
+  <use href="#spark" transform="translate(31 206) rotate(12) scale(.54)" fill="#FFE68A"/>
+</svg>

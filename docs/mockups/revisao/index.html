@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>5 mockups · Revise sua lista · ArenaCards</title>
+  <link rel="icon" href="../../../public/favicon.svg">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="prancha.css">
+</head>
+<body>
+  <nav aria-label="Opções de visualização">
+    <div class="shell">
+      <span>Prévia interativa</span>
+      <div role="group" aria-label="Capturas">
+        <button aria-pressed="true" id="mobile">Celular</button>
+        <button aria-pressed="false" id="desktop">Desktop</button>
+      </div>
+      <button id="canal" aria-pressed="false">Mercado Livre</button>
+    </div>
+  </nav>
+  <main class="shell">
+    <header>
+      <div class="marca"></div>
+      <div class="chapeu">Etapa 02 <span></span> Revisão</div>
+      <h1>Revise <br>sua lista</h1>
+      <p>Cinco maneiras de conferir as figurinhas antes de avançar.</p>
+      <div class="arte" aria-hidden="true">
+        <img alt="" src="../../../public/fotos/2022-POR18.webp">
+        <img alt="" src="../../../public/fotos/destaques-2026/BRA14.webp">
+        <img alt="" src="../../../public/fotos/md/2026-LM-ouro.webp">
+      </div>
+      <div class="rodape"><span><b>8</b> códigos</span><span><b>12</b> unidades</span><span><b>2</b> Copas</span></div>
+    </header>
+  </main>
+  <footer class="shell">Abra uma proposta para testar as quantidades. Cada exemplo começa com a mesma lista e não envia pedidos.</footer>
+  <script src="amostra.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search)
+    const propostas = [
+      ['Súmula por seleção','Compare códigos e quantidades por país.','sumula'],
+      ['Álbum aberto','Diferencie as versões pela foto.','album'],
+      ['Repetidas primeiro','Confira só os códigos com mais de uma unidade.','repetidas'],
+      ['Bilhete por Copa','Confira códigos e subtotais de cada edição.','bilhete'],
+      ['Uma por vez','Amplie cada figurinha para ver os detalhes.','individual']
+    ]
+    let desktop = params.has('desktop')
+    const somenteML = params.getAll('canal').some(c=>c.trim().toLowerCase()==='ml')
+    let ml = somenteML
+    const $ = s=>document.querySelector(s)
+    $('.marca').innerHTML = icones.MarkLight+'ArenaCards'
+    if(params.has('prancha')) document.body.classList.add('exportar')
+    function mostrar() {
+      document.body.classList.toggle('desktop',desktop)
+      $('#desktop').setAttribute('aria-pressed',desktop)
+      $('#mobile').setAttribute('aria-pressed',!desktop)
+      $('#canal').setAttribute('aria-pressed',ml)
+      document.querySelectorAll('main a').forEach(el=>el.remove())
+      propostas.forEach(([titulo,uso,slug],k)=>{
+        const a = document.createElement('a')
+        const num = '0'+(k+1)
+        a.href='tela.html?studio&v='+(k+1)+(ml?'&canal=ml':'')+(desktop?'&desktop':'')
+        a.innerHTML='<div class="legenda"><span class="numero">'+num+'</span><div><h2>'+titulo+'</h2><p>'+
+          (ml && k===3?'Leia a lista por edição, sem preços.':uso)+'</p></div>'+icones.ArrowUpRight+'</div>'+
+          '<img alt="" class="tela" src="'+(ml?'ml/':'')+num+'-'+slug+(desktop?'-desktop':'')+'.png">'
+        $('main').append(a)
+      })
+    }
+    $('#desktop').onclick=()=>{desktop=true;mostrar()}
+    $('#mobile').onclick=()=>{desktop=false;mostrar()}
+    $('#canal').disabled=somenteML
+    $('#canal').onclick=()=>{ml=!ml;mostrar()}
+    mostrar()
+  </script>
+</body>
+</html>

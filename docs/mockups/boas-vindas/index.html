@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>Boas-vindas · 5 propostas da ArenaCards</title>
+  <link rel="stylesheet" href="estudio.css">
+  <link rel="stylesheet" href="telas.css">
+  <link rel="stylesheet" href="edicao.css">
+  <script defer src="amostra.js"></script>
+  <script defer src="edicao.js"></script>
+  <script defer src="estudio.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <defs>
+      <symbol id="marca" viewBox="0 0 120 120" stroke="none">
+        <path fill="currentColor" fill-rule="evenodd" d="M 20.59 103.48 L 32.03 16.35 A 5 5 0 0 1 36.99 12 L 56 12 L 100 56 L 100 104 A 4 4 0 0 1 96 108 L 78 108 L 72 84 L 48 84 L 42 108 L 24.56 108 A 4 4 0 0 1 20.59 103.48 Z M 59.5 37 L 46.5 68 L 72.5 68 Z"/>
+        <path fill="var(--flap, #b67c10)" d="M 69 12 L 95 12 A 5 5 0 0 1 100 17 L 100 43 Z"/>
+      </symbol>
+      <symbol id="seta" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="proxima" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.2 2.65c-1.15.64-1.4.95-1.4 2.2M12 17h.01"/></symbol>
+      <symbol id="lista" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H5.5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H16M8 11h8m-8 5h6"/></symbol>
+      <symbol id="lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+      <symbol id="abrir" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+      <symbol id="fechar" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+      <symbol id="estrela" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M12 0C13.4 9.3 14.7 10.6 24 12 14.7 13.4 13.4 14.7 12 24 10.6 14.7 9.3 13.4 0 12 9.3 10.6 10.6 9.3 12 0Z"/></symbol>
+      <symbol id="verificado" viewBox="0 0 24 24"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5Zm-3.5 9.8 2.5 2.5 4.5-5"/></symbol>
+    </defs>
+  </svg>
+  <header class="studio">
+    <span class="brand"><svg><use href="#marca"/></svg>ArenaCards</span>
+    <h1>Boas-vindas</h1>
+    <nav aria-label="Visualização">
+      <button data-show="0" aria-pressed="true">Comparar</button>
+      <button data-show="1" aria-label="Proposta 1">1</button>
+      <button data-show="2" aria-label="Proposta 2">2</button>
+      <button data-show="3" aria-label="Proposta 3">3</button>
+      <button data-show="4" aria-label="Proposta 4">4</button>
+      <button data-show="5" aria-label="Proposta 5">5</button>
+    </nav>
+  </header>
+  <template id="cabecalho">
+    <header class="mast">
+      <span class="brand"><svg><use href="#marca"/></svg>ArenaCards</span>
+      <button data-action="ajuda" aria-label="Como funciona?" title="Como funciona?"><svg><use href="#ajuda"/></svg></button>
+    </header>
+  </template>
+  <main>
+    <article aria-label="Arquibancada">
+      <div class="frame">
+        <section class="screen stadium">
+          <div class="stands" aria-hidden="true">
+            <div class="ribbon"></div>
+            <div class="confetti"></div>
+            <div class="team">
+              <img data-cromo="ARG17" src="../../../public/fotos/destaques-2026/ARG17.webp" alt="">
+              <img data-cromo="BRA14" src="../../../public/fotos/destaques-2026/BRA14.webp" alt="">
+              <img data-cromo="POR15" src="../../../public/fotos/destaques-2026/POR15.webp" alt="">
+            </div>
+            <svg class="spark s1"><use href="#estrela"/></svg>
+            <svg class="spark s2"><use href="#estrela"/></svg>
+          </div>
+          <div class="intro">
+            <h2>Boas-vindas à<br><em>ArenaCards!</em></h2>
+            <p>Encontre as figurinhas que faltam para completar seu álbum da Copa.</p>
+          </div>
+          <div class="actions">
+            <button class="primary" data-action="catalogo">Explorar figurinhas <svg><use href="#seta"/></svg></button>
+            <button class="outline" data-action="colar"><svg><use href="#lista"/></svg>Colar minha lista</button>
+          </div>
+          <small class="guest"><svg><use href="#verificado"/></svg>Não precisa de cadastro</small>
+        </section>
+      </div>
+    </article>
+
+    <article aria-label="Por edição">
+      <div class="frame">
+        <section class="screen editions">
+          <div class="intro">
+            <b class="kicker">Boas-vindas!</b>
+            <h2>Qual álbum você<br>quer completar?</h2>
+          </div>
+          <div class="books">
+            <button data-action="catalogo" data-year="2026">
+              <span class="cover"><img src="../../../src/escolher/album-2026.webp" alt=""></span>
+              <span><strong>Copa 2026</strong>Canadá, México e EUA</span>
+              <svg><use href="#seta"/></svg>
+            </button>
+            <button data-action="catalogo" data-year="2022">
+              <span class="cover"><img src="../../../src/escolher/album-2022.webp" alt=""></span>
+              <span><strong>Copa 2022</strong>Catar</span>
+              <svg><use href="#seta"/></svg>
+            </button>
+            <button data-action="catalogo" data-year="2018">
+              <span class="cover"><img src="../../../src/escolher/album-2018.webp" alt=""></span>
+              <span><strong>Copa 2018</strong>Rússia</span>
+              <svg><use href="#seta"/></svg>
+            </button>
+          </div>
+          <button class="paste" data-action="colar"><svg><use href="#lista"/></svg>Colar minha lista</button>
+        </section>
+      </div>
+    </article>
+
+    <article aria-label="Busca rápida">
+      <div class="frame">
+        <section class="screen quick">
+          <div class="pitch">
+            <img class="ball" src="bola.svg" alt="">
+            <b class="kicker">Boas-vindas!</b>
+            <h2>Quem falta<br>no seu álbum?</h2>
+            <button class="search" data-action="busca"><svg><use href="#lupa"/></svg>Buscar jogador, código ou seleção</button>
+          </div>
+          <div class="featured">
+            <div class="line"><h3>Legends</h3><span>Copa 2026</span></div>
+            <div class="stars">
+              <button data-action="jogador" data-code="LM-ouro">
+                <img src="../../../public/fotos/md/2026-LM-ouro.webp" alt="Lionel Messi">
+                <span>Messi</span><small>Ouro</small>
+              </button>
+              <button data-action="jogador" data-code="VJ">
+                <img src="../../../public/fotos/md/2026-VJ.webp" alt="Vinícius Júnior">
+                <span>Vini Jr.</span><small>Lilás</small>
+              </button>
+              <button data-action="jogador" data-code="KM-bronze">
+                <img src="../../../public/fotos/md/2026-KM-bronze.webp" alt="Kylian Mbappé">
+                <span>Mbappé</span><small>Bronze</small>
+              </button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" data-action="catalogo">Ver catálogo completo <svg><use href="#seta"/></svg></button>
+            <button class="paste" data-action="colar"><svg><use href="#lista"/></svg>Colar minha lista</button>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <article aria-label="Ingresso">
+      <div class="frame">
+        <section class="screen match">
+          <div class="ticket">
+            <div class="pass">
+              <b class="ticket-title">Copa do Mundo</b>
+              <img src="taca.svg" alt="">
+              <h2>Boas-vindas à<br>ArenaCards!</h2>
+              <p>Escolha uma edição para começar sua lista de figurinhas.</p>
+              <div class="years" role="group" aria-label="Edição da Copa">
+                <button aria-pressed="true">2026</button>
+                <button aria-pressed="false">2022</button>
+                <button aria-pressed="false">2018</button>
+              </div>
+            </div>
+            <div class="stub">
+              <button class="primary" data-action="catalogo">Entrar no catálogo <svg><use href="#seta"/></svg></button>
+              <div class="barcode" aria-hidden="true"></div>
+            </div>
+          </div>
+          <button class="paste" data-action="colar"><svg><use href="#lista"/></svg>Colar minha lista</button>
+        </section>
+      </div>
+    </article>
+
+    <article aria-label="Dois caminhos">
+      <div class="frame">
+        <section class="screen desk">
+          <div class="photo" aria-hidden="true">
+            <img src="../../../public/fotos/destaques-2026/ARG17.webp" alt="">
+            <img src="../../../public/fotos/destaques-2026/POR15.webp" alt="">
+            <img data-cromo="FRA20" src="../../../public/fotos/destaques-2026/FRA20.webp" alt="">
+            <img src="../../../public/fotos/destaques-2026/BRA14.webp" alt="">
+            <img src="../../../public/fotos/md/2026-LM-ouro.webp" alt="">
+            <img src="../../../public/fotos/md/2026-VJ.webp" alt="">
+          </div>
+          <div class="sheet">
+            <h2>Olá, colecionador!</h2>
+            <p>Como quer montar sua lista?</p>
+            <button class="route" data-action="catalogo">
+              <img src="cromos.svg" alt="">
+              <span><strong>Escolher figurinhas</strong>Procurar no catálogo por seleção ou jogador.</span>
+              <svg><use href="#proxima"/></svg>
+            </button>
+            <button class="route" data-action="colar">
+              <img src="prancheta.svg" alt="">
+              <span><strong>Colar minha lista</strong>Usar os códigos que já tenho anotados.</span>
+              <svg><use href="#proxima"/></svg>
+            </button>
+            <button class="paste" data-action="ajuda"><svg><use href="#ajuda"/></svg>Como funciona?</button>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <dialog aria-labelledby="title">
+    <header><b class="kicker">Prévia do fluxo</b><button aria-label="Fechar"><svg><use href="#fechar"/></svg></button></header>
+    <h2 id="title"></h2>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>

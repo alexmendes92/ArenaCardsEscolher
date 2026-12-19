@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { ArenaCardsMark } from '../escolher/ArenaCardsMark';
 import type { CatalogItemRecord, PriceChangeLogRecord, PricingStatus } from '../../server/db/types';
-import { adminApi, formatCents, type CsvDryRunResponse, type OverviewResponse } from './api';
+import { adminApi, formatCents, onAdminUnauthorized, type CsvDryRunResponse, type OverviewResponse } from './api';
 import { formatInt, ConfirmPanel, RuleEditorRow, ItemEditorRow } from './PriceEditors';
 
 type AdminTab = 'rules' | 'items' | 'csv' | 'history';
@@ -49,9 +49,9 @@ const HISTORY_TYPE_LABEL: Record<PriceChangeLogRecord['targetType'], string> = {
   seed: 'Carga inicial',
 };
 
-function StateRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
+function StateRow({ colSpan, busy, children }: { colSpan: number; busy?: boolean; children: ReactNode }) {
   return (
-    <tr className="admin-state-row">
+    <tr className="admin-state-row" aria-busy={busy || undefined}>
       <td colSpan={colSpan}>{children}</td>
     </tr>
   );
@@ -150,6 +150,18 @@ export function PricesAdminApp() {
       setHistoryState('error');
       throw err;
     }
+  }, []);
+
+  useEffect(() => {
+    onAdminUnauthorized(() => {
+      setOverview(null);
+      setPendingToggle(null);
+      setCsvConfirm(false);
+      setBanner(null);
+      setLoginError('Sessão expirada. Entre novamente para continuar.');
+      setAuthState('anon');
+    });
+    return () => onAdminUnauthorized(null);
   }, []);
 
   useEffect(() => {
@@ -329,7 +341,7 @@ export function PricesAdminApp() {
               autoComplete="current-password"
             />
           </label>
-          <button type="submit" className="admin-btn is-forest is-block" disabled={loggingIn}>
+          <button type="submit" className="admin-btn is-forest is-block" disabled={loggingIn} aria-busy={loggingIn || undefined}>
             {loggingIn
               ? <LoaderCircle size={18} aria-hidden="true" className="admin-spin" />
               : <ShieldCheck size={18} aria-hidden="true" />}
@@ -405,7 +417,7 @@ export function PricesAdminApp() {
         </div>
       </header>
 
-      <main id="admin-main" className="admin-shell">
+      <main id="admin-main" tabIndex={-1} className="admin-shell">
         {pendingToggle !== null && (
           <div className="admin-confirm-block">
             <ConfirmPanel
@@ -519,7 +531,7 @@ export function PricesAdminApp() {
                 </thead>
                 <tbody>
                   {!overview && (
-                    <StateRow colSpan={6}>
+                    <StateRow colSpan={6} busy>
                       <LoaderCircle size={16} aria-hidden="true" className="admin-spin" /> Carregando regras…
                     </StateRow>
                   )}
@@ -644,7 +656,7 @@ export function PricesAdminApp() {
                 </thead>
                 <tbody>
                   {itemsState === 'loading' && items.length === 0 && (
-                    <StateRow colSpan={7}>
+                    <StateRow colSpan={7} busy>
                       <LoaderCircle size={16} aria-hidden="true" className="admin-spin" /> Carregando itens…
                     </StateRow>
                   )}
@@ -771,6 +783,7 @@ export function PricesAdminApp() {
                   type="button"
                   className="admin-btn is-forest"
                   disabled={!csvText.trim() || csvBusy !== 'idle'}
+                  aria-busy={csvBusy === 'dry-run' || undefined}
                   onClick={runDryRun}
                 >
                   {csvBusy === 'dry-run'
@@ -801,7 +814,7 @@ export function PricesAdminApp() {
                     )}
                     {csvPlan.changesPreview.length > 0 && (
                       <div className="admin-table-wrap is-scroll is-short">
-                        <table className="admin-table">
+                        <table className="admin-table is-stack is-csv-preview">
                           <thead>
                             <tr>
                               <th scope="col">Item</th>
@@ -812,11 +825,11 @@ export function PricesAdminApp() {
                           <tbody>
                             {csvPlan.changesPreview.slice(0, 30).map((c) => (
                               <tr key={c.id}>
-                                <td><span className="admin-code">{c.id}</span> · {c.name}</td>
-                                <td className="admin-num is-before">
+                                <td className="cell-main" data-label="Item"><span className="admin-code">{c.id}</span> · {c.name}</td>
+                                <td className="admin-num is-before" data-label="Antes">
                                   {c.before.pricingStatus === 'quote_only' ? 'Sob consulta' : formatCents(c.before.effectivePriceCents)}
                                 </td>
-                                <td className="admin-num is-after">
+                                <td className="admin-num is-after" data-label="Depois">
                                   {c.pricingStatus === 'quote_only' ? 'Sob consulta' : formatCents(c.afterEffectivePriceCents)}
                                 </td>
                               </tr>
@@ -838,7 +851,13 @@ export function PricesAdminApp() {
                   {csvConfirm ? (
                     <ConfirmPanel
                       title={`Gravar ${formatInt(csvPlan.changesCount)} alteração(ões) de preço?`}
-                      lines={[]}
+                      lines={[
+                        {
+                          label: 'Lote CSV',
+                          before: `${formatInt(csvPlan.totalRows)} linha(s)`,
+                          after: `${formatInt(csvPlan.changesCount)} alteração(ões)`,
+                        },
+                      ]}
                       impact={<>Motivo registrado: <b>{csvReason || '—'}</b>. A alteração vale imediatamente para o site.</>}
                       busy={csvBusy === 'apply'}
                       confirmLabel="Gravar alterações"
@@ -877,7 +896,7 @@ export function PricesAdminApp() {
                 </thead>
                 <tbody>
                   {historyState === 'loading' && history.length === 0 && (
-                    <StateRow colSpan={5}>
+                    <StateRow colSpan={5} busy>
                       <LoaderCircle size={16} aria-hidden="true" className="admin-spin" /> Carregando histórico…
                     </StateRow>
                   )}

@@ -76,17 +76,35 @@ export function parseInputToCents(raw: string): number | null {
   return Math.round(Number(normalized) * 100);
 }
 
+let unauthorizedHandler: (() => void) | null = null;
+
+export function onAdminUnauthorized(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    credentials: 'same-origin',
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      credentials: 'same-origin',
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(15000),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new Error('Tempo limite excedido ao comunicar com o servidor de preços.');
+    }
+    throw err;
+  }
   const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
   if (!res.ok) {
+    if (res.status === 401 && !url.endsWith('/login') && !url.endsWith('/me')) {
+      unauthorizedHandler?.();
+    }
     throw new Error(data.error || `Erro HTTP ${res.status}`);
   }
   return data;

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArenaCards · Três entradas para o catálogo</title>
+  <link rel="icon" href="../../../public/favicon.svg">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="prancha.css">
+</head>
+<body>
+  <h1 class="sr">ArenaCards · Estudos da primeira tela mobile</h1>
+  <nav aria-label="Escolha uma proposta">
+    <button aria-pressed="true">01 Seleções</button>
+    <button aria-pressed="false">02 Busca</button>
+    <button aria-pressed="false">03 Álbuns</button>
+  </nav>
+  <main>
+    <section class="current">
+      <h2><b>01</b> Por seleção <span>Recomendada</span></h2>
+      <iframe title="Vitrine por seleção" width="390" height="844"></iframe>
+      <p>Quatro seleções a um toque, com busca e lista à mão.</p>
+    </section>
+    <section>
+      <h2><b>02</b> Busca direta</h2>
+      <iframe title="Vitrine com busca direta" width="390" height="844"></iframe>
+      <p>Mais espaço para buscar, colar e conferir códigos.</p>
+    </section>
+    <section>
+      <h2><b>03</b> Por álbum</h2>
+      <iframe title="Vitrine por álbum" width="390" height="844"></iframe>
+      <p>As três capas ajudam a identificar a edição certa.</p>
+    </section>
+  </main>
+  <footer>Estudo interativo · Amostra local do catálogo · A lista é temporária e não envia pedidos.</footer>
+  <script>
+    const tabs = [...document.querySelectorAll('nav button')];
+    const sections = [...document.querySelectorAll('section')];
+    const ml = new URLSearchParams(location.search).get('canal')?.trim().toLowerCase() === 'ml';
+    sections.forEach((section, i) => {
+      section.querySelector('iframe').src = 'tela.html?v=' + (i+1) + (ml ? '&canal=ml' : '');
+    });
+    tabs.forEach((tab, i) => tab.onclick = () => {
+      tabs.forEach((item, index) => {
+        item.setAttribute('aria-pressed', index === i);
+        sections[index].classList.toggle('current', index === i);
+      });
+    });
+  </script>
+</body>
+</html>
