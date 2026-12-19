@@ -28,7 +28,11 @@ const app = await createServer({
       if (id.endsWith('/escolher/photos.ts')) return code.replace('https://imagens.arenacards.com.br', '/fixtures-cdn');
     },
   }],
-  define: { ...htmlDefines, 'import.meta.env.VITE_AC_UX_METRICS': '"true"' },
+  define: {
+    ...htmlDefines,
+    'import.meta.env.VITE_AC_UX_METRICS': '"true"',
+    'import.meta.env.VITE_AC_COUNTS_ENABLED': '"true"',
+  },
 });
 const prices = {
   version: 1, generatedAt: '2026-01-01T00:00:00Z', showPublicPrices: true,
@@ -197,7 +201,7 @@ const cases = {
     const add = button('Adicionar Lionel Messi Ouro');
     await add.waitFor();
     const variants = page.locator('.legend-options').first();
-    assert.equal(await variants.locator('.legend-preview').count(), mobile ? 4 : 0);
+    assert.equal(await variants.locator('.legend-preview:visible').count(), 4);
     const height = mobile && (await variants.boundingBox()).height;
     await add.click();
     if (mobile) {
@@ -295,6 +299,28 @@ const cases = {
     await page.locator('.single-add').first().click();
     await page.locator('.shop-header .shop-list').click();
     await page.getByText(/Modo temporário/).first().waitFor();
+  },
+  intakeReview: async ({ page, go, button }) => {
+    await go('');
+    for (const method of ['Escrever texto', 'Imagem ou PDF']) {
+      await page.locator('.shop-paste').click();
+      await button(method).click();
+      if (method === 'Escrever texto') {
+        await page.fill('#intake-note', 'Lista de teste');
+        await button('Adicionar texto').click();
+      } else {
+        await page.locator('.file-picker').setInputFiles({
+          name: 'lista.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4'),
+        });
+        await button('Adicionar 1 arquivo').click();
+      }
+      await page.locator('.review-message').filter({ hasText: 'Lista de teste' }).waitFor();
+      if (method === 'Imagem ou PDF') await page.getByText('lista.pdf', { exact: true }).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get('etapa'), 'revisar');
+      await page.goBack();
+      await page.locator('.shop-paste').waitFor();
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+    }
   },
   attachments: async ({ page, go, button }) => {
     const warned = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));

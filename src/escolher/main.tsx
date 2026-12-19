@@ -271,15 +271,18 @@ function App() {
     requestAnimationFrame(() => focusResultHeading(resultHeading));
   }
 
+  function reviewIntake() {
+    // A revisão precisa substituir o diálogo no histórico na mesma renderização.
+    setIntakeMethod(null);
+    setIntakeEdition(null);
+    goToStep(2);
+  }
+
   function applyImport(items: SelectionEntry[], unrecognized: string[] = [], review = false) {
     const before = selectionRef.current;
     const pasted = rawList;
     commitSelection(current => mergePurchase(current, items));
-    if (review) { // A revisão assume a entrada do diálogo no histórico.
-      setIntakeMethod(null);
-      setIntakeEdition(null);
-      goToStep(2);
-    }
+    if (review) reviewIntake();
     showToast('Adicionada à lista', 6500, 'Desfazer', () => {
       commitSelection(() => before);
       setRawList(pasted);
@@ -307,7 +310,7 @@ function App() {
     setExtras((current) => ({ ...current, note }));
     invalidateDraft();
     const message = note ? 'Texto salvo na lista' : 'Texto removido';
-    if (step !== 2) goToStep(2);
+    reviewIntake();
     setAnnouncement(message + '.');
     showToast(message, 4000);
   }
@@ -316,7 +319,7 @@ function App() {
     setExtras((current) => ({ ...current, files: [...current.files, ...files] }));
     invalidateDraft();
     const message = plural(files.length, 'arquivo adicionado', 'arquivos adicionados');
-    if (step !== 2) goToStep(2);
+    reviewIntake();
     setAnnouncement(message + ' à lista.');
     showToast(message, 4000);
   }
