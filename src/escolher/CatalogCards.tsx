@@ -107,7 +107,7 @@ export const LegendRow = memo(function LegendRow({
   if (gallery && update) {
     const missing = variants.filter(item => !selection[item.id] && !availabilityFor(item).soldOut);
     return (
-      <li className="legend-gallery" data-variants={variants.length}>
+      <li className="legend-gallery" data-variants={variants.length} data-palette-row={paletteRow ? '' : undefined}>
         <div className="legend-heading">
           <div>
             <button type="button" aria-haspopup="dialog" onClick={() => openProduct(picked ?? base)}>{name}</button>

@@ -34,6 +34,7 @@ export function ReviewStep({
   onSearch,
   onRemoveFile,
   onBack,
+  onCopy,
   onNext,
 }: {
   mobile: boolean;
@@ -53,6 +54,7 @@ export function ReviewStep({
   onIntake: (method: IntakeMethod) => void;
   onRemoveFile: (file: File) => void;
   onBack: () => void;
+  onCopy: () => void;
   onNext: () => void;
 }) {
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -187,7 +189,12 @@ export function ReviewStep({
         <div><small>Modo local</small><h2>{offline ? 'Sem conexão' : 'Modo temporário'}</h2><StickerFan year={years[0]?.year}/></div>
         <div><h3>Suas escolhas continuam aqui</h3>
           <p>{storageOk ? 'Sua lista está salva neste navegador.' : 'Sua lista fica apenas nesta aba. Copie antes de fechar.'}</p>
-          <button className="primary" onClick={() => document.getElementById('step-heading')?.focus()}>Revisar peças</button>
+          {count > 0 && <button type="button" className="primary" onClick={onCopy}>Copiar lista</button>}
+          {copyStatus === 'copied' && <p role="status">Lista copiada!</p>}
+          {copyStatus === 'manual' && !onlyCopy && <label>Selecione o texto para copiar:
+            <textarea className="journey-copy" readOnly rows={4} value={request} onFocus={event => event.currentTarget.select()} />
+          </label>}
+          <button type="button" className="secondary" onClick={() => document.getElementById('step-heading')?.focus()}>Revisar peças</button>
         </div>
       </aside>}
       <header className="step-head">
@@ -256,7 +263,7 @@ export function ReviewStep({
             </div>
           )}
 
-          {visibleGroups.length >= 4 && (
+          {visibleGroups.length >= 8 && (
             <nav className="review-jumps" aria-label="Ir para um grupo da lista">
               {visibleGroups.map((group, idx) => {
                 const anchorIndex = groupIndexByKey.get(group.edition + '|' + group.title) ?? idx;
@@ -283,6 +290,7 @@ export function ReviewStep({
                   <section
                     key={group.edition + '|' + group.title}
                     className={'review-card' + (groupTheme ? ' is-country' : '')}
+                    data-single={group.items.length === 1}
                     style={getCountryStyle(groupTheme)}
                   >
                     <h2 className="review-card-head" id={'review-group-' + anchorIndex} tabIndex={-1}>
@@ -300,7 +308,8 @@ export function ReviewStep({
                           key={sticker.id}
                           sticker={sticker}
                           quantity={quantity}
-                          showTeam={false}
+                          showTeam={group.items.length === 1}
+                          showEdition={group.items.length === 1}
                           update={(id, delta) => updateQuantity(id, delta, quantity)}
                         />
                       ))}

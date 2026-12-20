@@ -93,12 +93,13 @@ function getPaletteItems(container: HTMLElement | null): HTMLElement[] {
   const nodes = container.querySelectorAll<HTMLElement>('[data-palette-item], [data-palette-row]');
   const items: HTMLElement[] = [];
   for (const node of nodes) {
+    if (!node.getClientRects().length) continue;
     if (node.hasAttribute('data-palette-item')) {
       if (!node.hasAttribute('disabled')) items.push(node);
       continue;
     }
     const primaryBtn =
-      node.querySelector<HTMLButtonElement>('.product-open') ??
+      node.querySelector<HTMLButtonElement>('.product-open, .legend-heading button') ??
       node.querySelector<HTMLButtonElement>('.quantity button:last-of-type') ??
       node.querySelector<HTMLButtonElement>('.rarities button');
     if (primaryBtn && !primaryBtn.disabled) {
@@ -366,7 +367,13 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
   const preview = exact && result?.groups.some(group => group.rows.some(row => row.kind === 'legend'
     ? row.variants.some(item => item.id === exact.id) : row.sticker.id === exact.id)) ? exact : null;
   const firstRow = result?.groups[0]?.rows[0];
-  const showcase = preview ?? (firstRow?.kind === 'legend' ? firstRow.variants[0] : firstRow?.sticker);
+  const first = firstRow?.kind === 'legend' ? firstRow.variants[0] : firstRow?.sticker;
+  const series = first && result?.groups.find(group => group.rows[0]?.kind === 'legend')?.rows[0];
+  const featured = series?.kind === 'legend' && first && series.variants[0]?.edition === first.edition
+    && displayName(series.variants[0]) === displayName(first)
+    ? series.variants.find(item => selection[item.id]) ?? series.variants.at(-1)
+    : first;
+  const showcase = preview ?? sorted?.[0]?.sticker ?? featured;
   const hasAnyResults = Boolean(result && (result.teams.length > 0 || result.groups.length > 0));
   const spellingSuggestion = useMemo(
     () => (!isOpen || hasAnyResults || canImport || !text.trim() ? null : suggestSpelling(text, editionScope)),
@@ -772,6 +779,7 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
                             <LegendRow key={row.key} variants={row.variants}
                               selection={selection}
                               update={handleUpdateInPalette}
+                              gallery
                               paletteRow
                             />
                           ) : (

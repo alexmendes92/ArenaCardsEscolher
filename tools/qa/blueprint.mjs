@@ -197,6 +197,18 @@ const cases = {
       await page.locator('.shop-checkout .shop-undo').click();
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('arenacards:lista-do-cliente:v1'))), { '2026-BRA1': 1 });
     }
+    await page.locator('#catalog-search').click();
+    await page.locator('.palette-input').fill('Messi');
+    const searchSeries = page.locator('.palette-list .legend-gallery').first();
+    await searchSeries.waitFor();
+    assert.equal(await searchSeries.locator('.legend-preview:visible').count(), 4);
+    const gold = searchSeries.locator('[data-rarity="ouro"]');
+    await gold.locator('.legend-adjust button').click();
+    assert.equal(await gold.locator('.legend-count').innerText(), '1');
+    await gold.locator('.legend-adjust button').first().click();
+    assert.equal(await gold.locator('.legend-count').count(), 0);
+    await page.keyboard.press('Escape');
+    await page.locator('.palette-input').waitFor({ state: 'hidden' });
     await button('Legends').click();
     const add = button('Adicionar Lionel Messi Ouro');
     await add.waitFor();

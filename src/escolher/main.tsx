@@ -537,6 +537,7 @@ function App() {
               request={request}
               pending={Boolean(rawList.trim())}
               copyStatus={copyStatus}
+              onCopy={() => void copyRequest(request)}
               onNext={() => onlyCopy ? void copyRequest(request) : goToStep(3)}
             />
           </Suspense>
