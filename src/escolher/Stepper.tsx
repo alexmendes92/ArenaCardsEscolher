@@ -71,7 +71,7 @@ export function Stepper({ position, onlyCopy, onSelect }: {
   );
 }
 
-export function JourneyPage({ title, hint, children, back, next, onBack, onNext, nextForm, copy = false }: {
+export function JourneyPage({ title, hint, children, back, next, onBack, onNext, nextForm, companion, copy = false }: {
   title: string;
   hint: string;
   children: ReactNode;
@@ -80,6 +80,7 @@ export function JourneyPage({ title, hint, children, back, next, onBack, onNext,
   onBack: () => void;
   onNext: () => void;
   nextForm?: string;
+  companion?: ReactNode;
   copy?: boolean;
 }) {
   const journey = useJourney();
@@ -95,8 +96,9 @@ export function JourneyPage({ title, hint, children, back, next, onBack, onNext,
         <h1 ref={heading} id="step-heading" tabIndex={-1}>{title}</h1>
         <p>{hint}</p>
       </header>
-      {!copy && journey?.summary}
       <div className="journey-body">{children}</div>
+      {companion}
+      {!copy && journey?.summary}
       <div className="journey-actions">
         <button type="button" className="secondary" onClick={onBack}>
           <ArrowLeft size={18} aria-hidden="true" />{back}

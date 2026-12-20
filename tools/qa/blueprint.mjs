@@ -202,6 +202,14 @@ const cases = {
     await add.waitFor();
     const variants = page.locator('.legend-options').first();
     assert.equal(await variants.locator('.legend-preview:visible').count(), 4);
+    const batch = page.locator('.series-cta button');
+    await batch.click();
+    assert.equal(await variants.locator('[data-selected=true]').count(), 4);
+    await page.locator(mobile ? '.shop-undo' : '.toast-wrap button:has-text("Desfazer")').first().click();
+    assert.equal(await variants.locator('[data-selected=true]').count(), 0);
+    await page.locator('.series-nav button').last().click();
+    await page.locator('.series-nav button').first().click();
+    await add.waitFor();
     const height = mobile && (await variants.boundingBox()).height;
     await add.click();
     if (mobile) {

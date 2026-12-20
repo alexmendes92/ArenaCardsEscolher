@@ -46,7 +46,9 @@ function ProductDialog({ product, selection, close, update }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const [activeProduct, setActiveProduct] = useState(product);
   const [prevProduct, setPrevProduct] = useState(product);
-  const [zoom, setZoom] = useState(false);
+  const [crop, setCrop] = useState(0);
+  const zoom = crop !== 0;
+  const setZoom = (value: boolean) => setCrop(value ? 1 : 0);
   const [amount, setAmount] = useState(1);
   if (product !== prevProduct) {
     setZoom(false);
@@ -80,13 +82,17 @@ function ProductDialog({ product, selection, close, update }: {
           </div>
           <button type="button" aria-label="Fechar detalhes" onClick={() => dialog.current?.close()}><X size={20} /></button>
         </header>
-        <div className="product-preview" data-zoom={zoom} data-rarity={activeProduct.rarity} data-showcase={isShowcase ? 'true' : undefined}>
+        <div className="product-preview" data-focus={crop} data-zoom={zoom} data-rarity={activeProduct.rarity} data-showcase={isShowcase ? 'true' : undefined}>
           <StickerThumb sticker={activeProduct} sizes={zoom ? '568px' : '320px'} grid eager />
           {(activeProduct.edition !== '2018' || albumProduct) && <button type="button" className="product-lens"
-            onClick={() => setZoom(value => !value)} aria-pressed={zoom} aria-label={zoom ? 'Reduzir foto' : 'Ampliar foto'}>
+            onClick={() => setZoom(!zoom)} aria-pressed={zoom} aria-label={zoom ? 'Reduzir foto' : 'Ampliar foto'}>
             {zoom ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
           </button>}
         </div>
+        {activeProduct.edition !== '2018' && !albumProduct && <div className="desk-options photo-crops" role="group" aria-label="Área da figurinha">
+          {['Inteira',activeProduct.collection === 'legends' || activeProduct.collection === 'teams' ? 'Rosto' : 'Centro','Rodapé'].map((label,i) =>
+            <button key={i} aria-pressed={crop === i} onClick={() => setCrop(i)}>{label}</button>)}
+        </div>}
         <h2 id="product-title">{name}</h2>
         <p className="product-meta">
           {activeProduct.collection !== 'albums' && <CountryFlag flag={activeProduct.flag} teamCode={activeProduct.teamCode} />}

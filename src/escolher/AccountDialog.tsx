@@ -189,11 +189,20 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
         </button>
       </div>
       <fieldset disabled={busy} className="account-body">
-        {!draft && profile !== undefined && <div className="access-pass">
+        {!draft && profile !== undefined && <div className="access-pass print-field" data-wallet={!!profile}>
           <div><small>{profile ? 'Minha conta' : 'Acesso opcional'}</small>
             <strong>{profile ? 'Carteira de endereços' : hasCode ? '2 · Confirme o código' : '1 · Solicite seu código'}</strong>
           </div>
-          {profile ? <MapPin/> : hasCode ? <KeyRound/> : <ShieldCheck/>}
+          <h3>{profile ? 'Meus endereços' : 'Passe de entrada'}</h3>
+          {profile ? <div className="destination-card">
+            <MapPin/><b>{profile.addresses[0]?.city || 'Carteira de endereços'}</b>
+            {profile.addresses[0] && <span>{profile.addresses[0].street}, {profile.addresses[0].number}</span>}
+            <small>{profile.addresses.length ? 'Endereço confirmado' : 'Nenhum endereço salvo'}</small>
+          </div> : <div className="destination-card">
+            {hasCode ? <KeyRound/> : <ShieldCheck/>}<small>Uso único</small>
+            <div className="pass-digits" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i}>•</i>)}</div>
+            <span>Válido por 15 minutos</span>
+          </div>}
         </div>}
         {profile === undefined &&
           (busy ? (

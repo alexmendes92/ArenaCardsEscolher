@@ -769,7 +769,7 @@ export function PricesAdminApp() {
                 <label className="admin-field">
                   Conteúdo CSV
                   <textarea
-                    className="admin-textarea"
+                    className="admin-textarea" id="admin-csv-input"
                     value={csvText}
                     spellCheck={false}
                     onChange={(e) => { setCsvText(e.target.value); setCsvPlan(null); setCsvConfirm(false); }}
@@ -805,9 +805,36 @@ export function PricesAdminApp() {
                 {csvPlan && (
                   <div className="admin-plan">
                     <div className="admin-proof" data-errors={csvPlan.errors.length > 0} role="status">
+                      <div className="proof-cover">
+                        <small>Admin · Simulação</small>
+                        <h2>Prova de importação</h2>
+                        <div className="proof-paper">
+                          <strong>Preços.csv</strong>
+                          {csvPlan.errors.slice(0, 3).map((err, i) =>
+                            <div key={i}><b>Linha {err.line}</b><span>{err.id || 'Revisar'}</span></div>)}
+                          {csvPlan.changesPreview.slice(0, Math.max(0, 3 - csvPlan.errors.length)).map(c =>
+                            <div key={c.id}><b>{c.id}</b><span>{c.pricingStatus === 'quote_only' ? 'Sob consulta' : formatCents(c.afterEffectivePriceCents)}</span></div>)}
+                          {!csvPlan.errors.length && !csvPlan.changesCount && <p>{csvPlan.totalRows} linhas conferidas</p>}
+                        </div>
+                      </div>
+                      <div className="proof-result">
+                      {csvPlan.errors.length > 0 && <>
+                        <h3>{csvPlan.errors.length === 1 ? '1 erro' : csvPlan.errors.length + ' erros'}</h3>
+                        <p>Linha {csvPlan.errors[0].line}: {csvPlan.errors[0].message}</p>
+                        <button type="button" onClick={() => {
+                          const input = document.getElementById('admin-csv-input') as HTMLTextAreaElement;
+                          const line = Math.max(0, csvPlan.errors[0].line - 1);
+                          const rows = input.value.split('\n');
+                          const start = rows.slice(0, line).reduce((sum, row) => sum + row.length + 1, 0);
+                          input.focus();
+                          input.setSelectionRange(start, start + (rows[line]?.length ?? 0));
+                          input.scrollIntoView({ block: 'center' });
+                        }}>Corrigir linha {csvPlan.errors[0].line}</button>
+                      </>}
                       <strong>{csvPlan.errors.length ? 'Corrija o CSV antes de aplicar' :
                         csvPlan.changesCount ? 'Prévia para conferência' : 'Nenhuma alteração encontrada'}</strong>
                       <span>Simulação · Nenhum preço foi alterado.</span>
+                    </div>
                     </div>
                     <dl className="admin-plan-stats">
                       <div><dt>Linhas</dt><dd>{formatInt(csvPlan.totalRows)}</dd></div>

@@ -27,6 +27,7 @@ type LegendRowProps = {
   update?: (id: string, delta: number) => void;
   paletteRow?: boolean;
   gallery?: boolean;
+  onComplete?: (ids: string[]) => void;
 };
 
 function legendRowPropsEqual(prev: LegendRowProps, next: LegendRowProps) {
@@ -34,6 +35,7 @@ function legendRowPropsEqual(prev: LegendRowProps, next: LegendRowProps) {
     prev.variants !== next.variants ||
     prev.update !== next.update ||
     prev.gallery !== next.gallery ||
+    prev.onComplete !== next.onComplete ||
     prev.paletteRow !== next.paletteRow
   ) {
     return false;
@@ -88,6 +90,7 @@ export const LegendRow = memo(function LegendRow({
   update,
   paletteRow,
   gallery,
+  onComplete,
 }: LegendRowProps) {
   const base = variants[0];
   const openProduct = useProduct();
@@ -102,6 +105,7 @@ export const LegendRow = memo(function LegendRow({
   const legendTheme = getCountryTheme(base.teamCode);
   const stockCode = base.aliases?.[0]?.split('-')[0];
   if (gallery && update) {
+    const missing = variants.filter(item => !selection[item.id] && !availabilityFor(item).soldOut);
     return (
       <li className="legend-gallery" data-variants={variants.length}>
         <div className="legend-heading">
@@ -118,6 +122,13 @@ export const LegendRow = memo(function LegendRow({
             <LegendChoice key={sticker.id} sticker={sticker} quantity={selection[sticker.id] ?? 0} update={update} />
           ))}
         </div>
+        {onComplete && <div className="series-cta">
+          <div aria-hidden="true">{variants.map(item => <i key={item.id} data-rarity={item.rarity} data-in={!!selection[item.id]}/>)}</div>
+          <p>{variants.filter(item => selection[item.id]).length} de {variants.length} versões na lista</p>
+          <button className="primary" disabled={!missing.length} onClick={() => onComplete(missing.map(item => item.id))}>
+            {missing.length ? 'Incluir ' + missing.length + (missing.length === 1 ? ' versão' : ' versões') + ' +' : 'Sem versões disponíveis para incluir'}
+          </button>
+        </div>}
       </li>
     );
   }

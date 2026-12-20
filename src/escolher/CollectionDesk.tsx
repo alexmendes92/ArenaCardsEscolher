@@ -8,6 +8,8 @@ import { albumSlots, loadAlbum, progressOf, saveAlbum, type PhysicalAlbum } from
 import { changeQuantity, maxQuantity, type Selection } from './selection-model';
 import { ItemPriceTag } from './PricesContext';
 import { StickerPhoto } from './StickerPhoto';
+import { CountryFlag } from './CountryFlag';
+import emptyAlbum from './empty-album.webp';
 import { StickerFan } from './CollectionArt';
 
 const titles = { welcome: 'Boas-vindas', kits: 'Álbuns e kits', album: 'Meu Álbum', help: 'Ajuda e informações' };
@@ -38,6 +40,8 @@ function KitBuilder({ edition, selection, update, onReview }: Pick<Props, 'editi
   const [mode, setMode] = useState(0);
   const [cover, setCover] = useState('dura');
   const [amount, setAmount] = useState(1);
+  const [compare, setCompare] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const spec = ALBUM_EDITION_SPECS[year];
   const products = getAlbumProductsForEdition(year).filter(item =>
     mode === 2 ? !item.includesAlbum : item.includesAlbum && item.includesStickers === (mode === 0));
@@ -53,11 +57,24 @@ function KitBuilder({ edition, selection, update, onReview }: Pick<Props, 'editi
         <h3>{spec.shortHosts}</h3>
         <p>{spec.teamsCount} seleções · {spec.stickerCount} cromos na coleção principal</p>
       </div>
-      <img key={product.id} src={product.artwork} alt={product.shortTitle} />
+      <button className="kit-art" aria-label="Ampliar produto" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+        {product.includesAlbum && <img key={product.id} src={product.artwork} alt={product.shortTitle} />}
+        {product.includesStickers && <StickerFan year={year}/>}<Search size={20}/>
+      </button>
     </section>
-    <div className="desk-options" role="group" aria-label="O que você procura?">
-      {modes.map((label, i) => <button key={label} aria-pressed={mode === i} onClick={() => { setMode(i); setAmount(1); }}>{label}</button>)}
+    <div className="kit-heading"><h3>O que você procura?</h3>
+      <button aria-expanded={compare} onClick={() => setCompare(!compare)}>Comparar</button></div>
+    <div className="desk-options kit-choices" role="group" aria-label="O que você procura?">
+      {modes.map((label, i) => <button key={label} aria-label={label} aria-pressed={mode === i} onClick={() => { setMode(i); setAmount(1); }}>
+        <img alt="" src={i === 2 ? '/fotos/destaques-2026/BRA14.webp' : spec.artwork}/>
+        <span>{label}<small>{i === 1 ? 'Sem figurinhas' : spec.stickerCount + (i === 2 ? ' figurinhas · sem álbum' : ' figurinhas soltas, sem repetidas')}</small></span>
+        {mode === i ? <Check size={18}/> : <i/>}
+      </button>)}
     </div>
+    {compare && <section className="kit-compare" aria-label="Comparar opções">
+      {getAlbumProductsForEdition(year).map(item => <p key={item.id}>{item.shortTitle} <ItemPriceTag itemId={item.id} variant="album"/></p>)}
+    </section>}
+    {products.length > 1 && <h3>Escolha a capa</h3>}
     {products.length > 1 && <div className="desk-options bindings" role="group" aria-label="Acabamento">
       {products.map(item => <button key={item.id} aria-pressed={item.id === product.id}
         onClick={() => { setCover(item.finish); setAmount(1); }}>{bindings[item.finish]}</button>)}
@@ -91,8 +108,21 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
   const [undo, setUndo] = useState<{ id: string; delta: number; code: string }>();
   const slots = useMemo(() => albumSlots(edition), [edition]);
   const { pasted, missing, duplicates } = progressOf(slots, counts);
+  const [nation, setNation] = useState('');
+  const groups = useMemo(() => {
+    const byTeam = new Map<string, typeof slots>();
+    for (const slot of slots) {
+      const id = slot.collection === 'teams' ? slot.teamCode : 'FWC';
+      const list = byTeam.get(id) ?? [];
+      list.push(slot);
+      byTeam.set(id, list);
+    }
+    return [...byTeam.entries()].sort(([a], [b]) => a === 'BRA' ? -1 : b === 'BRA' ? 1 : a.localeCompare(b));
+  }, [slots]);
+  const index = !nation && !query && filter === 'Todas';
+  const group = groups.find(([code]) => code === nation)?.[1];
   const term = normalize(query.trim());
-  const visible = slots.filter(item => {
+  const visible = (group ?? slots).filter(item => {
     const n = counts[item.id] ?? 0;
     if (filter === 'Faltam' && n || filter === 'Coladas' && !n || filter === 'Repetidas' && n < 2) return false;
     return !term || matches(item, term);
@@ -103,7 +133,7 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
   }
   return <>
     <Years value={edition} change={year => {
-      setQuery(''); setLimit(36); setUndo(undefined); setFilter('Todas');
+      setNation(''); setQuery(''); setLimit(36); setUndo(undefined); setFilter('Todas');
       onChange({ edition: year, counts });
     }} />
     <section className="desk-hero album-meter" aria-live="polite">
@@ -113,10 +143,13 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
         <progress value={pasted} max={slots.length} aria-label="Coladas" />
         <p>Faltam: {missing} · Repetidas: {duplicates}</p>
       </div>
-      <img src={ALBUM_EDITION_SPECS[edition].artwork} alt="" />
+      <div className="album-ring" style={{ background: 'conic-gradient(var(--lime) ' + 100 * pasted / slots.length + '%, #ffffff30 0)' }}>
+        <strong>{Math.floor(100 * pasted / slots.length)}%</strong>
+      </div>
     </section>
     <p className="desk-hint">Marque o que você já colou no álbum físico. Use + para repetidas. Sua lista de compras não muda.</p>
     {!state.available && <p role="alert">Não foi possível salvar. As marcações ficam só nesta aba.</p>}
+    {group && <button className="secondary" onClick={() => { setNation(''); setQuery(''); setFilter('Todas'); }}>← Índice por seleção · {nation}</button>}
     <div className="album-tools">
       <label><Search size={18} /><input type="search" value={query} aria-label="Buscar no meu álbum"
         placeholder="Código, jogador ou seleção" onChange={e => { setQuery(e.target.value); setLimit(36); }} /></label>
@@ -128,7 +161,17 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
         onChange({ edition, counts: changeQuantity(counts, undo.id, -undo.delta) }); setUndo(undefined);
       }}><Undo2 size={17} /> Desfazer · {undo.code}</button>}
     </div>
-    <ul className="album-grid">
+    {index ? <section className="album-index">
+      <h3>Índice por seleção</h3>
+      {groups.map(([code, team]) => {
+        const total = team.filter(t => counts[t.id] > 0).length;
+        return <button key={code} onClick={() => { setNation(code); setLimit(36); }}>
+          {code === 'FWC' ? <Trophy/> : <CountryFlag flag={team[0].flag} teamCode={code}/>}
+          <span>{code === 'FWC' ? 'Especiais' : team[0].teamName}<small>{total} de {team.length} coladas</small></span>
+          <progress aria-label={code} value={total} max={team.length}/><ChevronRight size={17}/>
+        </button>;
+      })}
+    </section> : <ul className="album-grid">
       {visible.slice(0, limit).map(item => {
         const n = counts[item.id] ?? 0;
         function mark(delta: number) {
@@ -149,13 +192,19 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
           </div>}
         </li>;
       })}
-    </ul>
+    </ul>}
     {!visible.length && <p role="status">{!missing && filter === 'Faltam' ? 'Você completou esta Copa!' : 'Nenhuma figurinha neste filtro.'}</p>}
-    {limit < visible.length && <button className="secondary" onClick={() => setLimit(limit + 36)}>Ver mais ({visible.length - limit})</button>}
+    {!index && limit < visible.length && <button className="secondary" onClick={() => setLimit(limit + 36)}>Ver mais ({visible.length - limit})</button>}
   </>;
 }
 
 function PocketGuide({ onlyCopy }: { onlyCopy: boolean }) {
+  const [tip, setTip] = useState(0);
+  const tips = [
+    ['Código', 'Como ler: código', 'As letras indicam a seleção. O número identifica a figurinha dentro dela.'],
+    ['Cor', 'Como ler: cor', 'As Legends têm quatro versões: Lilás, Bronze, Prata e Ouro. Confira a cor antes de adicionar.'],
+    ['Edição', 'Como ler: edição', 'O mesmo código pode aparecer em Copas diferentes. Confira o ano indicado na capa.'],
+  ];
   const topics = [
     ['Como funciona', 'Escolha a Copa, procure o código ou o jogador e adicione à lista. Para importar várias Copas, escreva “Copa 2026:” ou “Copa 2022:” antes dos códigos de cada edição.'],
     ['Originalidade e conservação', 'Confira edição, código, acabamento e condição. As fotos do catálogo são referências. Confirme o estado do exemplar na negociação.'],
@@ -166,9 +215,20 @@ function PocketGuide({ onlyCopy }: { onlyCopy: boolean }) {
     ['Termos da cotação', onlyCopy ? 'Copiar não reserva itens nem confirma uma compra. Continue a negociação no Mercado Livre.' :
       'Solicitar uma cotação não é concluir uma compra. Disponibilidade, valor final, frete e prazo dependem de confirmação. Anexos devem ser compartilhados à parte.'],
   ];
-  return <div className="desk-guide">{topics.map(([title, body], index) =>
+  return <div className="desk-guide">
+    <section className="guide-cover print-field">
+      <small>Ajuda · 0{tip + 1} / 03</small><h3>Manual de bolso</h3>
+      <img src={tip === 2 ? ALBUM_EDITION_SPECS['2026'].artwork : '/fotos/destaques-2026/BRA14.webp'} alt=""/>
+      <b>{['BRA14 · Brasil, nº 14', 'Cor da versão', 'Copa de 2026'][tip]}</b>
+    </section>
+    <div className="guide-lesson">
+      <div className="desk-options">{tips.map(([label], i) => <button key={label} aria-pressed={i === tip} onClick={() => setTip(i)}>{label}</button>)}</div>
+      <h3>{tips[tip][1]}</h3><p>{tips[tip][2]}</p>
+      <button className="primary" onClick={() => setTip((tip + 1) % tips.length)}>Próxima dica <ArrowRight size={16}/></button>
+    </div>
+    <div className="guide-topics">{topics.map(([title, body], index) =>
     <details key={title} open={index === 0}><summary><span>0{index + 1}</span>{title}<Plus size={18}/></summary><p>{body}</p></details>
-  )}</div>;
+  )}</div></div>;
 }
 
 export function CollectionDesk({ page, setPage, edition, selection, update, onReview, onPaste, onShop, onlyCopy }: Props) {
@@ -193,7 +253,7 @@ export function CollectionDesk({ page, setPage, edition, selection, update, onRe
       <button aria-haspopup="dialog" onClick={() => setPage('album')}><Trophy />Meu Álbum</button>
       <button aria-haspopup="dialog" aria-label="Menu da coleção" onClick={() => setPage('welcome')}><Menu/><span>Menu</span></button>
     </nav>
-    {createPortal(<dialog className="collection-desk" ref={modal} aria-labelledby="desk-title" onClose={() => setPage(undefined)}
+    {createPortal(<dialog className="collection-desk" data-page={page} ref={modal} aria-labelledby="desk-title" onClose={() => setPage(undefined)}
       onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       {page && <div>
         <header>
@@ -203,13 +263,15 @@ export function CollectionDesk({ page, setPage, edition, selection, update, onRe
         </header>
         <div className="desk-body" key={page}>
           {page === 'welcome' && <>
-            <div className="desk-hero">
-              <div><small>ArenaCards</small><h3>Como quer começar?</h3></div>
-              <StickerFan />
+            <div className="welcome-album" aria-hidden="true">
+              <img src={emptyAlbum} alt="" /><StickerFan year={edition}/>
             </div>
             <div className="desk-start">
-              <button className="primary" onClick={() => exit(onShop)}><Search size={19}/> Escolher figurinhas</button>
-              <button className="secondary" onClick={() => exit(onPaste)}><ClipboardList size={19}/> Colar lista</button>
+              <h3>Olá, colecionador!</h3><p>Como quer montar sua lista?</p>
+              <button className="primary" onClick={() => exit(onShop)}><img src="/fotos/destaques-2026/BRA14.webp" alt=""/>
+                <span>Escolher figurinhas<small>Procure no catálogo por seleção ou jogador.</small></span><ChevronRight/></button>
+              <button className="secondary" onClick={() => exit(onPaste)}><ClipboardList size={34}/>
+                <span>Colar minha lista<small>Use os códigos que já tem anotados.</small></span><ChevronRight/></button>
             </div>
             <div className="desk-links">
               <button onClick={() => setPage('kits')}><BookOpen/> Álbuns e kits <ChevronRight/></button>

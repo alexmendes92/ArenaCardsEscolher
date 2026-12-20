@@ -60,7 +60,7 @@ export function OrderConfirmationCard({
     <div className="confirmation-stack">
       <section className="confirmation-card" aria-labelledby="confirmation-title">
         <div className="confirmation-head">
-          <span className="receipt-title">ArenaCards · Via do colecionador</span>
+          <span className="receipt-title">Protocolo · ArenaCards</span><h2>Sua via da lista</h2>
           <Check size={36} aria-hidden="true" />
           <div className="protocol-row">
             <span className="protocol-badge">

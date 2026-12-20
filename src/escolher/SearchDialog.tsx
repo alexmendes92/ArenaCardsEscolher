@@ -365,6 +365,8 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
   const openProduct = useProduct();
   const preview = exact && result?.groups.some(group => group.rows.some(row => row.kind === 'legend'
     ? row.variants.some(item => item.id === exact.id) : row.sticker.id === exact.id)) ? exact : null;
+  const firstRow = result?.groups[0]?.rows[0];
+  const showcase = preview ?? (firstRow?.kind === 'legend' ? firstRow.variants[0] : firstRow?.sticker);
   const hasAnyResults = Boolean(result && (result.teams.length > 0 || result.groups.length > 0));
   const spellingSuggestion = useMemo(
     () => (!isOpen || hasAnyResults || canImport || !text.trim() ? null : suggestSpelling(text, editionScope)),
@@ -387,7 +389,10 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
       }}
     >
       <header className="palette-head">
-        <h2 id={titleId} className="sr-only">Buscar no catálogo</h2>
+        <div className="palette-banner">
+          <div><small>Busca inteligente</small><h2 id={titleId}>Qual figurinha <em>falta?</em></h2></div>
+          <StickerFan year={targetEditionForJump}/>
+        </div>
         <div className="palette-search-box">
           <span className="palette-search-icon" aria-hidden="true">
             <Search size={19} />
@@ -667,11 +672,11 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
               </div>
             ) : hasAnyResults && result ? (
               <div className="palette-results">
-                {preview && <button type="button" data-palette-item="" className="exact-preview" aria-haspopup="dialog"
-                  onClick={() => openProduct(preview)}>
-                  {preview.edition !== '2018' && <StickerThumb sticker={preview} sizes="90px" eager />}
-                  <span><small>Código exato · Copa {preview.edition}</small>
-                    <strong>{stickerLabel(preview)} · {displayName(preview)}</strong>
+                {showcase && <button type="button" data-palette-item="" className="exact-preview" data-exact={!!preview} aria-haspopup="dialog"
+                  onClick={() => openProduct(showcase)}>
+                  {showcase.edition !== '2018' && <StickerThumb sticker={showcase} sizes="230px" eager />}
+                  <span><small>{preview ? 'Código exato' : 'Em destaque'} · Copa {showcase.edition}</small>
+                    <strong>{stickerLabel(showcase)} · {displayName(showcase)}</strong>
                     <b>Ver detalhes →</b>
                   </span>
                 </button>}

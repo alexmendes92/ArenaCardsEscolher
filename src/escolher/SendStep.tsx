@@ -1,4 +1,4 @@
-import { DeliveryArt } from './CollectionArt';
+import { DeliveryArt, StickerFan } from './CollectionArt';
 import { PICKUP_ID } from './pickup';
 import { JourneyPage, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
@@ -140,9 +140,7 @@ export function SendStep({
   onChoose: () => void;
   onBack: () => void;
 }) {
-  const [initiallyExpanded] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-  );
+  const [showMessage, setShowMessage] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [triedSending, setTriedSending] = useState(false);
@@ -409,7 +407,15 @@ export function SendStep({
   if (journey?.panel === 'entrega') {
     return (
       <JourneyPage
-        title="Confira a entrega"
+        title="Contato e entrega"
+        companion={<aside className="delivery-summary">
+          <div className="print-field">
+            <DeliveryArt kind={deliveryPayload?.serviceId === PICKUP_ID ? 'pickup' : 'ship'} />
+          </div>
+          <h2>Sua cotação</h2>
+          <p>{contents + editionsSummary}</p>
+          <strong>{deliveryPayload?.serviceName || (delivery.useAddress ? 'Envio a combinar' : 'Entrega a combinar')}</strong>
+        </aside>}
         hint="Você pode preencher os dados agora ou seguir para o envio."
         back="Voltar à revisão"
         next={delivery.addressIntent === 'editing' ? 'Confirmar endereço e continuar' : deliveryPayload?.serviceId === PICKUP_ID ? 'Conferir retirada' : delivery.useAddress ? 'Conferir envio' : 'Continuar sem endereço'}
@@ -420,6 +426,7 @@ export function SendStep({
           journey.select(4);
         }}
       >
+        <ContactCard {...{ delivery, setDelivery, triedSending, nameOk, phoneOk, nameInput, phoneInput }}/>
         <DeliveryDetails value={delivery} setValue={setDelivery} quantity={count} onConfirmed={() => journey.select(4)} />
       </JourneyPage>
     );
@@ -477,14 +484,21 @@ export function SendStep({
       ) : (
         <div className="send-stack">
           <aside className="send-support" aria-label="Informações da cotação">
-            {!onlyCopy && <div className="quote-envelope">
+            {!onlyCopy && <div className="quote-envelope print-field">
+              <h2>Antes de solicitar</h2>
+              <div className="letter-art"><StickerFan year={primaryEdition}/><b>{count} {count === 1 ? 'unidade' : 'unidades'}</b></div>
               <div><small>Cotação · {mixedEditions ? 'Várias Copas' : 'Copa ' + primaryEdition}</small>
                 <strong>{deliveryPayload?.serviceId === PICKUP_ID ? 'Retirada em São Paulo' :
                   deliveryPayload?.serviceName || (delivery.useAddress ? 'Envio a combinar' : 'Entrega a combinar')}</strong>
               </div>
-              <DeliveryArt kind={deliveryPayload?.serviceId === PICKUP_ID ? 'pickup' : delivery.useAddress || deliveryPayload?.serviceId ? 'ship' : 'later'}/>
+
             </div>}
-            {entries.length > 0 && <details className="quote-items" open={initiallyExpanded}>
+            {!onlyCopy && <div className="desk-options letter-tabs" role="group" aria-label="Conferir cotação">
+              <button aria-pressed={!showMessage} onClick={() => setShowMessage(false)}>Itens</button>
+              <button aria-pressed={showMessage} onClick={() => setShowMessage(true)}>Mensagem</button>
+            </div>}
+            {showMessage && !onlyCopy && <textarea className="journey-copy" readOnly aria-label="Mensagem da cotação" value={message}/>}
+            {!showMessage && entries.length > 0 && <details className="quote-items" open>
               <summary>
                 <ListChecks size={21} aria-hidden="true" />
                 <span>Sua lista</span>

@@ -54,6 +54,7 @@ import { IntakeDialog } from './IntakeDialog';
 import { CollectionDesk, type DeskPage } from './CollectionDesk';
 import './collection.css';
 import './journey-studio.css';
+import './showcase.css';
 
 const AccountDialog = lazy(() =>
   import('./AccountDialog').then((mod) => ({ default: mod.AccountDialog })),
@@ -186,6 +187,20 @@ function App() {
       }
     });
   }
+
+  const completeSet = useCallback((ids: string[]) => {
+    const additions = ids.filter(id => !selectionRef.current[id]);
+    if (!additions.length) return;
+    commitSelection(current => additions.reduce((list, id) => changeQuantity(list, id, 1), current));
+    invalidateDraft();
+    const label = additions.length === 1 ? '1 figurinha adicionada' : additions.length + ' figurinhas adicionadas';
+    setAnnouncement(label);
+    showToast(label, 5500, 'Desfazer', () => {
+      commitSelection(current => additions.reduce((list, id) => changeQuantity(list, id, -1), current));
+      invalidateDraft();
+      setAnnouncement('Inclusão desfeita.');
+    });
+  }, [commitSelection, invalidateDraft, showToast]);
 
   const update = useCallback((id: string, delta: number) => {
     const prevQty = selectionRef.current[id] ?? 0;
@@ -489,6 +504,7 @@ function App() {
             ready={ready}
             storageOk={storageOk}
             onToggle={toggle}
+            onComplete={completeSet}
             onUpdate={update}
             onOpenIntake={() => setIntakeMethod('codes')}
             onOpenSearch={() => paletteRef.current?.open()}

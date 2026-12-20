@@ -33,6 +33,7 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
         onDrop={event => { event.preventDefault(); setDragging(false); receive(Array.from(event.dataTransfer.files)); }}>
         <span className="file-quota-badge">{totalCount}/{maxFiles} arquivos</span>
         {documents && <FolderArt />}
+        <strong>{type === 'documents' ? 'Foto da lista ou PDF' : 'Arquivo de áudio'}</strong>
         <span className="pick-file"><Upload size={18} aria-hidden="true" />
           {documents ? 'Escolher imagens ou PDFs' : 'Escolher áudio pronto'}
         </span>
@@ -52,6 +53,8 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
           event.currentTarget.value = '';
         }}
       />
+      <div className="file-caption"><b>Na sua lista</b><span>{totalCount} / {maxFiles}</span></div>
+      {!pending.length && <p className="file-note">{existing.length ? 'Arquivos já incluídos na revisão.' : 'Nenhum arquivo adicionado.'}</p>}
       {errors.length > 0 && <ul className="intake-error" role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
       {pending.length > 0 && <>
         <AttachmentList files={pending} onRemove={(file) => setPending((current) => current.filter((item) => item !== file))} />
@@ -176,10 +179,10 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
   }
 
   return (
-    <dialog className="sheet intake-dialog" aria-labelledby="intake-title" ref={dialogRef} onClose={handleDialogClose}
+    <dialog className="sheet intake-dialog" data-method={method} aria-labelledby="intake-title" ref={dialogRef} onClose={handleDialogClose}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="sheet-head">
-        <div><h2 id="intake-title">Adicionar à lista</h2><p>{method === 'codes' ? 'Escolha a Copa e confira os códigos antes de adicionar.'
+        <div><h2 id="intake-title">{method === 'codes' ? 'Importar lista' : method === 'text' ? 'Escrever texto' : 'Anexos e áudio'}</h2><p>{method === 'codes' ? 'Escolha a Copa e confira os códigos antes de adicionar.'
           : method === 'text' ? 'Descreva as figurinhas que procura.'
           : method === 'audio' ? 'Grave uma mensagem ou escolha um áudio.'
           : 'Anexe sua lista em foto ou PDF.'}</p></div>

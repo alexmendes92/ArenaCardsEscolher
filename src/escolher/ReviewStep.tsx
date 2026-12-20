@@ -4,6 +4,7 @@ import { isAlbumSlot } from './physical-album';
 import { JourneyPage, JourneyPreview, useJourney } from './Stepper';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Paperclip } from 'lucide-react';
+import { StickerFan } from './CollectionArt';
 import { StickerThumb } from './StickerPhoto';
 import { CountryFlag } from './CountryFlag';
 import { getCountryStyle, getCountryTheme } from './country-themes';
@@ -55,6 +56,16 @@ export function ReviewStep({
   onNext: () => void;
 }) {
   const cardsRef = useRef<HTMLDivElement>(null);
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
   const [view, setView] = useState('all');
   const years = useMemo(() => [...new Set(entries.map(item => item.sticker.edition))].map(year => ({
     year, items: entries.filter(item => item.sticker.edition === year),
@@ -152,7 +163,7 @@ export function ReviewStep({
         onBack={() => journey.select(2)}
         onNext={onNext}
       >
-        <div className="copy-ticket">
+        <div className="copy-ticket print-field"><StickerFan year={years[0]?.year}/>
           <strong>Resumo por Copa</strong>
           {years.map(({ year, items }) => <span key={year}>{year} · {selectionSummary(items).contents}</span>)}
         </div>
@@ -172,6 +183,13 @@ export function ReviewStep({
 
   return (
     <section className={'shell step-shell review-shell' + (ready ? ' has-step-footer' : '')} aria-labelledby="step-heading">
+      {ready && (offline || !storageOk) && <aside className="list-rescue print-field">
+        <div><small>Modo local</small><h2>{offline ? 'Sem conexão' : 'Modo temporário'}</h2><StickerFan year={years[0]?.year}/></div>
+        <div><h3>Suas escolhas continuam aqui</h3>
+          <p>{storageOk ? 'Sua lista está salva neste navegador.' : 'Sua lista fica apenas nesta aba. Copie antes de fechar.'}</p>
+          <button className="primary" onClick={() => document.getElementById('step-heading')?.focus()}>Revisar peças</button>
+        </div>
+      </aside>}
       <header className="step-head">
         <div className="step-head-text">
           <h1 ref={headingRef} id="step-heading" tabIndex={-1}>Revise sua lista</h1>
@@ -182,9 +200,7 @@ export function ReviewStep({
           </p>
         </div>
         {count > 0 && <StorageBadge storageOk={storageOk} savedLabel={mobile ? 'Lista salva neste aparelho' : 'Lista salva automaticamente'} />}
-        {cover.length > 0 && <div className="review-fan" aria-hidden="true">
-          {cover.map(({ sticker }) => <StickerThumb sticker={sticker} key={sticker.id} sizes="64px" eager />)}
-        </div>}
+        {ready && <button className="review-import text-button" type="button" onClick={() => onIntake('codes')}>+ Importar</button>}
       </header>
 
       <div className={ready ? 'review-layout' : undefined}>
@@ -339,6 +355,9 @@ export function ReviewStep({
         {ready && (
           <nav className="step-footer" aria-label="Ações da revisão">
             <div className="review-total">
+              {cover.length > 0 && <div className="review-fan" aria-hidden="true">
+                {cover.map(({ sticker }) => <StickerThumb sticker={sticker} key={sticker.id} sizes="64px" eager />)}
+              </div>}
               <strong>Resumo da lista</strong>
               <span>{contents}</span>
               {groups.length > 1 && (

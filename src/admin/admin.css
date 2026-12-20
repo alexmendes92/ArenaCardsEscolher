@@ -921,3 +921,19 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
   @keyframes admin-reveal { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:translateY(0) } }
   .admin-proof, .admin-coverage { animation:admin-reveal 160ms ease-out }
 }
+
+/* Prova de importação: só o retorno da simulação; nunca aplica o arquivo. */
+.admin-plan .admin-proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:16px;overflow:hidden;border:1px solid #d8dfda;gap:0;padding:0;background:#fffef9;color:#192f26}
+.admin-proof .proof-cover{display:grid;gap:10px;align-content:center;min-height:360px;padding:36px;background:radial-gradient(ellipse at 88% 74%,#446672,#172b39 85%);color:white}
+.proof-cover small{text-transform:uppercase;letter-spacing:.08em;color:#ffe6ac}
+.proof-cover h2,.proof-result h3{font-size:clamp(26px,2.7vw,36px);letter-spacing:-.04em;line-height:1.05;margin:0;color:inherit}
+.admin-proof .proof-paper{margin:24px auto 12px;padding:18px;width:min(100%,370px);transform:rotate(4deg);background:#fffdf7;box-shadow:0 18px 30px #12293366;color:#0e3024;border-radius:8px;overflow-wrap:anywhere}
+.admin-proof .proof-paper strong{font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.admin-proof .proof-paper div{display:flex;gap:6px;justify-content:space-between;border-top:1px solid #dfe2de;padding:10px 0}
+.admin-proof .proof-paper span{color:#203429}
+.proof-result{display:grid;gap:14px;align-content:center;padding:30px;overflow-wrap:anywhere}
+.proof-result button{border:none;border-radius:10px;background:#d4ec53;color:#102821;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+@media(max-width:750px){
+  .admin-plan .admin-proof{grid-template-columns:minmax(0,1fr)}
+  .admin-proof .proof-cover,.proof-result{min-height:auto;padding:22px 16px}
+}
