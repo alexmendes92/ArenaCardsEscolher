@@ -189,7 +189,6 @@ html:has(.collection-desk[open]) { overflow:hidden }
   .singles .legend-gallery[data-variants="1"] .legend-heading .code { display:none }
 }
 @media (max-width:374px) {
-  .singles .legend-gallery:not([data-variants="1"]) .legend-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
   .category-samples > :nth-child(4) { display:none }
 }
 

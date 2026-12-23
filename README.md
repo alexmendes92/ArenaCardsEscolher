@@ -50,7 +50,9 @@ Para gerar capturas, use `npm run qa:visual -- --capturas`. Veja a [matriz de ve
 
 ### 2.1 Vitrine de avulsas
 
-A loja abre na seleção brasileira de 2026. Troque a edição, a categoria ou a seleção para navegar. Use a busca por nome ou código (atalho `/`) ou cole uma lista. A grade, a lista e a visão por códigos compartilham as mesmas quantidades. Nas Legends, escolha a cor.
+Sem lista salva nem destino específico, a entrada **Arquibancada** oferece **Explorar figurinhas** ou **Colar minha lista**. A capa da Copa 2026 abre **Por seleção**. Troque o ano no título da Copa ou use **Ver todas** (`?secao=paises`) para procurar uma seleção nos grupos. O link `?time=BRA` abre diretamente a lista do Brasil. A lista ilustrada, a grade e a visão por códigos compartilham as quantidades.
+
+Em **Além das seleções**, acesse Especiais, Legends (quatro acabamentos por jogador em 2026 e 2022), Coca-Cola ou **Álbuns e kits**. A busca (`/`) oferece prévia e detalhes. Os [modelos escolhidos](docs/mockups/galeria/README.md) usam dados de demonstração; os itens e acabamentos da loja vêm do catálogo local.
 
 Revise as quantidades antes de copiar a lista ou continuar para o envio. Em `?canal=ml` há apenas cópia, sem preços, conta ou envio direto. Nenhum passo de escolha, revisão ou cópia exige uma conexão depois de carregar a página.
 

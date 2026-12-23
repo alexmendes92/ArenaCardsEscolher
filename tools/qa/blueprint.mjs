@@ -62,7 +62,8 @@ async function check([width, height], scenario, fn) {
     }
   };
   const go = async query => {
-    await page.goto((scenario === 'pages' ? preview : base) + '/escolher/?' + query, { waitUntil: 'domcontentloaded' });
+    await page.goto((scenario === 'pages' ? preview : base) + '/escolher/?' + query,
+      { waitUntil: 'domcontentloaded', timeout: 30000 }); // O Vite prepara os módulos na primeira visita.
   };
   let pending = true;
   try {
@@ -72,7 +73,7 @@ async function check([width, height], scenario, fn) {
     await page.addInitScript(scenario => {
       if (scenario === 'temporary') {
         Object.defineProperty(window, 'localStorage', { get() { throw new Error('indisponível'); } });
-      } else {
+      } else if (scenario !== 'collection' && scenario !== 'collectionML') {
         localStorage.setItem('arenacards:lista-do-cliente:v1', JSON.stringify({ '2026-BRA1': 1 }));
       }
     }, scenario);
@@ -181,6 +182,107 @@ async function journey(args) {
 }
 
 const cases = {
+  collection: async ({ page, go, shot, button }) => {
+    const capture = async (name, selector) => {
+      await page.locator(selector).first().waitFor();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].filter(img => img.width && img.getBoundingClientRect().top < innerHeight)
+          .map(img => img.decode().catch(() => {})));
+      });
+      await shot(name);
+    };
+    await go('');
+    await capture('arquibancada', '.grandstand');
+    await button('Explorar figurinhas').click();
+    await capture('por-selecao', '#all-nations');
+    await page.locator('#all-nations').click();
+    await capture('grupos', '#nation-BRA');
+    assert.equal(new URL(page.url()).searchParams.get('secao'), 'paises');
+    const group = page.locator('.album-groups section').first();
+    assert.equal(await group.locator('button').count(), 4);
+    await page.getByLabel('Buscar país ou sigla').fill('bra');
+    await page.locator('#nation-BRA').click();
+    await capture('regulares', '.squad');
+    assert.equal(await page.locator('.squad-peer').count(), 4);
+    await button('Filtros e exibição').click();
+    const views = page.getByRole('group', { name: 'Exibição' });
+    for (const [view, mode] of [['Grade', 'grid'], ['Códigos', 'codes'], ['Lista', 'list']]) {
+      await views.getByRole('button', { name: view }).click();
+      await page.locator('#shop-products.as-' + mode).waitFor();
+    }
+    await button('Filtros e exibição').click();
+    await page.getByLabel('Nome ou código', { exact: true }).fill('BRA14');
+    assert.equal(await page.locator('.as-list .single-item').count(), 1);
+    await page.locator('.single-add').click();
+    await page.locator('.shop-logo').click();
+    await button('Especiais').click();
+    await capture('especiais', '.split-emblem');
+    await button('Adicionar FWC2').click();
+    await page.locator('.shop-logo').click();
+    await button('Legends').click();
+    await capture('quatro-versoes', '.legend-options');
+    assert.ok(await page.locator('.catalog-legends .legend-options').count() > 1);
+    const first = page.locator('.catalog-legends .legend-gallery').first();
+    const photos = await first.locator('.legend-preview').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
+    assert.equal(photos.length, 4);
+    assert.ok(Math.max(...photos) - Math.min(...photos) < 2);
+    assert.ok((await first.locator('.legend-heading').boundingBox()).y < photos[0]);
+    const card = first.locator('[data-rarity=ouro] .legend-preview');
+    await card.click();
+    assert.equal(await card.getAttribute('aria-pressed'), 'true');
+    await card.click();
+    await page.locator('.shop-logo').click();
+    await button('Coca-Cola').click();
+    await page.getByLabel('Edição da Copa', { exact: true }).selectOption('2022');
+    await capture('por-jogador', '.as-list .player-nation');
+    assert.equal(await page.locator('.player-nation').first().innerText(), 'Alemanha');
+    await button('Busca inteligente').click();
+    await page.fill('.palette-input', 'Messi');
+    await capture('busca-previa', '.palette-list .legend-gallery');
+    if (page.viewportSize().width >= 820) {
+      const bronze = page.locator('.palette-list .legend-choice[data-rarity=bronze]').first();
+      await bronze.locator('.legend-preview').focus();
+      await page.locator('.exact-preview').filter({ hasText: 'Bronze' }).waitFor();
+      await page.locator('.preview-add').click();
+      assert.equal(await bronze.locator('.legend-count').innerText(), '1');
+      await bronze.locator('.legend-adjust button').first().click();
+    }
+    await button('Fechar busca').click();
+    await page.locator('.shop-logo').click();
+    await page.locator('#open-kits').click();
+    await capture('monte-seu-kit', '.kit-choices');
+    await button('Comparar').click();
+    assert.equal(await page.locator('.kit-compare tbody tr').count(), 3);
+    await button('Comparar').click();
+    await button('Só o álbum').click();
+    await page.locator('.desk-purchase .primary').click();
+    const list = await page.evaluate(() => JSON.parse(localStorage.getItem('arenacards:lista-do-cliente:v1')));
+    assert.equal(list['2026-BRA14'], 1);
+    assert.equal(list['2026-FWC2'], 1);
+    assert.equal(Object.keys(list).length, 3);
+  },
+  collectionML: async ({ page, go, button, requests }) => {
+    for (const channel of ['ml', '%20ML%20']) {
+      await go('canal=' + channel);
+      await button('Colar minha lista').click();
+      await page.locator('#pasted-list').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('#pasted-list').waitFor({ state: 'hidden' });
+      await page.locator('#all-nations').click();
+      await page.locator('#nation-BRA').click();
+      await page.locator('.squad').waitFor();
+      await page.goBack();
+      await page.locator('#nation-BRA').waitFor();
+      await page.locator('.shop-logo').click();
+      await page.locator('#open-kits').click();
+      await page.locator('.kit-choices').waitFor();
+      await button('Comparar').click();
+      assert.equal(await page.locator('.shop-account,.item-price,a[href^="http"]').count(), 0);
+      assert.doesNotMatch(await page.locator('body').innerText(), /WhatsApp|wa\.me|\bPix\b|R\s*\$|telefone/i);
+    }
+    assert.deepEqual(requests, []);
+  },
   mlCatalog: async ({ page, go, button, requests }) => {
     await go('canal=%20ML%20');
     const mobile = page.viewportSize().width <= 760;
@@ -199,6 +301,24 @@ const cases = {
     }
     await page.locator('#catalog-search').click();
     await page.locator('.palette-input').fill('Messi');
+    const editions = page.locator('.search-editions');
+    await editions.getByRole('button', { name: 'Todas', exact: true }).click();
+    await page.locator('.search-total').filter({ hasText: /^11 figurinhas$/ }).waitFor();
+    for (const year of ['2022', '2026']) {
+      const choice = editions.getByRole('button', { name: year, exact: true });
+      await choice.click();
+      assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    }
+    const mobileFilters = page.viewportSize().width < 820;
+    const refine = page.locator('#search-refine');
+    assert.equal(await refine.isVisible(), !mobileFilters);
+    if (mobileFilters) {
+      const toggle = editions.locator('.search-settings');
+      await toggle.click();
+      assert.equal(await refine.isVisible(), true);
+      await toggle.click();
+      assert.equal(await refine.isVisible(), false);
+    }
     const searchSeries = page.locator('.palette-list .legend-gallery').first();
     await searchSeries.waitFor();
     assert.equal(await searchSeries.locator('.legend-preview:visible').count(), 4);
@@ -214,13 +334,16 @@ const cases = {
     await add.waitFor();
     const variants = page.locator('.legend-options').first();
     assert.equal(await variants.locator('.legend-preview:visible').count(), 4);
-    const batch = page.locator('.series-cta button');
+    const batch = page.locator('.series-cta button').first();
     await batch.click();
     assert.equal(await variants.locator('[data-selected=true]').count(), 4);
     await page.locator(mobile ? '.shop-undo' : '.toast-wrap button:has-text("Desfazer")').first().click();
     assert.equal(await variants.locator('[data-selected=true]').count(), 0);
-    await page.locator('.series-nav button').last().click();
-    await page.locator('.series-nav button').first().click();
+    const search = page.getByPlaceholder('Buscar jogador ou seleção');
+    await search.fill('Messi');
+    assert.equal(await page.locator('.catalog-legends .legend-options').count(), 1);
+    await search.clear();
+    assert.ok(await page.locator('.catalog-legends .legend-options').count() > 1);
     await add.waitFor();
     const height = mobile && (await variants.boundingBox()).height;
     await add.click();
@@ -313,6 +436,7 @@ const cases = {
   },
   temporary: async ({ go, page }) => {
     await go('');
+    await page.getByRole('button', { name: 'Explorar figurinhas' }).click();
     await page.getByRole('alert').filter({ hasText: 'Não foi possível salvar neste navegador' }).waitFor();
     await page.locator('.skip').focus();
     assert.ok((await page.locator('.skip').boundingBox()).height >= 44);
@@ -386,6 +510,7 @@ try {
   await app.listen();
   base = 'http://127.0.0.1:' + app.httpServer.address().port;
   browser = await launchBrowser();
+  await check([320, 700], 'collection', cases.collection);
   await Promise.all(profiles.map(async (size, i) => {
     await check(size, 'pickup', journey);
     if (i < 2) for (const [name, fn] of Object.entries(cases)) await check(size, name, fn);

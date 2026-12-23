@@ -55,6 +55,9 @@ import { CollectionDesk, type DeskPage } from './CollectionDesk';
 import './collection.css';
 import './journey-studio.css';
 import './showcase.css';
+import './collector-pages.css';
+import './catalog-edition.css';
+import { ChevronLeft, Search } from 'lucide-react';
 
 const AccountDialog = lazy(() =>
   import('./AccountDialog').then((mod) => ({ default: mod.AccountDialog })),
@@ -83,8 +86,8 @@ function App() {
   const [selection, setSelection] = useState<Selection>(initialStorage.selection);
   const [storageOk, setStorageOk] = useState(initialStorage.storageOk);
   const [teamCode, setTeamCode] = useState<string | null>(initial.page);
-  const manualView = useRef(false);
-  const [view, setView] = useState<View>('grid');
+  const [directory, setDirectory] = useState(initial.directory);
+  const [views, setViews] = useState<Partial<Record<Collection, View>>>({});
   const [rawList, setRawList] = useState('');
   const [intakeMethod, setIntakeMethod] = useState<IntakeMethod | null>(initial.paste ? 'codes' : null);
   const [intakeEdition, setIntakeEdition] = useState<Edition | null>(null);
@@ -121,6 +124,8 @@ function App() {
   const chooseScrollYRef = useRef(0);
 
   function returnHome() {
+    dismissToast();
+    setDirectory(false);
     setCollection('teams');
     setTeamCode(null);
     setFilters(initialFilters);
@@ -279,6 +284,7 @@ function App() {
   }
 
   function navigateCatalog(target: CatalogTarget) {
+    setDirectory(false);
     if (target.edition !== edition) chooseEdition(target.edition);
     setCollection(target.collection);
     setFilters({ ...initialFilters, ...target.filters });
@@ -379,7 +385,12 @@ function App() {
   );
   const hasMobileFooterBar = ready && (step === 1 || step === 2);
 
-  const [deskPage, setDeskPage] = useState<DeskPage>();
+  const [deskPage, setDeskPage] = useState<DeskPage | undefined>(() => {
+    // Não interceptar listas em andamento nem links para uma edição, busca ou etapa.
+    const params = new URLSearchParams(location.search);
+    return !ready && !['copa', 'time', 'secao', 'acao', 'q', 'busca', 'etapa', 'fase'].some(key => params.has(key))
+      ? 'welcome' : undefined;
+  });
   const [accountOpen, setAccountOpen] = useState(false);
   const usedAccount = useRef(false);
   const activePanel = validPanel(step, panel, ready, onlyCopy);
@@ -394,13 +405,14 @@ function App() {
     setPanel(next.panel);
   }
 
-  useStoreHistory({ page: teamCode, edition, collection, filters, step, paste: intakeMethod === 'codes' },
+  useStoreHistory({ page: teamCode, directory, edition, collection, filters, step, paste: intakeMethod === 'codes' },
     onlyCopy, paletteOpen, searching => {
     const route = readRoute(location.search, onlyCopy, ready);
     if (mobile && toast?.onAction && (route.step !== step || readPanel(location.search) !== activePanel)) dismissToast();
     setEdition(route.edition);
     setCollection(route.collection);
     setTeamCode(route.page);
+    setDirectory(route.directory);
     setFilters(route.filters);
     setPanel(readPanel(location.search));
     setStep(route.step);
@@ -423,7 +435,7 @@ function App() {
     setRestoreSearch(null);
   }, [restoreSearch]);
   useEffect(() => {
-    const bar = document.querySelector<HTMLElement>('.shop-checkout, .step-footer, .review-total');
+    const bar = document.querySelector<HTMLElement>('.squad-dock, .shop-checkout, .step-footer, .review-total');
     if (!bar) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
@@ -433,7 +445,7 @@ function App() {
     });
     observer.observe(bar);
     return () => { observer.disconnect(); root.style.removeProperty('--buy-inset'); };
-  }, [ready, step, activePanel]);
+  }, [ready, step, activePanel, teamCode, !!dockToast]);
   useEffect(() => {
     const notice = document.querySelector<HTMLElement>('.toast-wrap.above-bar');
     if (!notice) return;
@@ -457,20 +469,33 @@ function App() {
     </button>
   );
   const steps = <Stepper position={position} onlyCopy={onlyCopy} onSelect={selectPosition} />;
+  const surface = step !== 1 ? undefined : collection !== 'teams' ? collection
+    : teamCode ? 'team' : directory ? 'directory' : 'home';
+  const darkHeader = surface === 'home' || surface === 'directory' || surface === 'specials';
+  function openDirectory() {
+    setTeamCode(null);
+    setDirectory(true);
+    requestAnimationFrame(() => focusResultHeading(resultHeading));
+  }
 
   const shopping = (
     <>
       <a className="skip" href={step === 1 ? '#catalogo' : '#step-heading'}>Pular para o conteúdo</a>
-      <header className="shop-header">
+      <header className="shop-header" data-surface={surface} data-dark={darkHeader}>
         <div className="shop-width shop-inner">
+          {surface === 'team' && <button className="edition-back" onClick={openDirectory}>
+            <ChevronLeft size={17}/>Países
+          </button>}
           <button className="shop-logo" onClick={returnHome} aria-label="ArenaCards · Voltar ao início">
-            <ArenaCardsMark size={38} />ArenaCards
+            <ArenaCardsMark variant={darkHeader ? 'inverted' : 'color'} size={38} />ArenaCards
           </button>
+          {surface && surface !== 'home' && <button className="edition-search" aria-label="Busca inteligente"
+            id="catalog-search" aria-haspopup="dialog" onClick={() => paletteRef.current?.open({ scopeTeam: teamCode ?? undefined })}><Search size={20}/></button>}
           <CollectionDesk page={deskPage} setPage={setDeskPage} {...{ edition, selection, onlyCopy, update }} onReview={() => selectPosition(2)}
             onShop={returnHome} onPaste={() => setIntakeMethod('codes')} />
           {accountButton}
           <button className="shop-list" onClick={() => selectPosition(2)} aria-label={'Minha lista, ' + (contents || 'vazia')}>
-            <CollectorIcon name="album" size={24} /><span>Lista</span>{contents && <b>{mobile && count ? count : contents}</b>}
+            <CollectorIcon name="album" size={24} /><span>Lista</span><b>{mobile || !contents ? count : contents}</b>
           </button>
         </div>
       </header>
@@ -488,16 +513,15 @@ function App() {
             edition={edition}
             onSelectEdition={chooseEdition}
             collection={collection}
-            onSelectCollection={setCollection}
+            onSelectCollection={next => { setDirectory(false); setTeamCode(null); setCollection(next); }}
             filters={filters}
             onFilterChange={(patch) => setFilters((current) => ({ ...current, ...patch }))}
             teamCode={teamCode}
-            onSelectTeamCode={code => {
-              if (code && !manualView.current) setView('grid');
-              setTeamCode(code);
-            }}
-            view={view}
-            onViewChange={next => { manualView.current = true; setView(next); }}
+            directory={directory}
+            onOpenDirectory={openDirectory}
+            onSelectTeamCode={code => { setDirectory(!code); setTeamCode(code); }}
+            view={views[collection] ?? (collection === 'legends' ? 'grid' : 'list')}
+            onViewChange={next => setViews(current => ({ ...current, [collection]: next }))}
             selection={selection}
             count={count}
             contents={contents}
@@ -628,7 +652,7 @@ function App() {
           onlyCopy={onlyCopy}
           onUpdate={update}
           onNavigate={target => {
-            if (!manualView.current) setView(target.byCode ? 'codes' : 'grid');
+            if (target.byCode) setViews(current => ({ ...current, [target.collection]: 'codes' }));
             navigateCatalog(target);
           }}
           hasPendingCodes={Boolean(rawList.trim())}

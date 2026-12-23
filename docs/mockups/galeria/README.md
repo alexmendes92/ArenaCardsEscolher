@@ -16,12 +16,12 @@ O critério foi facilitar a escolha pelo código, mostrar o efeito de cada açã
 
 | Área | Comparar mobile e desktop | Aplicação no site |
 | --- | --- | --- |
-| Boas-vindas | [05 · Dois caminhos](../index.html#boas-vindas/5/compare) | O Menu oferece escolha no catálogo ou importação de códigos, sem bloquear a entrada. |
-| Tela principal | [01 · Vitrine](../index.html#principal/1/compare) | Vitrine com busca, atalho de importação e acesso a kits e ao álbum físico. |
-| Navegação por países | [06 · Grupo · Bandeiras](../index.html#paises/6/compare) | Diretório por grupo com bandeiras e quantidade de códigos escolhidos por seleção. |
-| Figurinhas regulares | [05 · Galeria de cromos](../index.html#regulares/5/compare) | Grade com foto, código, nome e controle de quantidade. |
-| Especiais | [03 · Galeria com filtros](../index.html#especiais/3/compare) | Vitrine da categoria com acesso aos filtros e destaques da edição. |
-| Legends | [07 · Quarteto de coleção](../index.html#legends/7/compare) | Variantes organizadas para comparação e seleção por acabamento. |
+| Boas-vindas | [01 · Arquibancada](../index.html#boas-vindas/1/compare) | Primeira visita sem lista: explorar a coleção ou colar códigos. |
+| Tela principal | [08 · Após a escolha · Por seleção](../index.html#principal/8/compare) | Copa, busca, colagem, seis seleções em destaque e atalhos para outras séries. |
+| Navegação por países | [07 · Grupo · Duas colunas](../index.html#paises/7/compare) | Dois países por linha, com pesquisa por nome ou sigla. |
+| Figurinhas regulares | [08 · Grupo · Lista ilustrada](../index.html#regulares/8/compare) | Bandeiras do grupo, busca na seleção, miniaturas e quantidades. |
+| Especiais | [01 · Lista ilustrada](../index.html#especiais/1/compare) | Nome, código e tema. As duas partes do emblema de 2026 mantêm quantidades independentes. |
+| Legends | [02 · Quatro versões](../index.html#legends/2/compare) | Uma linha de quatro acabamentos por jogador, com busca por nome ou seleção. |
 | Coca-Cola | [01 · Por jogador](../index.html#coca/1/compare) | Série em destaque, com identificação por jogador. |
 | Detalhes da figurinha | [04 · Lupa do colecionador](../index.html#detalhes/4/compare) | Ampliação da foto e seleção de variantes no mesmo diálogo. |
 | Busca inteligente | [01 · Busca com prévia](../index.html#busca/1/compare) | Busca por jogador, código ou seleção com prévia e acesso aos detalhes. |

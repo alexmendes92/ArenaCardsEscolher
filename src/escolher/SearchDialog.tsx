@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
-  ArrowRight,
+  ArrowRight, SlidersHorizontal,
   ChevronRight,
   Clock,
   Search,
@@ -25,10 +25,10 @@ import {
   normalize,
   type Edition,
 } from './catalog';
-import { StickerFan } from './CollectionArt';
+import { PanelBrand, StickerFan } from './CollectionArt';
 import { StickerThumb } from './StickerPhoto';
 import { displayName, stickerLabel } from './photos';
-import { useProduct } from './ProductDialog';
+import { availabilityFor, useProduct } from './ProductDialog';
 import { LegendRow } from './CatalogCards';
 import { CategoryArt } from './CategoryArt';
 import { CollectorIcon } from './CollectorIcons';
@@ -47,7 +47,7 @@ import {
   searchPalette,
   type EditionScope,
 } from './search-palette';
-import type { Selection } from './selection';
+import { maxQuantity, type Selection } from './selection';
 
 function teamSummary(codes: number, units: number) {
   return `${codes} ${codes === 1 ? 'código' : 'códigos'} · ${units} ${units === 1 ? 'unidade' : 'unidades'}`;
@@ -145,6 +145,7 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
 
   const { priceFor } = usePrices();
   const [order, setOrder] = useState<SortOrder>('relevancia');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   useDialogViewport(isOpen);
   const [text, setText] = useState('');
@@ -169,6 +170,9 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
       }
       openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       navigatedRef.current = false;
+      setInspection(null);
+      dismissToast();
+      setFiltersOpen(false);
       setIsOpen(true);
       const filters = readSearch(opts?.restore ?? '', edition, onlyCopy);
       setText(filters.text);
@@ -357,6 +361,15 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
     resetFiltersOnly();
   }
 
+  function chooseScope(next: EditionScope) {
+    setEditionScope(next);
+    if (next === '2018' && category === 'legends') setCategory('all');
+    if (availableScopeTeam && next !== 'all' && !getSortedTeamsForPicker(next).some(team => team.code === availableScopeTeam)) {
+      setScopeEnabled(false);
+    }
+    setResultLimit(PAGE_SIZE);
+  }
+
   const targetEditionForJump: Edition = editionScope === 'all' ? edition : editionScope;
   const importEdition: Edition | null = editionScope === 'all' ? null : editionScope;
   const canImport = !hasPendingCodes && text === deferredText && deferredText.length <= 15000 &&
@@ -373,7 +386,28 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
     && displayName(series.variants[0]) === displayName(first)
     ? series.variants.find(item => selection[item.id]) ?? series.variants.at(-1)
     : first;
-  const showcase = preview ?? sorted?.[0]?.sticker ?? featured;
+  const [inspection, setInspection] = useState<{ id: string; query: typeof query } | null>(null);
+  const inspected = useMemo(() => {
+    if (!inspection || inspection.query !== query || !result) return;
+    for (const group of result.groups) {
+      for (const row of group.rows) {
+        const match = row.kind === 'legend' ? row.variants.find(item => item.id === inspection.id)
+          : row.sticker.id === inspection.id ? row.sticker : undefined;
+        if (match) return match;
+      }
+    }
+  }, [inspection, result, query]);
+  function inspect(target: EventTarget) {
+    const id = target instanceof Element && target.closest<HTMLElement>('[data-preview-id]')?.dataset.previewId;
+    if (id && id !== inspected?.id) setInspection({ id, query });
+  }
+  const showcase = inspected ?? preview ?? sorted?.[0]?.sticker ?? featured;
+  const shownCount = showcase ? selection[showcase.id] ?? 0 : 0;
+  const unavailable = showcase && availabilityFor(showcase).soldOut;
+  // Uma linha de Legend reúne até quatro figurinhas, uma por acabamento.
+  const resultCount = result?.groups.reduce((sum, group) => group.rows.reduce(
+    (total, row) => total + (row.kind === 'legend' ? row.variants.length : 1), sum,
+  ), 0) ?? 0;
   const hasAnyResults = Boolean(result && (result.teams.length > 0 || result.groups.length > 0));
   const spellingSuggestion = useMemo(
     () => (!isOpen || hasAnyResults || canImport || !text.trim() ? null : suggestSpelling(text, editionScope)),
@@ -395,6 +429,11 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
+      <div className="palette-mast"><PanelBrand/>
+        <button type="button" className="palette-close" aria-label="Fechar busca" onClick={() => dialogRef.current?.close()}>
+          Fechar <X size={18} aria-hidden="true"/>
+        </button>
+      </div>
       <header className="palette-head">
         <div className="palette-banner">
           <div><small>Busca inteligente</small><h2 id={titleId}>Qual figurinha <em>falta?</em></h2></div>
@@ -448,45 +487,22 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
             </button>
           )}
         </div>
-        <button
-          type="button"
-          className="palette-close"
-          aria-label="Fechar busca"
-          onClick={() => dialogRef.current?.close()}
-        >
-          Fechar
-        </button>
       </header>
 
       {isOpen && (
         <>
-          <div className="palette-filters" role="group" aria-label="Filtros da busca">
-            <label className="palette-select-wrap">
-              <span className="sr-only">Edição da Copa</span>
-              <select
-                className="palette-select"
-                aria-label="Edição da Copa"
-                value={editionScope}
-                onChange={(event) => {
-                  const next = event.target.value as EditionScope;
-                  setEditionScope(next);
-                  if (next === '2018' && category === 'legends') setCategory('all');
-                  if (
-                    availableScopeTeam &&
-                    next !== 'all' &&
-                    !getSortedTeamsForPicker(next).some((team) => team.code === availableScopeTeam)
-                  ) {
-                    setScopeEnabled(false);
-                  }
-                  setResultLimit(PAGE_SIZE);
-                }}
-              >
-                <option value="2026">Copa 2026</option>
-                <option value="2022">Copa 2022</option>
-                <option value="2018">Copa 2018</option>
-                <option value="all">Todas as Copas</option>
-              </select>
-            </label>
+          <div className="search-editions">
+            <div role="group" aria-label="Edição da Copa">
+              {(['all', ...editions] as const).map(scope =>
+                <button key={scope} type="button" aria-pressed={editionScope === scope}
+                  onClick={() => chooseScope(scope)}>{scope === 'all' ? 'Todas' : scope}</button>
+              )}
+            </div>
+            <button type="button" className="search-settings" aria-label="Filtros e ordenação"
+              aria-expanded={filtersOpen} aria-controls="search-refine" data-active={hasActiveFilters || order !== 'relevancia'}
+              onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={20}/></button>
+          </div>
+          <div id="search-refine" className="palette-filters" role="group" aria-label="Filtros da busca" data-expanded={filtersOpen}>
             <label className="palette-select-wrap">
               <select aria-label="Ordenar por" className="palette-select" value={order}
                 onChange={event => { setOrder(event.target.value as SortOrder); setResultLimit(PAGE_SIZE); }}>
@@ -678,26 +694,33 @@ export const SearchDialog = forwardRef<SearchDialogHandle, SearchDialogProps>(fu
                 </button>
               </div>
             ) : hasAnyResults && result ? (
-              <div className="palette-results">
-                {showcase && <button type="button" data-palette-item="" className="exact-preview" data-exact={!!preview} aria-haspopup="dialog"
-                  onClick={() => openProduct(showcase)}>
-                  {showcase.edition !== '2018' && <StickerThumb sticker={showcase} sizes="230px" eager />}
-                  <span><small>{preview ? 'Código exato' : 'Em destaque'} · Copa {showcase.edition}</small>
-                    <strong>{stickerLabel(showcase)} · {displayName(showcase)}</strong>
-                    <b>Ver detalhes →</b>
-                  </span>
-                </button>}
-                {(exact?.collection === 'teams' || result.otherEditions.length > 0) && <div className="palette-destinations">
+              <div className="palette-results" onFocus={e => inspect(e.target)}
+                onPointerOver={e => { if (e.pointerType === 'mouse') inspect(e.target); }}>
+                {resultCount > 0 && <strong className="search-total">{resultCount} {resultCount === 1 ? 'figurinha' : 'figurinhas'}</strong>}
+                {showcase && <aside className="exact-preview" data-exact={showcase.id === preview?.id}
+                  aria-label="Prévia da figurinha">
+                  <button type="button" data-palette-item="" className="preview-details" aria-haspopup="dialog"
+                    onClick={() => openProduct(showcase)}>
+                    {showcase.edition !== '2018' && <StickerThumb sticker={showcase} grid sizes="230px" eager />}
+                    <span><small>{showcase.id === preview?.id ? 'Código exato' : 'Prévia'} · Copa {showcase.edition}</small>
+                      <strong>{displayName(showcase)}</strong>
+                      <b>{stickerLabel(showcase)} · Ver detalhes →</b>
+                    </span>
+                  </button>
+                  <button type="button" className="primary preview-add" disabled={unavailable || shownCount >= maxQuantity}
+                    onClick={() => handleUpdateInPalette(showcase.id, 1)}>
+                    {unavailable ? 'Esgotado' : shownCount >= maxQuantity ? 'Limite atingido'
+                      : shownCount ? shownCount + ' na lista · Adicionar mais uma' : '+ Adicionar à lista'}
+                  </button>
+                </aside>}
+                {exact?.collection === 'teams' && <div className="palette-destinations">
                   {exact?.collection === 'teams' && (!activeTeamScope || exact.teamCode === activeTeamScope) &&
                     (!foilOnly || exact.isFoil) && (!pickedOnly || selection[exact.id]) && (category === 'all' || category === 'teams') &&
                     <button type="button" data-palette-item="" onClick={() => closeWithNavigation(() =>
                       onNavigate({ edition: exact.edition, collection: 'teams', teamCode: exact.teamCode, byCode: true }))}>
                       Abrir {exact.teamName} por códigos
                     </button>}
-                  {result.otherEditions.map(match => <button key={match.edition} type="button" data-palette-item=""
-                    onClick={() => { setEditionScope(match.edition); setResultLimit(PAGE_SIZE); }}>
-                    Copa {match.edition} ({match.count})
-                  </button>)}
+
                 </div>}
                 {result.teams.length > 0 && (
                   <section className="palette-section" aria-label="Ir para seleção">

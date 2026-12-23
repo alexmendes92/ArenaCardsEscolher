@@ -131,7 +131,8 @@ export function StickerRow({ sticker, quantity, update, owned, showTeam = true, 
   ].filter(Boolean).join(' · ');
 
   return (
-    <li className={'sticker-row' + (quantity > 0 ? ' is-selected' : '')} data-palette-row={paletteRow ? '' : undefined}>
+    <li className={'sticker-row' + (quantity > 0 ? ' is-selected' : '')} data-palette-row={paletteRow ? '' : undefined}
+      data-preview-id={paletteRow ? sticker.id : undefined}>
       <StickerPhoto sticker={sticker} />
       <span className="sticker-detail">
         <span className={'code ' + marker}>{sticker.code}

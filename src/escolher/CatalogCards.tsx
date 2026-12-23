@@ -49,7 +49,8 @@ function legendRowPropsEqual(prev: LegendRowProps, next: LegendRowProps) {
   return true;
 }
 
-function LegendChoice({ sticker, quantity, update }: {
+function LegendChoice({ sticker, quantity, update, quickPick }: {
+  quickPick: boolean;
   sticker: StickerItem;
   quantity: number;
   update: (id: string, delta: number) => void;
@@ -60,10 +61,11 @@ function LegendChoice({ sticker, quantity, update }: {
   const color = rarityLabel(sticker.rarity ?? 'base');
   const label = displayName(sticker) + ' ' + color;
   return (
-    <div className="legend-choice" data-rarity={sticker.rarity ?? 'base'} data-selected={quantity > 0} data-just-selected={justSelected}>
-      <button type="button" className="legend-preview" aria-haspopup="dialog"
-        aria-label={'Ver detalhes de ' + label + (quantity ? ', na lista: ' + quantity : '')}
-        onClick={() => openProduct(sticker)}>
+    <div className="legend-choice" data-preview-id={sticker.id} data-rarity={sticker.rarity ?? 'base'} data-selected={quantity > 0} data-just-selected={justSelected}>
+      <button type="button" className="legend-preview" aria-haspopup={quickPick ? undefined : 'dialog'}
+        aria-pressed={quickPick ? quantity > 0 : undefined} disabled={quickPick && soldOut && !quantity}
+        aria-label={(quickPick ? 'Marcar ' : 'Ver detalhes de ') + label + (quantity ? ', na lista: ' + quantity : '')}
+        onClick={() => quickPick ? update(sticker.id, quantity ? -1 : 1) : openProduct(sticker)}>
         <StickerThumb sticker={sticker} grid sizes="(max-width: 480px) 100px, 180px" />
         {quantity > 0 && <span className="legend-count"><Check size={14} strokeWidth={3} />{quantity}</span>}
       </button>
@@ -108,7 +110,7 @@ export const LegendRow = memo(function LegendRow({
     const missing = variants.filter(item => !selection[item.id] && !availabilityFor(item).soldOut);
     return (
       <li className="legend-gallery" data-variants={variants.length} data-palette-row={paletteRow ? '' : undefined}>
-        <div className="legend-heading">
+        <div className="legend-heading" data-preview-id={(picked ?? base).id}>
           <div>
             <button type="button" aria-haspopup="dialog" onClick={() => openProduct(picked ?? base)}>{name}</button>
             <small><CountryFlag flag={base.flag} teamCode={base.teamCode} />{base.teamName}
@@ -119,7 +121,7 @@ export const LegendRow = memo(function LegendRow({
         </div>
         <div className="legend-options" role="group" aria-label={'Cores de ' + name}>
           {variants.map(sticker => (
-            <LegendChoice key={sticker.id} sticker={sticker} quantity={selection[sticker.id] ?? 0} update={update} />
+            <LegendChoice key={sticker.id} sticker={sticker} quantity={selection[sticker.id] ?? 0} update={update} quickPick={!paletteRow} />
           ))}
         </div>
         {onComplete && <div className="series-cta">

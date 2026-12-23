@@ -1,7 +1,13 @@
+import { ArenaCardsMark } from './ArenaCardsMark';
 import { MessageCircle, Paperclip } from 'lucide-react';
 import { ALBUM_EDITION_SPECS } from './albums';
 import { coverPhotos } from './coverPhotos';
 import type { Edition } from './catalog';
+
+/** Marca decorativa: não abre outra página, inclusive no canal de cópia. */
+export function PanelBrand() {
+  return <span className="panel-brand" aria-hidden="true"><ArenaCardsMark size={32}/>ArenaCards</span>;
+}
 
 export function StickerFan({ year = '2026' }: { year?: Edition }) {
   const images = year === '2018' ? [ALBUM_EDITION_SPECS[year].artwork] : coverPhotos(year, 'teams', 'BRA', 'all');

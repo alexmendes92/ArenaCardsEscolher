@@ -7,6 +7,7 @@ export interface StoreRoute {
   edition: Edition;
   collection: Collection;
   page: string | null;
+  directory: boolean;
   filters: CatalogFilters;
   step: Step;
   paste: boolean;
@@ -33,6 +34,7 @@ export function readRoute(search: string, ml: boolean, ready: boolean): StoreRou
   const legacyReview = !ml && p.get('fase') === 'detalhes';
   const step = !ready ? 1 : stage === 'enviar' ? (ml ? 2 : 3) : stage === 'revisar' || legacyReview ? 2 : 1;
   return { edition, collection, page: page ?? null, filters, step,
+    directory: !page && p.get('secao') === 'paises',
     paste: p.get('acao') === 'colar' };
 }
 
@@ -42,6 +44,7 @@ export function storeURL(route: StoreRoute, ml: boolean, path = '/') {
   if (ml) p.set('canal', 'ml');
   if (edition !== '2026') p.set('copa', edition);
   if (collection !== 'teams') p.set('secao', sections[collection]);
+  else if (route.directory && !page) p.set('secao', 'paises');
   if (collection === 'teams' && page) p.set('time', page);
   if (collection === 'legends' && filters.color !== 'all') p.set('cor', filters.color === 'base' ? 'lilas' : filters.color);
   if (collection === 'specials' && filters.specials === 'Escudos') p.set('tipo', 'escudos');

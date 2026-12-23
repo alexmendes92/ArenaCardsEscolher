@@ -24,7 +24,7 @@ test('loja começa em 2026 sem tomar a edição do álbum; links seguros e rever
   assert.equal(readRoute('?modo=meu-album', false, true).edition, '2026');
   for (const q of ['?copa=2022&secao=albuns&tipo=kit', '?copa=2022&secao=legends&cor=bordo',
     '?copa=2026&secao=especiais&tipo=escudos', '?modo=meu-album&copa=2026&pagina=BRA',
-    '?time=BRA&etapa=revisar', '?acao=colar', '?secao=legends&cor=lilas']) {
+    '?time=BRA&etapa=revisar', '?acao=colar', '?secao=legends&cor=lilas', '?copa=2022&secao=paises']) {
     const route = readRoute(q, false, true);
     const url = storeURL(route, false, '/escolher/');
     assert.deepEqual(readRoute(new URL(url, 'http://localhost').search, false, true), route);
@@ -33,6 +33,10 @@ test('loja começa em 2026 sem tomar a edição do álbum; links seguros e rever
   assert.equal(readRoute('?copa=1111&time=XXX&secao=fake', false, true).page, null);
   const ml = isMercadoLivreChannel('?canal=x&canal=%20ML%20');
   assert.ok(ml);
+  const directory = readRoute('?canal=%20ML%20&secao=paises', ml, false);
+  assert.equal(directory.directory, true);
+  assert.equal(storeURL(directory, ml), '/?canal=ml&secao=paises');
+  assert.equal(readRoute('?secao=paises&time=BRA', ml, false).directory, false);
   const review = readRoute('?etapa=enviar&nome=Teste', ml, true);
   assert.equal(review.step, 2);
   assert.equal(storeURL(review, ml), '/?canal=ml&etapa=revisar');

@@ -1,0 +1,335 @@
+/* Arquibancada e capa da edição */
+.collection-desk[open][data-page=welcome] {
+  inset:0; margin:0; padding:0; width:100%; height:100dvh; max-width:none; max-height:none;
+  background:var(--paper); color:var(--forest); border:0; border-radius:0; overflow:auto;
+}
+.collection-desk[open] .grandstand { width:100%; max-width:none; padding:0; margin:0; min-height:100% }
+.stadium,.cup-mast,.directory-mast,.edition-catalog[data-section=specials] .series-mast {
+  position:relative; isolation:isolate; color:var(--paper); overflow:hidden;
+  background:linear-gradient(120deg,#09241bc7,#113d2c40),url('./hero-stadium.webp') center 42% /cover,var(--forest);
+}
+.stadium {
+  height:clamp(272px,45svh,490px); border-radius:0 0 50% 50% / 0 0 19% 19%;
+  background-image:linear-gradient(#09231a4d,#0f352755 62%,#075334),url('./hero-stadium.webp');
+}
+.stadium-top,.stadium-top span,.welcome-copy>div,.welcome-copy small { display:flex; align-items:center; justify-content:center; gap:10px }
+.stadium-top { position:relative; z-index:2; justify-content:space-between; margin:auto; max-width:1200px; padding:18px 5% }
+.stadium-top span { gap:3px; font:700 23px var(--ac-font-display); letter-spacing:-1.2px }
+.stadium-top button { background:#09291db0; border:1px solid #ffffff4d; color:white; border-radius:50%; display:grid; place-items:center; width:46px; height:46px }
+.stadium::before,.cup-mast::before,.directory-mast::before,.series-mast::before {
+  content:""; position:absolute; inset:0; background:radial-gradient(#fff5 1px,transparent 1.5px) 0 0/7px 7px;
+  mask-image:linear-gradient(112deg,transparent 26%,black); z-index:-1;
+}
+.stadium::after,.cup-mast::after,.directory-mast::after,.series-mast::after {
+  content:""; position:absolute; width:142%; left:-21%; height:17%; top:52%; z-index:-1;
+  background:linear-gradient(var(--lime) 22%,#178452 23% 91%,#ffffff75 92%);
+  transform:rotate(-18deg); box-shadow:0 -12px 0 -5px #6ac895,0 15px 0 -5px #e3ba52;
+}
+.stadium-flash { position:absolute; inset:20% 6% 16%; margin:auto; max-width:650px; color:var(--lime) }
+.stadium-flash::before,.stadium-flash::after,.cup-fan::before {
+  position:absolute; content:"✦"; font-size:40px; text-shadow:24px -31px 0 #f2c559,-20px 50px 0 white;
+}
+.stadium-flash::after { right:3%; bottom:10%; color:#f8d973; transform:rotate(15deg) }
+.stadium .desk-fan { position:absolute; bottom:8%; left:50%; width:min(81%,49svh,465px); max-width:none; transform:translateX(-50%) }
+.stadium .desk-fan img,.cup-fan img,.series-art img,.directory-mast img,.beyond-teams img {
+  filter:drop-shadow(0 6px 7px #03171066); border-radius:4px;
+}
+.stadium .desk-fan img { width:41%; height:90% }
+.welcome-copy { text-align:center; padding:clamp(24px,4svh,46px) 6% 28px }
+.grandstand .welcome-copy h2 { margin:0; font:700 clamp(36px,12vw,58px)/1 var(--ac-font-display); letter-spacing:-.065em; outline:none }
+.welcome-copy h2 span { position:relative }
+.welcome-copy h2 span::after { content:""; position:absolute; inset:98% 5% auto; border-top:4px solid #ddb041; border-radius:50%; height:9px; transform:rotate(-2deg) }
+.welcome-copy p { margin:24px auto 28px; font-size:16px; line-height:1.6; color:var(--muted) }
+.welcome-copy>div { max-width:660px; margin:auto }
+.grandstand .welcome-copy button { flex:1; min-height:57px; border-radius:14px; font-size:16px; gap:12px }
+.grandstand .welcome-copy .secondary { background:var(--paper); color:var(--forest); border:1px solid var(--line-strong) }
+.welcome-copy small { font-size:13px; color:var(--muted); margin:24px 0 }
+.shop-header[data-surface] { background:var(--paper); border:0 }
+.shop-header[data-dark=true] { background:var(--forest); color:var(--paper) }
+.shop-header[data-dark=true] .shop-inner button { background:transparent; color:var(--paper) }
+.shop-header[data-dark=true] .shop-inner .shop-list { background:#ffffff19 }
+.shop-header[data-dark=true] .shop-inner button:focus-visible,.stadium button:focus-visible,.cup-mast button:focus-visible { outline-color:var(--lime) }
+.shop-header[data-surface] .shop-inner { gap:12px }
+.shop-inner .edition-search,.shop-inner .edition-back { padding:0 6px; min-width:44px; min-height:44px; color:var(--forest) }
+.shop-header[data-surface] .shop-inner .shop-logo { margin-right:auto }
+.shop-header[data-surface] .desk-nav { margin-left:0 }
+main:has(.edition-catalog),.singles.edition-catalog { background:var(--paper); color:var(--forest) }
+.edition-catalog { padding-bottom:calc(104px + env(safe-area-inset-bottom)) }
+.edition-catalog .shop-width,.shop-header[data-surface] .shop-width { width:min(1180px,100% - 44px) }
+.edition-catalog h1,.edition-catalog h2 { margin:0; color:inherit; font:700 25px/1.08 var(--ac-font-display); letter-spacing:-.045em }
+.edition-catalog h1 { font-size:clamp(34px,9vw,48px); outline:none }
+.cup-mast { background-image:linear-gradient(100deg,var(--forest) 20%,#0f352785),url('./hero-stadium.webp') }
+.cup-mast::after { left:14%; top:45%; mask-image:linear-gradient(to right,transparent 10%,black 42%); transform:rotate(-14deg) }
+.cup-mast .shop-width,.directory-mast .shop-width { position:relative; padding:22px 0 }
+.cup-mast h1 label,.edition-picker { position:relative; display:inline-flex; align-items:center; min-height:44px; cursor:pointer; gap:5px }
+.cup-mast h1 label { flex-direction:column; align-items:flex-start; gap:0; font-size:clamp(37px,10vw,54px) }
+.cup-mast h1 span { display:flex; align-items:center; gap:8px; color:var(--lime); font-size:1.6em; line-height:.97; letter-spacing:-.06em }
+.cup-mast p { margin:12px 0 18px; font-size:14px; font-weight:600 }
+.edition-picker select,.cup-mast select { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; opacity:0; font-size:16px }
+.cup-mast label:focus-within,.edition-picker:focus-within { outline:3px solid currentColor; outline-offset:3px; border-radius:6px }
+.cup-fan,.series-art { position:absolute; right:3%; top:4%; height:75%; aspect-ratio:1.7; display:flex; justify-content:center; align-items:center; z-index:0; pointer-events:none }
+.cup-fan img,.series-art>img,.series-art>span { width:40%; height:auto; max-height:95%; object-fit:contain; transform:rotate(-13deg) }
+.cup-fan img:nth-child(2),.series-art>:nth-child(2) { margin-inline:-13%; z-index:1; transform:rotate(-3deg) scale(1.09) }
+.cup-fan img:nth-child(3),.series-art>:nth-child(3) { transform:rotate(14deg) }
+.cup-fan img:only-child,.series-art img:only-child { transform:rotate(9deg); width:auto; height:100% }
+.cup-fan::before { left:-10%; color:#fff; top:18%; font-size:22px }
+.cup-actions { display:flex; gap:10px; width:100%; position:relative }
+.edition-catalog .cup-actions button { min-height:54px; border-radius:14px; padding:0 16px; gap:9px; font-size:15px; margin:0; color:var(--forest) }
+.edition-catalog .cup-actions .shop-search { flex:1; width:auto; min-width:0; justify-content:flex-start; background:var(--paper); font-weight:500 }
+.cup-actions kbd { margin-left:auto }
+.edition-catalog .cup-actions .shop-paste { width:auto; background:var(--lime); border:0; font-weight:700 }
+.cover-sections section,.continuous-heading { margin-top:26px }
+.cover-sections section:first-child>div:first-child,.continuous-heading { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.cover-sections section:first-child>div:first-child button,.edition-catalog .continuous-heading button {
+  color:var(--forest); min-height:44px; padding:0; font-weight:700; background:none; font-size:14px;
+}
+.featured-nations,.beyond-teams,.album-groups,.album-groups section>div { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.featured-nations { margin-top:9px }
+.edition-catalog .nation {
+  display:flex; justify-content:flex-start; background:var(--team-surface,var(--tint)); gap:10px;
+  color:var(--forest); border:1px solid #0f352717; padding:12px; min-height:76px; text-align:left; border-radius:14px;
+}
+.nation span { min-width:0 }
+.nation strong,.nation small { display:block; overflow-wrap:anywhere }
+.nation strong { font:700 17px/1.15 var(--ac-font-display); letter-spacing:-.035em }
+.nation small { font-size:11px; margin-top:6px; font-weight:500 }
+.nation svg { margin-left:auto; flex:none }
+.nation .country-flag,.squad .country-flag { width:34px; height:24px; object-fit:cover; border-radius:4px; flex:none }
+.edition-catalog .nation[data-picked=true] { box-shadow:inset 0 -4px var(--team-progress,var(--forest)) }
+.beyond-teams { margin-top:16px }
+.edition-catalog .beyond-teams button {
+  position:relative; isolation:isolate; display:flex; align-items:flex-start; flex-direction:column; justify-content:space-between;
+  overflow:hidden; padding:17px 13px; min-height:108px; border:0; border-radius:14px;
+  color:white; background:radial-gradient(ellipse at bottom right,#925bb2,#432156 70%);
+  font:700 clamp(17px,4.4vw,21px)/1.2 var(--ac-font-display); letter-spacing:-.03em;
+}
+.edition-catalog .beyond-teams [data-kind=specials] { color:var(--gold-ink); background:linear-gradient(130deg,#fffcf4,#ffe5a0) }
+.edition-catalog .beyond-teams [data-kind=coca] { background:linear-gradient(130deg,#84101b,#d8202a) }
+.edition-catalog .beyond-teams [data-kind=kits] { background:linear-gradient(130deg,var(--forest),#277b54) }
+.beyond-teams img { position:absolute; height:96%; right:-3%; bottom:-16%; z-index:-1; transform:rotate(12deg) }
+@media(min-width:820px) {
+  .featured-nations { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .beyond-teams { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .edition-catalog .nation { padding-inline:20px }
+  .cover-sections section { margin-top:30px }
+}
+/* Países, seleções e séries */
+.directory-mast { padding-bottom:27px }
+.directory-mast::after { background:var(--lime); box-shadow:none; left:45%; top:65%; transform:rotate(-20deg) }
+.directory-mast small,.series-mast .edition-picker { color:var(--lime); font-size:13px; font-weight:700 }
+.directory-mast h1 { margin:7px 0 }
+.directory-mast span,.series-mast p { font-size:14px; font-weight:500; margin:7px 0 0 }
+.directory-mast img { position:absolute; height:83%; right:5%; top:6%; transform:rotate(9deg) }
+.edition-query { display:flex; gap:9px; align-items:center; border:1px solid var(--line); color:var(--forest); background:var(--paper); border-radius:14px; min-height:50px; padding:0 13px; min-width:0; flex:1 }
+.edition-query input { min-width:0; font:500 16px var(--ac-font-sans); background:none; border:0; width:100%; padding:0; outline:none; color:var(--ink) }
+.edition-query svg { flex:none }
+.edition-query:focus-within { outline:3px solid var(--ac-focus-ring) }
+.directory-mast + div>.edition-query { position:relative; margin-top:-25px; box-shadow:0 4px 12px #10271708 }
+.album-groups { margin-top:24px; gap:21px; grid-template-columns:repeat(auto-fit,minmax(min(100%,322px),1fr)); align-items:start }
+.album-groups h2 { display:flex; align-items:center; gap:10px; font-size:19px; margin-bottom:10px }
+.album-groups h2::after { content:""; height:1px; background:var(--line); flex:1 }
+.album-groups section>div { background:var(--line); gap:1px; border-radius:15px; overflow:hidden }
+.edition-catalog .album-groups .nation { padding:10px; background:#f3f3ec; border:none; border-radius:0; min-height:72px }
+.album-groups .nation:only-child { grid-column:1/-1 }
+.album-groups .nation:focus-visible { outline-offset:-4px }
+.album-groups .nation strong { font-size:15px }
+.catalog-content { position:relative }
+.squad-title { background:linear-gradient(116deg,transparent 62%,#ffffff9c 62% 64%,transparent 64% 68%,#ffffff57 68%),var(--team-surface,var(--tint)); padding:8px 18px 20px; border-radius:16px; margin-top:4px }
+.squad-title>div { display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px }
+.squad-title .country-flag { width:27px; height:19px }
+.squad-title small { display:block; margin-top:8px; font-size:13px; font-weight:600 }
+.squad-peers { margin-top:12px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
+.edition-catalog .squad-peer { min-height:65px; background:none; flex-direction:column; gap:4px; padding:5px 2px; color:var(--forest); font-size:12px; font-weight:700; border:2px solid transparent; border-radius:12px; position:relative; overflow-wrap:anywhere; white-space:normal }
+.squad-peer span { max-width:100% }
+.edition-catalog .squad-peer[aria-pressed=true] { background:#e8efe2; border-color:var(--forest) }
+.squad-peer b { position:absolute; right:2%; top:4%; padding:2px 5px; border-radius:10px; background:var(--forest); color:white }
+.catalog-controls { display:flex; align-items:center; gap:8px; margin:14px 0 6px }
+.catalog-controls .edition-query { min-height:46px }
+.edition-catalog .mark-team { background:transparent; text-decoration:underline; padding:0; font-size:13px; color:var(--forest); min-height:44px }
+.edition-catalog .refine-toggle { background:#f1f2ec; color:var(--forest); min-width:44px; min-height:44px; padding:0 }
+.edition-catalog .refine-toggle:is([data-active=true],[aria-expanded=true]) { background:var(--forest); color:white }
+.catalog-refinements { padding:10px 0; display:flex; gap:6px 12px; flex-wrap:wrap; align-items:center }
+.catalog-refinements .shop-views { display:flex; margin:0 }
+.catalog-refinements .shop-tags { margin:0; max-width:100% }
+.catalog-refinements .shop-views button,.catalog-refinements .shop-tags button { min-height:44px }
+.squad-dock { position:fixed; z-index:7; bottom:0; left:0; right:0; margin:auto; width:min(100%,640px); display:flex; gap:8px; background:var(--paper); padding:12px 18px calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -6px 18px #102e2010; border-radius:18px 18px 0 0 }
+.edition-catalog .squad-dock button { width:50px; min-height:50px; background:#f2f1eb; color:var(--forest) }
+.edition-catalog .squad-dock .squad-review { background:var(--forest); color:var(--paper); flex:1; width:auto }
+.squad-review b { color:var(--forest); background:var(--lime); border-radius:6px; padding:2px 7px }
+.series-mast {
+  position:relative; isolation:isolate; overflow:hidden; border-radius:18px; padding:10px 18px 25px;
+  background:repeating-radial-gradient(circle at 90% -20%,transparent 0 19px,#fff2 20px 21px),linear-gradient(120deg,#291134,#634078);
+  color:white; margin:12px 0 18px;
+}
+.series-mast::before { background:none }
+.series-mast::after { background:linear-gradient(to right,#fff5c3,#daa642); left:38%; height:9%; box-shadow:none; top:35% }
+.series-mast .edition-picker { color:#fae292 }
+.series-art { height:90%; top:4%; right:1%; max-width:38% }
+.series-art>span { display:block; aspect-ratio: .73; position:relative }
+.series-art>span>* { width:100%; height:100% }
+.edition-catalog[data-section=specials] .series-mast { width:100vw; margin:0 calc((100% - 100vw) / 2); padding:10px max(22px,calc((100vw - 1180px)/2)) 52px; border-radius:0 }
+.edition-catalog[data-section=specials] .series-mast::after { transform:rotate(-22deg); top:5%; left:42% }
+.edition-catalog[data-section=specials] .series-art { height:68%; top:6%; right:max(4%,calc((100vw - 1180px)/2)) }
+.edition-catalog[data-section=specials] .catalog-controls { position:relative; margin:-24px 0 10px }
+.edition-catalog[data-section=coca] .series-mast { background:linear-gradient(110deg,#850913,#df2027); padding-block:21px 35px; margin:6px 0 16px }
+.edition-catalog[data-section=coca] .series-mast::after { background:#ffffff20; top:90%; left:-20%; height:25%; transform:rotate(-3deg); border-radius:50% }
+.edition-catalog[data-section=coca] .edition-picker { color:white }
+.edition-catalog[data-section=coca] .catalog-controls small { margin-left:auto }
+.edition-catalog .as-list.shop-products { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:0 22px; padding:0; margin:0; border:0; background:none }
+.edition-catalog .shop-products.as-list .single-item,.split-emblem {
+  display:flex; align-items:center; gap:12px; min-width:0; padding:9px 3px; border-radius:0; margin:0;
+  border:0; border-bottom:1px solid var(--line); background:none; box-shadow:none;
+}
+.edition-catalog .shop-products.as-list .single-item.in-list { background:#ecf3e7 }
+.edition-catalog .as-list .single-item .single-photo { width:46px; height:61px; padding:0; flex:none; border-radius:4px; overflow:hidden }
+.edition-catalog .shop-products.as-list .single-title { text-align:left; align-items:flex-start; flex:1; gap:4px; display:flex; flex-direction:column; padding:0; min-width:0 }
+.edition-catalog .shop-products.as-list .single-title>span { color:var(--ink); font-size:15px; line-height:1.27; font-weight:700; white-space:normal; overflow-wrap:anywhere }
+.edition-catalog .shop-products.as-list .single-title>strong { color:var(--muted); font:700 13px/1.4 var(--ac-font-sans) }
+.single-title>strong small { margin-left:8px; font-size:11px; font-weight:500 }
+.edition-catalog .shop-products.as-list .single-add { background:var(--forest); border:0; border-radius:50%; width:44px; height:44px; color:var(--paper) }
+.edition-catalog[data-section=coca] .shop-products.as-list .single-add { background:#e9eee6; color:var(--forest) }
+.edition-catalog[data-section=coca] .as-list .single-item .single-title { display:grid; grid-template-columns:auto 1fr }
+.edition-catalog:is([data-section=coca],[data-section=specials]) .as-list .single-item { padding-block:14px }
+.edition-catalog:is([data-section=coca],[data-section=specials]) .as-list .single-item .single-photo { width:64px; height:84px }
+.split-emblem>div:last-child { flex:1 }
+.split-emblem strong { display:block; font-size:15px; margin:3px 0 8px }
+.split-emblem small { font-size:12px; color:var(--muted) }
+.emblem-art { width:64px }
+.edition-catalog .emblem-art button { padding:0; background:none; width:64px; height:48px; border-radius:0 }
+.emblem-art .photo-frame { width:100%; height:100%; display:grid; place-items:center }
+.emblem-art img { max-width:100%; max-height:48px; object-fit:contain }
+.emblem-choices { display:flex; gap:5px }
+.emblem-choices>div { display:flex; flex-wrap:wrap; align-items:center; flex:1; justify-content:center; border:1px solid var(--line-strong); border-radius:10px }
+.edition-catalog .emblem-choices button { flex:1; padding:3px; min-height:44px; min-width:44px; color:var(--forest); font-size:13px; background:none }
+.emblem-choices small { display:block; font-weight:500 }
+@media(min-width:900px) {
+  .edition-catalog[data-section=coca] .catalog-content { display:grid; grid-template-columns:36% 1fr; column-gap:42px; align-items:start }
+  .edition-catalog[data-section=coca] .catalog-content>* { grid-column:2 }
+  .edition-catalog[data-section=coca] .series-mast { grid-column:1; grid-row:1/9; min-height:min(64vh,570px); position:sticky; top:24px; padding:30px }
+  .edition-catalog[data-section=coca] .series-art { height:46%; max-width:90%; inset:auto 5% 10%; margin:auto }
+  .edition-catalog[data-section=coca] .as-list.shop-products { grid-template-columns:1fr }
+}
+/* As quatro versões de cada jogador ficam visíveis na mesma linha. */
+.edition-catalog .catalog-legends.as-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); align-items:start; gap:0 24px; padding:0; background:none; margin:0 }
+.edition-catalog .catalog-legends.as-grid .legend-gallery { display:flex; flex-direction:column; align-items:stretch; gap:0; padding:6px 0; background:none; border:none; border-bottom:1px solid var(--line); border-radius:0; margin:0; min-width:0 }
+.edition-catalog .legend-gallery .legend-heading { display:flex; align-items:center; justify-content:space-between; align-self:stretch; padding:0 0 4px; margin:0 }
+.edition-catalog .legend-gallery .legend-heading button { font-size:19px; min-height:44px; margin:0; padding:0 }
+.edition-catalog .legend-gallery .legend-heading>div { display:flex; align-items:center; gap:5px }
+.edition-catalog .legend-gallery .legend-heading small { order:-1; font-size:0; margin:0 }
+.edition-catalog .legend-heading .legend-picked { display:none }
+.edition-catalog .legend-gallery .legend-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0; gap:6px; background:none; min-height:0 }
+.edition-catalog .legend-gallery .legend-choice {
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:0;
+  border:0; color:var(--forest); border-radius:5px; background:transparent;
+}
+.edition-catalog .legend-gallery .legend-choice .legend-preview { width:100%; margin:0; border-radius:4px; padding:0 }
+.edition-catalog .legend-gallery .legend-choice>strong { font:700 12px var(--ac-font-sans); padding:3px 0; color:var(--ink) }
+.edition-catalog .legend-gallery .legend-choice .legend-adjust { margin:auto 0 0; width:100%; background:var(--tint); min-height:44px; color:var(--forest) }
+.edition-catalog .legend-gallery .legend-adjust button { flex:1; width:auto; background:transparent; min-height:44px; color:var(--forest) }
+.edition-catalog .legend-gallery .legend-choice[data-selected=true] .legend-adjust { background:var(--lime) }
+.edition-catalog .legend-gallery .series-cta { display:flex; align-items:center; align-self:stretch; justify-content:space-between; padding:0; margin:2px 0 0; background:transparent }
+.edition-catalog .legend-gallery .legend-choice .legend-tone-dot { display:block }
+.edition-catalog .legend-gallery .legend-choice :is(.item-price,.item-price-now) { color:var(--forest); font-size:12px; margin:0 }
+.edition-catalog .legend-gallery .legend-choice .legend-adjust button { min-width:0; padding:0 }
+.edition-catalog .legend-gallery .series-cta>div { display:none }
+.edition-catalog .legend-gallery .series-cta p { font-size:12px }
+.edition-catalog .legend-gallery .series-cta button { width:auto; min-height:44px; font-size:13px; background:none; text-decoration:underline; padding:0; color:var(--forest) }
+/* Prévia segue o resultado em foco sem mover a lista. */
+.search-dialog[open] .exact-preview .preview-details {
+  background:none; border:0; border-radius:10px; color:inherit; display:flex; gap:14px;
+  align-items:center; min-width:0; padding:0; text-align:inherit; width:100%;
+}
+.search-dialog[open] .exact-preview button:focus-visible { outline-color:var(--lime) }
+.search-dialog[open] .exact-preview .preview-add { width:100%; min-height:48px; background:var(--lime); color:var(--forest) }
+@media(min-width:820px) {
+  .search-dialog[open] .exact-preview .preview-details { flex-direction:column }
+  .search-dialog[open] .palette-list :is(.legend-choice,.sticker-row):is(:hover,:focus-within) {
+    outline:2px solid var(--forest); outline-offset:-2px;
+  }
+}
+@media(max-width:819px) {
+  .search-dialog[open] .exact-preview .preview-add { display:none }
+  .search-dialog[open] .palette-banner>div { width:62% }
+  .search-dialog[open] .palette-banner h2 { max-width:none; font-size:clamp(23px,7vw,30px) }
+  dialog.search-dialog[open] .palette-banner .desk-fan { right:4%; width:35% }
+}
+/* Monte seu kit */
+.collection-desk[open][data-page=kits] .kit-hero { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; gap:0 }
+.collection-desk .kit-hero>small,.collection-desk .kit-hero>span { color:var(--paper); font-size:12px; font-weight:700; position:absolute; bottom:12px }
+.collection-desk .kit-hero>small { inset:18px auto auto 18px }
+.collection-desk .kit-hero button.kit-art { flex:1; width:100%; min-height:190px; max-height:460px; justify-content:center }
+.collection-desk .kit-hero .kit-art[aria-pressed=true] .desk-fan:only-of-type:first-child { transform:scale(2) }
+.kit-sample { position:relative; width:48px; display:flex; align-items:center; justify-content:center }
+.kit-sample img+img { position:absolute; width:58%; right:0; bottom:0; transform:rotate(10deg) }
+.collection-desk .desk-purchase { flex-wrap:wrap; border-top:1px solid var(--line); align-items:center }
+.collection-desk[data-page=kits] .kit-compare table { width:100%; text-align:left; border-collapse:collapse; font-size:13px }
+.kit-compare caption { text-align:left; font-weight:700; padding-bottom:7px }
+.kit-compare :is(th,td) { padding:7px 4px; border-bottom:1px solid var(--line) }
+.kit-compare [data-picked=true] { background:#eff3db }
+.collection-desk .kit-compare p { margin:10px 0; line-height:1.5 }
+.collection-desk .kit-compare .kit-price { display:flex; justify-content:space-between }
+.collection-desk .kit-compare .kit-price:not(:has(.item-price)) { display:none }
+.collection-desk[open] .desk-options button,.collection-desk[open] .kit-heading button,
+.search-dialog .search-editions button,.search-dialog .legend-adjust button,
+.edition-catalog .edition-query input { min-height:44px }
+.kit-summary { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px }
+.kit-summary small { white-space:nowrap; font-size:12px }
+@media(max-width:819px) {
+  .welcome-copy>div { flex-direction:column; max-width:430px }
+  .welcome-copy p { max-width:310px }
+  .grandstand .welcome-copy button { width:100% }
+  .shop-header[data-surface] .shop-inner { min-height:64px; gap:4px }
+  .shop-header[data-surface] .shop-inner .shop-logo { font-size:19px; gap:1px; padding:0; min-width:44px }
+  .shop-header[data-surface] .shop-logo svg { display:block; width:30px }
+  .shop-header[data-surface] .desk-nav button:not(:last-child),.shop-header[data-surface] .desk-nav span,.shop-header[data-surface] .shop-account span { display:none }
+  .shop-header[data-surface] .shop-inner :is(.shop-account,.desk-nav button,.edition-search) { min-width:44px; width:44px; padding:0 }
+  .shop-header[data-surface] .shop-inner .shop-list { padding:0 9px; gap:6px; font-size:13px }
+  .shop-header[data-surface] .shop-inner .edition-back { font-size:13px; padding:0 }
+  .shop-header[data-surface=team] .shop-inner .shop-logo { font-size:0 }
+  .cup-fan { width:46%; right:1%; top:9%; height:auto; aspect-ratio:1.5 }
+  .cup-mast::after { top:26%; transform:rotate(-21deg) }
+  .cup-mast .shop-width { padding:12px 0 19px }
+  .cup-actions kbd { display:none }
+  .edition-catalog .cup-actions button { padding:0 12px; font-size:14px }
+  .beyond-teams img { height:79%; right:-8% }
+  .collection-desk[open][data-page=kits] .desk-body .kit-hero { height:215px; padding:6px }
+  .collection-desk .kit-hero>small { display:none }
+  .collection-desk .kit-hero button.kit-art { min-height:0; max-height:182px; margin-bottom:18px }
+}
+@media(max-width:480px) {
+  .edition-catalog .shop-width { width:calc(100% - 36px) }
+  .shop-header[data-surface] .shop-width { width:calc(100% - 24px) }
+  .shop-header[data-surface] .shop-inner .shop-list span { display:none }
+  .featured-nations { gap:10px }
+  .featured-nations .nation { padding:10px; gap:8px }
+  .nation .country-flag { width:31px; height:23px }
+  .nation strong { font-size:16px }
+  .nation small { font-size:10px }
+  .beyond-teams button { font-size:16px }
+  .catalog-controls { gap:6px }
+  .edition-query { padding:0 9px; gap:6px }
+  .series-mast h1 { font-size:34px }
+  .series-mast p { font-size:12px }
+}
+@media(max-width:370px) {
+  .edition-catalog .legend-gallery .legend-options { gap:4px }
+  .edition-catalog .legend-gallery .legend-choice>strong { gap:2px; font-size:11px }
+  .edition-catalog .legend-gallery .legend-choice .legend-adjust button { padding:0; min-width:0 }
+  .shop-header[data-surface]:not([data-surface=home]) .shop-inner .shop-logo { font-size:0 }
+  .shop-header[data-surface] .shop-inner .edition-back { gap:2px; font-size:12px }
+  .shop-header[data-surface] .shop-inner .shop-list { gap:2px }
+  .shop-header[data-surface] .shop-inner { gap:0 }
+  .shop-header[data-surface] .shop-inner .shop-list { padding:0 5px }
+  .shop-header[data-surface] .shop-inner .shop-logo { font-size:16px }
+  .featured-nations .nation svg,.cup-actions .shop-paste svg { display:none }
+  .featured-nations .nation,.edition-catalog .album-groups .nation { padding-inline:6px; gap:5px }
+  .edition-catalog .cup-actions button { padding:0 8px; gap:5px; font-size:13px }
+  .series-mast h1 { font-size:29px }
+  .series-mast p { max-width:160px }
+  .edition-catalog .mark-team { max-width:54px; white-space:normal }
+  .stadium-top { padding:9px 5% }
+}
+@media(hover:hover) {
+  .edition-catalog .nation:hover,.edition-catalog .beyond-teams button:hover { outline:2px solid var(--forest); outline-offset:-2px }
+  .edition-catalog .cup-actions .shop-paste:hover { background:var(--lime-strong) }
+}

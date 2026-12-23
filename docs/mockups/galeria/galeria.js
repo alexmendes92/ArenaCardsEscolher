@@ -6,7 +6,7 @@ const onlyML=new URLSearchParams(location.search).getAll('canal').some(x=>x.trim
 const areas=onlyML?library.filter(a=>a.id==='ml'):library;
 // Números públicos da galeria (começam em 1). Links com versão explícita continuam prioritários.
 const referencias={
-  'boas-vindas':5, principal:1, paises:6, regulares:5, especiais:3, legends:7, coca:1, detalhes:4,
+  'boas-vindas':1, principal:8, paises:7, regulares:8, especiais:1, legends:2, coca:1, detalhes:4,
   busca:1, kits:1, importar:9, anexos:4, revisao:8, entrega:7, cotacao:2, protocolo:2,
   conta:3, acesso:2, album:4, ml:10, ajuda:8, estados:4, admin:3
 };
