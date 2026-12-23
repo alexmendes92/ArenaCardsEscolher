@@ -67,8 +67,8 @@ O modal unificado aceita quatro formatos sem bloquear o catálogo:
 
 ### 2.3 Da revisão ao envio
 - **2. Revisar (`ReviewStep`):** agrupa itens escolhidos por seleção/categoria e edição, permite ajustar quantidades, editar texto/anexos ou limpar toda a lista com confirmação explícita em 2 etapas e toast *Desfazer*.
-- **3. Entrega:** “Ir para entrega” abre `DeliveryDetails`. Consulte o endereço via ViaCEP e as opções de entrega via `POST /api/prazo-entrega` ou escolha “Continuar sem endereço”.
-- **4. Enviar:** informe os dados de contato para solicitar uma cotação ou escolha “Copiar mensagem” sem enviar.
+- **3. Entrega:** escolha Combinar, Receber ou Retirada e toque em “Continuar”. Na segunda etapa, informe o contato ou prossiga sem endereço. Para envio e retirada, `DeliveryDetails` consulta o CEP via ViaCEP e as opções via `POST /api/prazo-entrega`. A preferência por retirada só vira uma opção de entrega quando o serviço a oferece e o cliente a seleciona.
+- **4. Enviar:** confira a lista ilustrada, os dados de contato e a entrega. Edite antes de solicitar ou escolha “Copiar mensagem” sem enviar. O recibo aparece somente após a resposta com protocolo e permite copiar a cotação ou o protocolo.
   - O envio direto registra a solicitação em `POST /api/solicitar-contato` e retorna protocolo local. Não confirma entrega de mensagens externas.
   - Os arquivos permanecem no aparelho; a API não recebe o conteúdo. Envie os anexos na conversa ou use o compartilhamento nativo quando disponível. A cópia é independente do serviço.
 

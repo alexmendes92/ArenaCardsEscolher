@@ -116,7 +116,8 @@ async function check([width, height], scenario, fn) {
         case '/api/conta/eu': return json({ profile: scenario === 'customer' ? {
           name: 'Cliente Teste', phone: '11987654321', version: 1,
           addresses: [{ id: 'a', cep: '01310100', street: 'Paulista', number: '123',
-            complement: '', neighborhood: 'Centro', city: 'São Paulo', uf: 'SP' }],
+            complement: '', neighborhood: 'Centro', city: 'São Paulo', uf: 'SP' },
+          { id: 'b', cep: '01310100', street: 'Exemplo', number: '42', complement: '', neighborhood: '', city: 'São Paulo', uf: 'SP' }],
         } : null });
         case '/api/conta/solicitar': return json({}, 202);
         case '/api/admin/precos/me': return json({ authenticated: true, actor: 'teste' });
@@ -141,8 +142,16 @@ async function check([width, height], scenario, fn) {
   }
 }
 
-async function delivery({ go, page }) {
+async function delivery({ go, page, shot, button }) {
   await go('etapa=enviar&fase=entrega');
+  await page.locator('.parcel-hero').waitFor();
+  await shot('entrega-1');
+  await button(/^Retirada/).click();
+  await button('Continuar').click();
+  await page.locator('[data-stage="2"]').waitFor();
+  await button('Voltar').click();
+  assert.equal(await button(/^Retirada/).getAttribute('aria-pressed'), 'true');
+  await button('Continuar').click();
   await page.locator('#delivery-cep').fill('01310100');
   await page.locator('.delivery-calculate').click();
 }
@@ -156,9 +165,19 @@ async function journey(args) {
   assert.ok(await pickup.isChecked());
   assert.equal(await page.locator('.checkout-disclosure:visible').count(), 0);
   await shot('retirada');
-  await button('Conferir retirada').click();
   await page.locator('#checkout-name').fill('Cliente Teste');
   await page.locator('#checkout-phone').fill('11987654321');
+  await button('Conferir retirada').click();
+  await page.getByText('Confira sua cotação', {exact:true}).waitFor();
+  await page.waitForFunction(() => document.activeElement?.id === 'step-heading' && window.scrollY === 0);
+  assert.equal(orders.length, 0);
+  assert.ok(await page.locator('.quote-contact').boundingBox());
+  if (page.viewportSize().width <= 390) {
+    const first = await page.locator('.quote-contact').boundingBox();
+    const last = await page.locator('.send-footer').boundingBox();
+    assert.ok(first.y < last.y);
+  }
+  await shot('conferencia');
   const submit = button('Solicitar cotação');
   assert.ok((await submit.boundingBox()).height >= 44);
   await submit.click();
@@ -175,6 +194,10 @@ async function journey(args) {
   assert.deepEqual(orders[0].delivery, { serviceId: 'retirada', serviceName: 'Retirada presencial em São Paulo/SP · A combinar' });
   assert.doesNotMatch(orders[0].message, /Paulista|01310|postagem|frete/i);
   await shot('protocolo');
+  if (page.viewportSize().width >= 1000) assert.ok((await page.locator('.confirmation-card').boundingBox()).width >= 480);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await button('Copiar protocolo').click();
+  assert.equal(await page.locator('.protocol-manual textarea').inputValue(), 'LOCAL123');
   assert.ok(events.every(item => Object.keys(item).join() === 'event'));
   for (const event of ['pickup', 'contact_valid', 'submit_attempt', 'submit_failed', 'protocol']) {
     assert.equal(events.filter(item => item.event === event).length, 1, event);
@@ -371,12 +394,121 @@ const cases = {
     assert.ok(requests.length > 0 && requests.every(x => x === '/precos.snapshot.json'));
     assert.equal(await page.locator('.shop-account,.item-price').count(), 0);
   },
-  customer: async ({ go, page, button, requests }) => {
+  shipping: async ({ go, page, button, orders }) => {
+    await go('etapa=enviar&fase=entrega');
+    await button(/^Receber/).click();
+    await button('Continuar').click();
+    await page.locator('#delivery-cep').fill('01310100');
+    await page.locator('.delivery-calculate').click();
+    await page.locator('input[value="pac"]').check();
+    await button('Preencher endereço (opcional)').click();
+    await button('Confirmar endereço e continuar').click();
+    await page.locator('input[name=number][aria-invalid=true]').waitFor();
+    await page.locator('input[name=number]').fill('123');
+    await button('Confirmar endereço e continuar').click();
+    await page.locator('.delivery-summary-copy').filter({ hasText: /Paulista/ }).waitFor();
+    await button('Rever entrega').click();
+    await button(/^Combinar/).click();
+    await button('Continuar').click();
+    await button('Continuar sem endereço').click();
+    await page.locator('.quote-inventory').waitFor();
+    assert.doesNotMatch(await page.locator('.quote-sheet').innerText(), /Paulista|01310/);
+    assert.equal(orders.length, 0);
+  },
+  listFlow: async ({ go, page, shot, button }) => {
+    await go('');
+    await page.locator('.shop-paste').click();
+    await button('Exemplo').click();
+    await page.locator('.intake-preview button').first().waitFor();
+    await page.fill('#pasted-list', 'Copa 2026: BRA14, 2x ARG17, BRA19, BRA10\nCopa 2022: BRA10, BRA14');
+    await page.locator('.intake-preview li:nth-child(6)').waitFor();
+    await shot('previa-lista');
+    await page.locator('.intake-preview button').first().click();
+    await button('Adicionar 6 unidades e revisar').click();
+    const tabs = page.locator('.review-filter-bar');
+    await tabs.getByRole('button', { name: /2022/ }).click();
+    assert.equal(await page.locator('.review-list .sticker-row').count(), 2);
+    await tabs.getByRole('button', { name: /Repetidas/ }).click();
+    assert.equal(await page.locator('.review-list .sticker-row').count(), 1);
+    await tabs.getByRole('button', { name: /Todas/ }).click();
+    await shot('por-edicao');
+    await page.locator('.review-extras summary').click();
+    await button(/Imagem ou PDF/i).first().click();
+    await page.locator('.attachment-folder').waitFor();
+    await shot('pasta');
+    await button('Gravar áudio').click();
+    await page.locator('.intake-audio').waitFor();
+    await shot('audio');
+    await page.keyboard.press('Escape');
+    await page.locator('.intake-dialog').waitFor({ state:'hidden' });
+  },
+  book: async ({ go, page, shot, button }) => {
+    await go('');
+    const storage = key => page.evaluate(k => localStorage.getItem(k), key);
+    const listKey = 'arenacards:lista-do-cliente:v1';
+    const albumKey = 'arenacards:meu-album:v1';
+    const before = await storage(listKey);
+    const openBook = async () => {
+      await button('Menu da coleção').click();
+      await page.locator('dialog[open]').getByRole('button', {name:'Meu Álbum'}).click();
+    };
+    await openBook();
+    const year = page.getByLabel('Copa do meu álbum');
+    await year.selectOption('2026');
+    await page.locator('#slot-2026-BRA1').click();
+    await button('Marcar como colada').click();
+    await page.locator('#slot-2026-BRA1').click();
+    await button('Adicionar repetida').click();
+    await button('Voltar ao álbum').click();
+    await button('Repetidas').click();
+    assert.equal(await page.locator('.album-slot').count(), 1);
+    await page.locator('.album-tools').getByRole('button', { name:'Todas' }).click();
+    await shot('coladas');
+    await button('Ir à próxima falta').click();
+    await page.locator('#slot-2026-BRA2:focus').waitFor();
+    await year.selectOption('2022');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await openBook();
+    assert.equal(await year.inputValue(), '2022');
+    await year.selectOption('2026');
+    assert.equal(JSON.parse(await storage(albumKey)).counts['2026-BRA1'], 2);
+    // Marcações de teste: 1 espaço livre e 1 repetida. Dados locais, sem serviço.
+    await page.evaluate(async key => {
+      const { albumSlots } = await import('/src/escolher/physical-album.ts');
+      const counts = Object.fromEntries(albumSlots('2026').map(s => [s.id, 1]));
+      counts['2026-BRA1'] = 2;
+      delete counts['2026-BRA2'];
+      localStorage.setItem(key, JSON.stringify({edition:'2026', counts}));
+    }, albumKey);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await openBook();
+    await button('Ir à próxima falta').click();
+    await page.locator('#slot-2026-BRA2:focus').press('Enter');
+    await button('Marcar como colada').click();
+    await page.getByText('Álbum completo!', { exact:true }).waitFor();
+    await button(/Desfazer · BRA2/).click();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await openBook();
+    await page.getByText(/Falta 1 figurinha · 1 repetida/).waitFor();
+    assert.equal(await storage(listKey), before);
+  },
+  customer: async ({ go, page, button, shot, requests }) => {
     await go('etapa=enviar&fase=entrega');
     await button('Minha conta').first().click();
     await page.locator('.account-scope-note').waitFor();
-    await button('Usar na minha lista').click();
+    await page.locator('.wallet-switch button').last().click();
+    await page.locator('.destination-card').filter({hasText:'Exemplo, 42'}).waitFor();
+    await shot('carteira');
+    await button('Escolher para entrega').click();
+    await page.locator('.wallet-switch button').first().click();
+    assert.equal(await button('Confirmar entrega neste endereço').count(), 0);
+    await button('Escolher para entrega').click();
     await button('Confirmar entrega neste endereço').click();
+    await page.locator('.toast-wrap.above-bar').waitFor();
+    const notice = await page.locator('.toast-wrap.above-bar').boundingBox();
+    const action = await button('Continuar').boundingBox();
+    if (page.viewportSize().width <= 390) assert.ok(notice.y + notice.height < action.y);
+    await button('Continuar').click();
     await page.waitForFunction(() => document.querySelector('#delivery-cep')?.value.includes('01310'));
     await button('Minha conta').first().click();
     await button('Sair').click();
@@ -419,6 +551,8 @@ const cases = {
     await go('');
     await page.locator('.single-add').first().waitFor();
     await button('Minha conta').first().click();
+    await page.locator('dialog input[type=tel]').waitFor();
+    await shot('autenticacao');
     await page.locator('dialog input[type=tel]').fill('11987654321');
     await button('Solicitar código pelo WhatsApp').click();
     await page.getByText(/Solicitação registrada/).waitFor();
@@ -511,6 +645,8 @@ try {
   base = 'http://127.0.0.1:' + app.httpServer.address().port;
   browser = await launchBrowser();
   await check([320, 700], 'collection', cases.collection);
+  await check([320, 700], 'listFlow', cases.listFlow);
+  await check([320, 700], 'book', cases.book);
   await Promise.all(profiles.map(async (size, i) => {
     await check(size, 'pickup', journey);
     if (i < 2) for (const [name, fn] of Object.entries(cases)) await check(size, name, fn);

@@ -57,6 +57,7 @@ import './journey-studio.css';
 import './showcase.css';
 import './collector-pages.css';
 import './catalog-edition.css';
+import './journey-choices.css';
 import { ChevronLeft, Search } from 'lucide-react';
 
 const AccountDialog = lazy(() =>
@@ -383,7 +384,6 @@ function App() {
     () => new Set(entries.map(({ sticker }) => sticker.edition)).size > 1,
     [entries],
   );
-  const hasMobileFooterBar = ready && (step === 1 || step === 2);
 
   const [deskPage, setDeskPage] = useState<DeskPage | undefined>(() => {
     // Não interceptar listas em andamento nem links para uma edição, busca ou etapa.
@@ -394,6 +394,7 @@ function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const usedAccount = useRef(false);
   const activePanel = validPanel(step, panel, ready, onlyCopy);
+  const hasMobileFooterBar = ready && (step === 1 || step === 2 || activePanel === 'entrega');
   const dockToast = mobile && ready && step === 1 && !paletteOpen && !intakeMethod && toast?.onAction ? toast : null;
   const position = positionOf(step, activePanel);
 
@@ -435,11 +436,11 @@ function App() {
     setRestoreSearch(null);
   }, [restoreSearch]);
   useEffect(() => {
-    const bar = document.querySelector<HTMLElement>('.squad-dock, .shop-checkout, .step-footer, .review-total');
+    const bar = document.querySelector<HTMLElement>('.squad-dock, .shop-checkout, .step-footer, .review-total, .journey-page[data-stage] .journey-actions');
     if (!bar) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
-      if (getComputedStyle(bar).position === 'fixed') {
+      if (['fixed', 'sticky'].includes(getComputedStyle(bar).position)) {
         root.style.setProperty('--buy-inset', Math.ceil(bar.getBoundingClientRect().height + 12) + 'px');
       } else root.style.removeProperty('--buy-inset');
     });

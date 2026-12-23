@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowLeft, Check, Copy, Paperclip } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Check, Copy, Paperclip } from 'lucide-react';
 import { AttachmentList } from './RequestMaterials';
 import { ClearListControl } from './shared';
 
@@ -41,18 +41,19 @@ export function OrderConfirmationCard({
   onClear: () => void;
 }) {
   const hasFiles = files.length > 0;
-  const [protocolCopied, setProtocolCopied] = useState(false);
+  const [protocolStatus, setProtocolStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const protocolCopied = protocolStatus === 'copied';
 
   useEffect(() => {
-    setProtocolCopied(false);
+    setProtocolStatus('idle');
   }, [submitted.protocol]);
 
   async function copyProtocol() {
     try {
       await navigator.clipboard.writeText(submitted.protocol);
-      setProtocolCopied(true);
+      setProtocolStatus('copied');
     } catch {
-      onCopy(submitted.protocol);
+      setProtocolStatus('manual');
     }
   }
 
@@ -60,11 +61,15 @@ export function OrderConfirmationCard({
     <div className="confirmation-stack">
       <section className="confirmation-card" aria-labelledby="confirmation-title">
         <div className="confirmation-head">
-          <span className="receipt-title">Protocolo · ArenaCards</span><h2>Sua via da lista</h2>
-          <Check size={36} aria-hidden="true" />
+          <BadgeCheck size={48} aria-hidden="true"/>
+          <span className="receipt-title">Recibo de cotação</span>
+          <h1 ref={confirmHeadingRef} id="confirmation-title" tabIndex={-1}>Cotação registrada</h1>
+          <p>Recebemos sua lista!</p>
+        </div>
+        <div className="confirmation-body">
           <div className="protocol-row">
             <span className="protocol-badge">
-              <small>Protocolo</small> #{submitted.protocol}
+              <small>Protocolo</small>{submitted.protocol}
             </span>
             <button
               type="button"
@@ -76,20 +81,18 @@ export function OrderConfirmationCard({
                 : <><Copy size={16} aria-hidden="true" /> Copiar protocolo</>}
             </button>
           </div>
-          <h2 ref={confirmHeadingRef} id="confirmation-title" tabIndex={-1}>
-            Recebemos sua lista!
-          </h2>
+          {protocolStatus === 'manual' && <label className="protocol-manual">
+            Selecione e copie o protocolo
+            <textarea autoFocus readOnly rows={1} value={submitted.protocol} onFocus={event => event.currentTarget.select()} />
+          </label>}
           <p className="confirmation-lead">
-            Entraremos em contato pelo WhatsApp informado para confirmar estoque, valores, entrega ou retirada e pagamento. Não houve cobrança nem reserva.
+            Guarde o protocolo para consultar o atendimento. O registro não confirma estoque, reserva nem pagamento.
           </p>
           {submitted.deduplicated && (
             <p className="confirmation-note">
               Esta cotação já havia sido registrada há instantes com o mesmo protocolo.
             </p>
           )}
-        </div>
-
-        <div className="confirmation-body">
           <dl className="confirmation-summary">
             <div>
               <dt>Nome</dt>
@@ -103,12 +106,10 @@ export function OrderConfirmationCard({
               <dt>Pedido</dt>
               <dd>{submitted.summaryContents}</dd>
             </div>
-            {submitted.deliverySummary && (
-              <div>
-                <dt>Entrega</dt>
-                <dd>{submitted.deliverySummary}</dd>
-              </div>
-            )}
+            <div>
+              <dt>Entrega</dt>
+              <dd>{submitted.deliverySummary || 'Combinar com o atendimento'}</dd>
+            </div>
           </dl>
 
           {hasFiles && (
@@ -127,12 +128,12 @@ export function OrderConfirmationCard({
           <div className="confirmation-actions">
             <button
               type="button"
-              className={'secondary' + (copied ? ' is-copied' : '')}
+              className={'primary' + (copied ? ' is-copied' : '')}
               onClick={() => onCopy(submitted.message)}
             >
               {copied
                 ? <><Check size={18} aria-hidden="true" /> Resumo copiado</>
-                : <><Copy size={18} aria-hidden="true" /> Copiar resumo da cotação</>}
+                : <><Copy size={18} aria-hidden="true" /> Copiar cotação</>}
             </button>
             <ClearListControl
               contents={contents}

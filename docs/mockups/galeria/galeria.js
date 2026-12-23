@@ -7,8 +7,8 @@ const areas=onlyML?library.filter(a=>a.id==='ml'):library;
 // Números públicos da galeria (começam em 1). Links com versão explícita continuam prioritários.
 const referencias={
   'boas-vindas':1, principal:8, paises:7, regulares:8, especiais:1, legends:2, coca:1, detalhes:4,
-  busca:1, kits:1, importar:9, anexos:4, revisao:8, entrega:7, cotacao:2, protocolo:2,
-  conta:3, acesso:2, album:4, ml:10, ajuda:8, estados:4, admin:3
+  busca:1, kits:1, importar:9, anexos:4, revisao:8, entrega:8, cotacao:1, protocolo:1,
+  conta:3, acesso:1, album:1, ml:10, ajuda:8, estados:4, admin:3
 };
 for(const area of areas){
   const preferred=referencias[area.id]-1;

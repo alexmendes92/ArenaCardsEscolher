@@ -1,3 +1,4 @@
+import { PanelBrand } from './CollectionArt';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, LogOut, MapPin, Plus, X, KeyRound, ShieldCheck } from 'lucide-react';
 import { digits, emptyAddress, formatCep, formatPhone, type Address } from './delivery';
@@ -69,6 +70,8 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
   const [removeId, setRemoveId] = useState('');
   const [legacy, setLegacy] = useState(false);
   const [confirmUse, setConfirmUse] = useState('');
+  const [destinationId, setDestinationId] = useState('');
+  const destination = profile?.addresses.find(item => item.id === destinationId) ?? profile?.addresses[0];
   const submitting = useRef(false);
   const active = useRef(true);
 
@@ -172,6 +175,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
   return (
     <dialog
       className="account-dialog"
+      data-view={draft ? 'address' : profile ? 'wallet' : profile === null ? 'login' : 'loading'}
       ref={dialog}
       aria-labelledby="account-heading"
       onCancel={(event) => {
@@ -183,26 +187,26 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
       }}
     >
       <div className="account-heading">
+        <PanelBrand/>
         <h2 id="account-heading">{headingTitle}</h2>
         <button type="button" aria-label="Fechar conta" onClick={close} disabled={busy}>
           <X size={21} aria-hidden="true" />
         </button>
       </div>
       <fieldset disabled={busy} className="account-body">
-        {!draft && profile !== undefined && <div className="access-pass print-field" data-wallet={!!profile}>
-          <div><small>{profile ? 'Minha conta' : 'Acesso opcional'}</small>
-            <strong>{profile ? 'Carteira de endereços' : hasCode ? '2 · Confirme o código' : '1 · Solicite seu código'}</strong>
+        {!draft && profile && <div className="wallet-cover">
+          <small>Minha conta · Carteira de destinos</small>
+          <h3>Meus endereços</h3>
+          <div className="destination-card" key={destination?.id}>
+            <MapPin size={28} aria-hidden="true"/>
+            <b>{destination ? destination.city + ' · ' + destination.uf : 'Nenhum endereço salvo'}</b>
+            {destination && <span>{destination.street}, {destination.number}</span>}
+            <small>{destination ? 'Confirmado' : 'Adicione um destino abaixo'}</small>
           </div>
-          <h3>{profile ? 'Meus endereços' : 'Passe de entrada'}</h3>
-          {profile ? <div className="destination-card">
-            <MapPin/><b>{profile.addresses[0]?.city || 'Carteira de endereços'}</b>
-            {profile.addresses[0] && <span>{profile.addresses[0].street}, {profile.addresses[0].number}</span>}
-            <small>{profile.addresses.length ? 'Endereço confirmado' : 'Nenhum endereço salvo'}</small>
-          </div> : <div className="destination-card">
-            {hasCode ? <KeyRound/> : <ShieldCheck/>}<small>Uso único</small>
-            <div className="pass-digits" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i}>•</i>)}</div>
-            <span>Válido por 15 minutos</span>
-          </div>}
+        </div>}
+        {profile === null && <div className="login-cover print-field">
+          <small>{hasCode ? <KeyRound size={18}/> : <ShieldCheck size={18}/>} Acesso do colecionador</small>
+          <h3>Minha conta</h3>
         </div>}
         {profile === undefined &&
           (busy ? (
@@ -241,10 +245,11 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
               });
             }}
           >
+            <h3>{hasCode ? 'Código de uso único' : 'Entrar na conta'}</h3>
             <p>
               {hasCode
-                ? 'Cole o código de uso único enviado pelo atendimento. Ele vale por 15 minutos.'
-                : 'Use seu WhatsApp atual, mesmo se o número da compra mudou. O atendimento confirma o acesso e, se necessário, confere a compra anterior.'}
+                ? 'Cole o código recebido do atendimento. Ele vale por 15 minutos e só pode ser usado uma vez.'
+                : 'Peça seu código ao atendimento usando seu WhatsApp atual. Você também pode continuar sem entrar.'}
             </p>
             <label>
               WhatsApp com DDD
@@ -309,7 +314,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
           </form>
         )}
         {profile && !draft && (
-          <>
+          <div className="wallet-fields">
             <div className="account-identity">
               <div>
                 <strong>{profile.name || 'Minha conta'}</strong>
@@ -327,6 +332,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                     setHasCode(false);
                     setRemoveId('');
                     setConfirmUse('');
+                    setDestinationId('');
                     if (active.current) onLogout();
                   })
                 }
@@ -366,32 +372,44 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
               </div>
             )}
             {!profile.addresses.length && !profile.legacyAddress && <p>Nenhum endereço salvo.</p>}
-            {profile.addresses.map(({ id, ...address }) => (
-              <div key={id} className="account-location">
+            {profile.addresses.length > 1 && <div className="wallet-switch" role="group" aria-label="Escolher um destino">
+              {profile.addresses.map((item, index) => <button key={item.id} type="button"
+                aria-pressed={item.id === destination?.id}
+                onClick={() => {
+                  setDestinationId(item.id);
+                  setConfirmUse('');
+                  setRemoveId('');
+                  setMessage('');
+                }}>
+                {index + 1} · {item.city}
+              </button>)}
+            </div>}
+            {destination && (
+              <div key={destination.id} className="account-location">
                 <div className="account-location-head">
                   <strong>
-                    {address.street}, {address.number}
+                    {destination.street}, {destination.number}
                   </strong>
                   <span className="account-badge is-confirmed">Confirmado</span>
                 </div>
                 <p className="account-cep">
                   {[
-                    address.complement,
-                    address.neighborhood,
-                    address.city + ' / ' + address.uf,
-                    formatCep(address.cep),
+                    destination.complement,
+                    destination.neighborhood,
+                    destination.city + ' / ' + destination.uf,
+                    formatCep(destination.cep),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
-                {removeId === id ? (
+                {removeId === destination.id ? (
                   <div className="account-row">
                     <button
                       type="button"
                       className="account-danger"
                       onClick={() =>
                         void run(async (signal) => {
-                          await request('enderecos/' + id, 'DELETE', undefined, profile.version, signal);
+                          await request('enderecos/' + destination.id, 'DELETE', undefined, profile.version, signal);
                           setRemoveId('');
                           await refresh(signal);
                         })
@@ -406,21 +424,21 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                 ) : (
                   <>
                     <div className="account-row">
-                      <button type="button" onClick={() => edit({ id, ...address })}>
+                      <button type="button" onClick={() => edit(destination)}>
                         Editar
                       </button>
                       <button
                         type="button"
                         className="account-danger"
                         onClick={() => {
-                          setRemoveId(id);
+                          setRemoveId(destination.id);
                           setConfirmUse('');
                         }}
                       >
                         Excluir
                       </button>
                     </div>
-                    {confirmUse === id && (
+                    {confirmUse === destination.id && (
                       <small className="account-confirm-note">
                         Substituir os dados de entrega da lista atual?
                       </small>
@@ -429,8 +447,8 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                       type="button"
                       className="account-cta"
                       onClick={() => {
-                        if (confirmUse !== id) {
-                          setConfirmUse(id);
+                        if (confirmUse !== destination.id) {
+                          setConfirmUse(destination.id);
                           setRemoveId('');
                           return;
                         }
@@ -446,28 +464,31 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                             latest?.version !== profile.version ||
                             !latest.addresses.find(
                               (item) =>
-                                item.id === id && JSON.stringify(item) === JSON.stringify({ id, ...address }),
+                                item.id === destination.id && JSON.stringify(item) === JSON.stringify(destination),
                             )
                           ) {
                             setProfile(latest);
                             setConfirmUse('');
                             throw new PublicError('Sessão ou endereço alterado. Confira os dados.');
                           }
-                          const { fromLegacy: _, ...delivery } = address;
+                          const { id: _id, fromLegacy: _, ...delivery } = destination;
                           if (active.current)
                             onUse(profile.name, formatPhone(profile.phone), {
                               ...delivery,
-                              cep: formatCep(address.cep),
+                              cep: formatCep(destination.cep),
                             });
                         });
                       }}
                     >
-                      {confirmUse === id ? 'Confirmar entrega neste endereço' : 'Usar na minha lista'}
+                      {confirmUse === destination.id ? 'Confirmar entrega neste endereço' : 'Escolher para entrega'}
                     </button>
                   </>
                 )}
               </div>
-            ))}
+            )}
+            {destination && <button type="button" className="account-secondary wallet-skip" onClick={close}>
+              Continuar sem alterar a entrega
+            </button>}
             <button
               type="button"
               className="account-add"
@@ -476,7 +497,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
             >
               <Plus size={17} aria-hidden="true" /> Adicionar endereço
             </button>
-          </>
+          </div>
         )}
         {draft && (
           <form
@@ -492,6 +513,7 @@ export function AccountDialog({ onClose, onLogout, onUse }: Props) {
                   signal,
                 );
                 await refresh(signal);
+                setDestinationId(id);
                 setDraft(undefined);
                 setMessage('Endereço salvo.');
               });

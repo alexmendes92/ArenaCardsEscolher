@@ -203,10 +203,12 @@ async function exerciseApp(page, name, channel) {
     assert.equal(await page.locator('.send-shell').count(), 0);
     await button('Copiar lista').click();
   } else {
-    const skipAddress = button('Continuar sem endereço');
-    await skipAddress.waitFor();
+    const next = button('Continuar');
+    await next.waitFor();
     await inspect(page, name + '-entrega', false);
-    await skipAddress.click();
+    await next.click();
+    await inspect(page, name + '-dados', false);
+    await button('Continuar sem endereço').click();
     await button('Solicitar cotação').waitFor();
     await inspect(page, name + '-contato', false);
     await button('Copiar mensagem').click();

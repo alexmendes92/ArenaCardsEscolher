@@ -8,7 +8,6 @@ import { albumSlots, loadAlbum, progressOf, saveAlbum, type PhysicalAlbum } from
 import { changeQuantity, maxQuantity, type Selection } from './selection-model';
 import { ItemPriceTag } from './PricesContext';
 import { StickerPhoto } from './StickerPhoto';
-import { CountryFlag } from './CountryFlag';
 import { ArenaCardsMark } from './ArenaCardsMark';
 import kitStickers from './kit-cromos.svg';
 import { PanelBrand, StickerFan } from './CollectionArt';
@@ -121,7 +120,7 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
   const [undo, setUndo] = useState<{ id: string; delta: number; code: string }>();
   const slots = useMemo(() => albumSlots(edition), [edition]);
   const { pasted, missing, duplicates } = progressOf(slots, counts);
-  const [nation, setNation] = useState('');
+  const [nation, setNation] = useState('BRA');
   const groups = useMemo(() => {
     const byTeam = new Map<string, typeof slots>();
     for (const slot of slots) {
@@ -132,17 +131,15 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
     }
     return [...byTeam.entries()].sort(([a], [b]) => a === 'BRA' ? -1 : b === 'BRA' ? 1 : a.localeCompare(b));
   }, [slots]);
-  const index = !nation && !query && filter === 'Todas';
   const group = groups.find(([code]) => code === nation)?.[1];
-  const meterSlots = group ?? slots;
   const marked = group ? group.filter(item => counts[item.id] > 0).length : pasted;
-  const percent = 100 * marked / meterSlots.length;
-  const meterRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (nation) meterRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [nation]);
+  const percent = Math.floor(100 * pasted / slots.length);
+  const [openId, setOpenId] = useState('');
+  const detail = useRef<HTMLDialogElement>(null);
+  const current = slots.find(slot => slot.id === openId);
+  const copies = current ? counts[current.id] ?? 0 : 0;
   const term = normalize(query.trim());
-  const visible = (group ?? slots).filter(item => {
+  const visible = (term ? slots : group ?? slots).filter(item => {
     const n = counts[item.id] ?? 0;
     if (filter === 'Faltam' && n || filter === 'Coladas' && !n || filter === 'Repetidas' && n < 2) return false;
     return !term || matches(item, term);
@@ -151,72 +148,117 @@ function AlbumTracker({ state, onChange }: { state: AlbumState; onChange: (next:
     const priority = (code: string) => code === term ? 2 : code.startsWith(term) ? 1 : 0;
     visible.sort((a, b) => priority(b.code.toLowerCase()) - priority(a.code.toLowerCase()));
   }
-  return <>
-    <Years value={edition} change={year => {
-      setNation(''); setQuery(''); setLimit(36); setUndo(undefined); setFilter('Todas');
-      onChange({ edition: year, counts });
-    }} />
-    <section ref={meterRef} className="desk-hero album-meter" aria-live="polite">
+
+  useEffect(() => {
+    if (openId && !detail.current?.open) detail.current?.showModal();
+  }, [openId]);
+
+  function mark(delta: number) {
+    if (!current) return;
+    onChange({ edition, counts: changeQuantity(counts, current.id, delta) });
+    setUndo({ id: current.id, code: current.code, delta });
+    if (!copies || copies + delta === 0) detail.current?.close();
+  }
+
+  function nextMissing() {
+    const start = Math.max(0, groups.findIndex(([code]) => code === nation));
+    for (const [code, team] of [...groups.slice(start), ...groups.slice(0, start)]) {
+      const index = team.findIndex(item => !counts[item.id]);
+      if (index === -1) continue;
+      setQuery(''); setNation(code); setFilter('Todas'); setLimit(Math.max(36, index + 1));
+      requestAnimationFrame(() => {
+        const tile = document.getElementById('slot-' + team[index].id);
+        tile?.focus({ preventScroll: true });
+        tile?.scrollIntoView({ block: 'center' });
+      });
+      return;
+    }
+  }
+
+  return <div className="album-book">
+    <section className="book-cover print-field" aria-live="polite">
       <div>
-        <small><Trophy size={16} /> Meu Álbum · Copa {edition}</small>
-        <h3>{!missing ? 'Álbum completo!' : index ? 'Índice por seleção' : group ? nation === 'FWC' ? 'Especiais' : group[0].teamName : 'Minha coleção'}</h3>
-        <p>{group && 'Álbum: ' + pasted + ' de ' + slots.length + ' · '}Faltam: {missing} · Repetidas: {duplicates}</p>
+        <small>Meu exemplar · Copa {edition}</small>
+        <h3>{missing ? 'Meu Álbum' : 'Álbum completo!'}</h3>
+        <div><b>{pasted} / {slots.length} coladas</b><strong>{percent}%</strong></div>
+        <progress aria-label="Progresso do álbum" value={pasted} max={slots.length} />
+        <p>{missing === 1 ? 'Falta 1 figurinha' : 'Faltam ' + missing + ' figurinhas'} · {duplicates} {duplicates === 1 ? 'repetida' : 'repetidas'}</p>
       </div>
-      <div className="album-ring" style={{ background: 'conic-gradient(var(--lime) ' + percent + '%, #ffffff30 0)' }}>
-        <div>{group && nation !== 'FWC' && <CountryFlag flag={group[0].flag} teamCode={nation}/>}
-          <strong>{Math.floor(percent)}%</strong>
-          <span>{marked} de {meterSlots.length}</span></div>
-      </div>
+      <img src={ALBUM_EDITION_SPECS[edition].artwork} alt="" />
     </section>
-    <p className="desk-hint">Marque o que você já colou no álbum físico. Use + para repetidas. Sua lista de compras não muda.</p>
     {!state.available && <p role="alert">Não foi possível salvar. As marcações ficam só nesta aba.</p>}
-    {group && <button className="secondary" onClick={() => { setNation(''); setQuery(''); setFilter('Todas'); }}>← Índice por seleção · {nation}</button>}
     <div className="album-tools">
-      <label><Search size={18} /><input type="search" value={query} aria-label="Buscar no meu álbum"
-        placeholder="Código, jogador ou seleção" onChange={e => { setQuery(e.target.value); setLimit(36); }} /></label>
+      <div className="book-selects">
+        <select aria-label="Copa do meu álbum" value={edition} onChange={event => {
+          setNation('BRA'); setQuery(''); setLimit(36); setUndo(undefined); setFilter('Todas');
+          onChange({ edition: event.target.value as Edition, counts });
+        }}>
+          {editions.map(year => <option key={year} value={year}>Copa {year}</option>)}
+        </select>
+        <select aria-label="Página do meu álbum" value={term ? '' : nation} onChange={event => {
+          setNation(event.target.value); setQuery(''); setLimit(36);
+        }}>
+          <option value="">Álbum inteiro</option>
+          {groups.map(([code, team]) => <option key={code} value={code}>
+            {code === 'FWC' ? 'Especiais' : team[0].teamName}
+          </option>)}
+        </select>
+      </div>
       <div className="desk-options" role="group" aria-label="Filtrar marcações">
         {['Todas', 'Faltam', 'Coladas', 'Repetidas'].map(label => <button key={label} aria-pressed={filter === label}
           onClick={() => { setFilter(label); setLimit(36); }}>{label}</button>)}
       </div>
+      <label><Search size={18} /><input type="search" value={query} aria-label="Buscar no meu álbum"
+        placeholder="Código, jogador ou seleção" onChange={e => { setQuery(e.target.value); setLimit(36); }} /></label>
       {undo && <button className="album-undo" onClick={() => {
         onChange({ edition, counts: changeQuantity(counts, undo.id, -undo.delta) }); setUndo(undefined);
       }}><Undo2 size={17} /> Desfazer · {undo.code}</button>}
     </div>
-    {index ? <section className="album-index">
-      <h3 className="sr-only">Índice por seleção</h3>
-      {groups.map(([code, team]) => {
-        const total = team.filter(t => counts[t.id] > 0).length;
-        return <button key={code} data-started={total > 0} onClick={() => { setNation(code); setLimit(36); }}>
-          {code === 'FWC' ? <Trophy/> : <CountryFlag flag={team[0].flag} teamCode={code}/>}
-          <span>{code === 'FWC' ? 'Especiais' : team[0].teamName}<small>{total} de {team.length} coladas</small></span>
-          <progress aria-label={code} value={total} max={team.length}/><ChevronRight size={17}/>
-        </button>;
-      })}
-    </section> : <ul className="album-grid">
-      {visible.slice(0, limit).map(item => {
-        const n = counts[item.id] ?? 0;
-        function mark(delta: number) {
-          onChange({ edition, counts: changeQuantity(counts, item.id, delta) });
-          setUndo({ id: item.id, code: item.code, delta });
-        }
-        return <li key={item.id} data-pasted={n > 0}>
-          <button className="album-slot" aria-pressed={n > 0} aria-label={item.code + ' · ' + displayName(item)}
-            onClick={() => mark(n ? -1 : 1)} disabled={n > 1}>
-            {edition !== '2018' && <StickerPhoto sticker={item} />}
-            <b>{n > 0 && <Check size={15}/>} {item.code}</b>
-            <span>{displayName(item)}</span>
-          </button>
-          {n > 0 && <div className="desk-counter">
-            <button aria-label={'Remover cópia de ' + item.code} onClick={() => mark(-1)}><Minus /></button>
-            <b>{n}×</b>
-            <button aria-label={'Mais uma de ' + item.code} disabled={n >= maxQuantity} onClick={() => mark(1)}><Plus /></button>
-          </div>}
-        </li>;
-      })}
-    </ul>}
-    {!visible.length && <p role="status">{!missing && filter === 'Faltam' ? 'Você completou esta Copa!' : 'Nenhuma figurinha neste filtro.'}</p>}
-    {!index && limit < visible.length && <button className="secondary" onClick={() => setLimit(limit + 36)}>Ver mais ({visible.length - limit})</button>}
-  </>;
+    <section className="book-page">
+      <div className="book-title">
+        <h3>{term ? 'Resultados · ' + visible.length : group
+          ? (nation === 'FWC' ? 'Especiais' : group[0].teamName) + ' · ' + marked + '/' + group.length
+          : 'Álbum inteiro'}</h3>
+        {missing > 0 && <button className="text-button" onClick={nextMissing}>Ir à próxima falta <ArrowRight size={16}/></button>}
+      </div>
+      <p className="desk-hint">Abra um cromo para marcar como colado ou contar repetidas. Sua lista de compras não muda.</p>
+      <ul className="album-grid">
+        {visible.slice(0, limit).map(item => {
+          const n = counts[item.id] ?? 0;
+          return <li key={item.id} data-pasted={n > 0}>
+            <button className="album-slot" id={'slot-' + item.id} aria-haspopup="dialog"
+              aria-label={item.code + ' · ' + displayName(item) + (n ? ' · colada · repetidas: ' + (n - 1) : ' · falta')}
+              onClick={() => setOpenId(item.id)}>
+              {edition !== '2018' && <StickerPhoto sticker={item} />}
+              <i aria-hidden="true">{n ? <Check size={14}/> : <Plus size={14}/>}{n > 1 && '+' + (n - 1)}</i>
+              <b>{item.code}</b>
+              <span>{displayName(item)}</span>
+            </button>
+          </li>;
+        })}
+      </ul>
+      {!visible.length && <p role="status">{!missing && filter === 'Faltam' ? 'Você completou esta Copa!' : 'Nenhuma figurinha neste filtro.'}</p>}
+      {limit < visible.length && <button className="secondary" onClick={() => setLimit(limit + 36)}>Ver mais ({visible.length - limit})</button>}
+    </section>
+    {current && createPortal(<dialog ref={detail} className="book-detail" aria-labelledby="book-name"
+      onClose={event => { event.stopPropagation(); setOpenId(''); }}>
+      <b>{current.code} · Copa {edition}</b>
+      {edition !== '2018' && <StickerPhoto sticker={current}/>}
+      <h3 id="book-name">{displayName(current)}</h3>
+      <p>{current.teamName} · {copies ? 'Colada' : 'Falta no álbum'}</p>
+      {copies > 0 && <div className="book-copies">
+        <b>Repetidas</b>
+        <button aria-label="Diminuir repetidas" disabled={copies === 1} onClick={() => mark(-1)}><Minus/></button>
+        <strong aria-live="polite">{copies - 1}</strong>
+        <button aria-label="Adicionar repetida" disabled={copies === maxQuantity} onClick={() => mark(1)}><Plus/></button>
+      </div>}
+      {copies > 1 ? <p>Remova as repetidas antes de desmarcar a colada.</p>
+        : <button className={copies ? 'secondary' : 'primary'} onClick={() => mark(copies ? -1 : 1)}>
+          {copies ? 'Desmarcar colada' : 'Marcar como colada'}
+        </button>}
+      <button className="text-button" onClick={() => detail.current?.close()}>Voltar ao álbum</button>
+    </dialog>, document.body)}
+  </div>;
 }
 
 function PocketGuide({ onlyCopy }: { onlyCopy: boolean }) {

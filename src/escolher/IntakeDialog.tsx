@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CheckCircle2, Plus, Upload, X } from 'lucide-react';
-import { FolderArt, StickerFan } from './CollectionArt';
+import { FolderArt, PanelBrand, StickerFan } from './CollectionArt';
 import { AudioRecorder } from './AudioRecorder';
-import { ALBUM_EDITION_SPECS } from './albums';
 import { editions, type Edition } from './catalog';
 import { parsePurchaseList } from './purchase-list';
 import { useDialogViewport } from './useDialogViewport';
@@ -54,7 +53,8 @@ function FileIntake({ type, existing, onAdd }: { type: 'documents' | 'audio'; ex
         }}
       />
       <div className="file-caption"><b>Na sua lista</b><span>{totalCount} / {maxFiles}</span></div>
-      {!pending.length && <p className="file-note">{existing.length ? 'Arquivos já incluídos na revisão.' : 'Nenhum arquivo adicionado.'}</p>}
+      {existing.length > 0 && <AttachmentList files={existing} />}
+      {!totalCount && <p className="file-note">Nenhum arquivo adicionado.</p>}
       {errors.length > 0 && <ul className="intake-error" role="alert">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
       {pending.length > 0 && <>
         <AttachmentList files={pending} onRemove={(file) => setPending((current) => current.filter((item) => item !== file))} />
@@ -182,6 +182,7 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
     <dialog className="sheet intake-dialog" data-method={method} aria-labelledby="intake-title" ref={dialogRef} onClose={handleDialogClose}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="sheet-head">
+        <PanelBrand/>
         <div><h2 id="intake-title">{method === 'codes' ? 'Importar lista' : method === 'text' ? 'Escrever texto' : 'Anexos e áudio'}</h2><p>{method === 'codes' ? 'Escolha a Copa e confira os códigos antes de adicionar.'
           : method === 'text' ? 'Descreva as figurinhas que procura.'
           : method === 'audio' ? 'Grave uma mensagem ou escolha um áudio.'
@@ -197,34 +198,20 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
       {method === 'codes' && (
         <form className="sheet-content codes-workspace" onSubmit={(event) => { event.preventDefault(); setParsed(parse(rawList, codesEdition)); }}>
           <div className="codes-source">
-            <fieldset className="intake-edition">
-              <legend>De qual Copa são os códigos?</legend>
-              <div className="intake-edition-options">
-                {editions.map((year) => (
-                  <label key={year} className="intake-edition-pill">
-                    <input
-                      type="radio"
-                      name="intake-edition"
-                      value={year}
-                      checked={codesEdition === year}
-                      onChange={() => changeCodesEdition(year)}
-                    />
-                    <img width="30" height="38" src={ALBUM_EDITION_SPECS[year].artwork} alt="" />
-                    <span>Copa {year}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             <div className="codes-pad">
               <div className="codes-heading">
-                <label htmlFor="pasted-list">Códigos · Copa {codesEdition}</label>
+                <label htmlFor="pasted-list">Seus códigos</label>
+                <select className="source-cup" aria-label="Copa dos códigos" value={codesEdition}
+                  onChange={event => changeCodesEdition(event.target.value as Edition)}>
+                  {editions.map(year => <option key={year} value={year}>Copa {year}</option>)}
+                </select>
                 {rawList ? <button type="button" onClick={() => {
                   setCleared(rawList);
                   setExcluded(new Set());
                   onRawList('');
                   setParsed(null);
                   document.getElementById('pasted-list')?.focus();
-                }}>Limpar campo</button> : cleared && <button type="button" onClick={() => {
+                }}>Limpar</button> : cleared && <button type="button" onClick={() => {
                   onRawList(cleared);
                   setParsed(parse(cleared, codesEdition));
                   setCleared('');
@@ -241,9 +228,20 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
                     ? parse(value, codesEdition) : null);
                 }} />
             </div>
-            <p className="paste-help" id="paste-help">
+              <div className="paste-tools">
+                {!rawList.trim() && <button type="button" className="text-button" onClick={() => {
+                  const example = codesEdition === '2018' ? '288, 2x 371, 22' : 'BRA14, ARG17, 2x POR15, BRA19, FRA20';
+                  setExcluded(new Set());
+                  onRawList(example);
+                  setParsed(parse(example, codesEdition));
+                  setCleared('');
+                  document.getElementById('pasted-list')?.focus();
+                }}>Exemplo</button>}
+                <details className="paste-help"><summary>Dicas para colar</summary>
+              <p id="paste-help">
               Separe por vírgula ou linha. Ex.: {codesEdition === '2018' ? '288, 355x, 2x 371' : 'BRA18, ARG17, 2x FWC1'}. Para trocar de edição, comece uma linha com <b>Copa 2022:</b>
-            </p>
+              </p></details>
+              </div>
           </div>
           {!parsed && <div className="preview-empty">
             <StickerFan year={codesEdition} />
@@ -316,12 +314,12 @@ export function IntakeDialog({ mobile, feedback, initialMethod, edition, extras,
                 navigatedRef.current = true;
                 dialogRef.current?.close();
                 onCodes(included, parsed.unrecognized, true);
-              }}>Adicionar e revisar <ArrowRight size={18} aria-hidden="true" /></button>
+              }}>Adicionar {plural(units, 'unidade', 'unidades')} e revisar <ArrowRight size={18} aria-hidden="true" /></button>
               <button className="secondary" type="button" onClick={() => {
                 dialogRef.current?.close();
                 onCodes(included, parsed.unrecognized);
               }}>
-                Adicionar {plural(included.length, 'código', 'códigos')} <Plus size={19} aria-hidden="true" />
+                Só adicionar <Plus size={19} aria-hidden="true" />
               </button>
               {!onlyCopy && parsed.unrecognized.length > 0 && (
                 <button

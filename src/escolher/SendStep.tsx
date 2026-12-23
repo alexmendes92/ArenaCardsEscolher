@@ -1,12 +1,14 @@
 import { DeliveryArt, StickerFan } from './CollectionArt';
 import { PICKUP_ID } from './pickup';
 import { JourneyPage, useJourney } from './Stepper';
-import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import { AlertCircle, ArrowRight, Check, ChevronDown, Copy, ListChecks, UserRound, MessageCircle, Paperclip, Plus, Send, Share2, ShieldCheck, Truck } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import { AlertCircle, ArrowRight, Check, Copy, Pencil, UserRound, MessageCircle, Paperclip, Plus, Send, Share2, ShieldCheck, Truck } from 'lucide-react';
+import { StickerThumb } from './StickerPhoto';
 import type { Edition } from './catalog';
 import { DeliveryDetails } from './DeliveryDetails';
 import {
   buildDeliveryPayload,
+  emptyDelivery,
   buildDirectOrderPayload,
   buildIdempotencyKey,
   DIRECT_REQUEST_TIMEOUT_MS,
@@ -95,6 +97,95 @@ function ContactCard({
   );
 }
 
+const modes = [
+  ['later', 'Combinar', 'No atendimento'],
+  ['ship', 'Receber', 'Envio para seu CEP'],
+  ['pickup', 'Retirada', 'São Paulo/SP · consulte pelo CEP'],
+] as const;
+type DeliveryMode = typeof modes[number][0];
+
+function DeliverySteps({ delivery, setDelivery, count, contents, edition, children, onBack, onNext }: {
+  delivery: DeliveryDraft;
+  setDelivery: Dispatch<SetStateAction<DeliveryDraft>>;
+  count: number;
+  contents: string;
+  edition: Edition;
+  children: ReactNode;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [choice, setChoice] = useState<DeliveryMode>();
+  const { payload, summary } = buildDeliveryPayload(delivery, count);
+  const pickup = payload?.serviceId === PICKUP_ID;
+  const editing = delivery.addressIntent === 'editing';
+  const mode = choice ?? (pickup ? 'pickup' : delivery.useAddress || editing || delivery.address.cep ? 'ship' : 'later');
+  // Um destino confirmado na carteira também pode chegar no meio da etapa.
+  useEffect(() => {
+    if (delivery.useAddress) setChoice('ship');
+  }, [delivery.useAddress, delivery.address.cep]);
+
+  function advance() {
+    if (stage === 1) {
+      if (mode === 'later') {
+        setDelivery(prev => ({ ...emptyDelivery, name: prev.name, phone: prev.phone, addressIntent: 'omit' }));
+      } else if (mode === 'pickup' && !pickup) {
+        setDelivery(prev => ({ ...prev, serviceId: '', useAddress: false, addressIntent: 'omit' }));
+      } else if (mode === 'ship' && pickup) {
+        setDelivery(prev => ({ ...prev, serviceId: '' }));
+      }
+      setStage(2);
+      return;
+    }
+    if (!delivery.useAddress) setDelivery(prev => ({ ...prev, addressIntent: 'omit' }));
+    onNext();
+  }
+
+  return (
+    <JourneyPage title="Contato e entrega" stage={stage}
+      hint={stage === 1 ? 'Escolha como prefere receber suas figurinhas.' : 'Confira seu contato antes de solicitar. Nenhuma mensagem será enviada agora.'}
+      back={stage === 1 ? 'Voltar à revisão' : 'Voltar'}
+      onBack={stage === 1 ? onBack : () => {
+        if (payload?.serviceId) setChoice(pickup ? 'pickup' : 'ship');
+        setStage(1);
+      }}
+      next={stage === 1 ? 'Continuar' : editing ? 'Confirmar endereço e continuar' : pickup ? 'Conferir retirada'
+        : delivery.useAddress ? 'Conferir cotação' : 'Continuar sem endereço'}
+      nextForm={stage === 2 && editing ? 'delivery-address' : undefined}
+      onNext={advance}
+      companion={<aside className="delivery-summary">
+        <div className="parcel-list print-field"><div><small>Minha lista</small><b>{count}</b>
+          <span>{count === 1 ? 'unidade' : 'unidades'}</span></div><StickerFan year={edition} /></div>
+        <p>{contents}</p>
+        <strong>{stage === 1 ? modes.find(([key]) => key === mode)?.[1]
+          : summary || 'Combinar no atendimento'}</strong>
+      </aside>}
+    >
+      {stage === 1 ? <section className="parcel-options" aria-labelledby="delivery-title">
+        <div className="parcel-hero print-field" aria-hidden="true">
+          <div className="parcel-box"><span><ShieldCheck size={20}/> AC</span></div>
+          <div className="parcel-icon" key={mode}><DeliveryArt kind={mode}/></div>
+        </div>
+        <h2 id="delivery-title">Como quer receber?</h2>
+        <div className="delivery-choices" role="group" aria-label="Preferência de entrega">
+          {modes.map(([key, title, hint]) => <button key={key} type="button" aria-pressed={mode === key}
+            onClick={() => setChoice(key)}>
+            <DeliveryArt kind={key}/><b>{title}</b><small>{hint}</small>
+            <span className="choice-tick">{mode === key && <Check size={15}/>}</span>
+          </button>)}
+        </div>
+        <p className="review-note" role="status">{mode === 'later' ? 'Você pode cotar sem informar CEP ou endereço.'
+          : mode === 'pickup' ? 'A retirada depende da disponibilidade para o seu CEP.'
+          : 'Consulte o prazo na próxima etapa. O endereço completo é opcional.'}</p>
+      </section> : <>
+        {children}
+        {mode !== 'later' && <DeliveryDetails value={delivery} setValue={setDelivery}
+          quantity={count} preferPickup={mode === 'pickup'} onConfirmed={onNext} />}
+      </>}
+    </JourneyPage>
+  );
+}
+
 export function SendStep({
   entries,
   count,
@@ -140,7 +231,7 @@ export function SendStep({
   onChoose: () => void;
   onBack: () => void;
 }) {
-  const [showMessage, setShowMessage] = useState(false);
+  const [editingContact, setEditingContact] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [triedSending, setTriedSending] = useState(false);
@@ -199,9 +290,14 @@ export function SendStep({
   const idempotencyKey = useMemo(() => buildIdempotencyKey(draftSignature), [draftSignature]);
   const activeSubmitted = !onlyCopy && submitted && submitted.signature === draftSignature ? submitted : null;
 
+  const journey = useJourney();
+  const showingReceipt = Boolean(activeSubmitted);
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, [headingRef]);
+    if (journey?.panel === 'entrega') return;
+    const title = showingReceipt ? confirmHeadingRef.current : headingRef.current;
+    title?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [headingRef, journey?.panel, showingReceipt]);
 
   useEffect(() => () => {
     requestAbortRef.current?.abort();
@@ -325,10 +421,6 @@ export function SendStep({
             confirmed.protocol +
             '. O atendimento verifica estoque e valores pelo WhatsApp.',
         );
-        window.requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-          confirmHeadingRef.current?.focus({ preventScroll: true });
-        });
         return;
       }
 
@@ -401,45 +493,25 @@ export function SendStep({
     </section>
   );
 
+  const showQuote = !activeSubmitted && !onlyCopy && !oversized;
   const storageBadge = count > 0 && !storageOk ? <StorageBadge storageOk={false} /> : null;
 
-  const journey = useJourney();
   if (journey?.panel === 'entrega') {
-    return (
-      <JourneyPage
-        title="Contato e entrega"
-        companion={<aside className="delivery-summary">
-          <div className="print-field">
-            <DeliveryArt kind={deliveryPayload?.serviceId === PICKUP_ID ? 'pickup' : 'ship'} />
-          </div>
-          <h2>Sua cotação</h2>
-          <p>{contents + editionsSummary}</p>
-          <strong>{deliveryPayload?.serviceName || (delivery.useAddress ? 'Envio a combinar' : 'Entrega a combinar')}</strong>
-        </aside>}
-        hint="Você pode preencher os dados agora ou seguir para o envio."
-        back="Voltar à revisão"
-        next={delivery.addressIntent === 'editing' ? 'Confirmar endereço e continuar' : deliveryPayload?.serviceId === PICKUP_ID ? 'Conferir retirada' : delivery.useAddress ? 'Conferir envio' : 'Continuar sem endereço'}
-        nextForm={delivery.addressIntent === 'editing' ? 'delivery-address' : undefined}
-        onBack={() => journey.select(2)}
-        onNext={() => {
-          if (!delivery.useAddress) setDelivery(previous => ({ ...previous, addressIntent: 'omit' }));
-          journey.select(4);
-        }}
-      >
-        <ContactCard {...{ delivery, setDelivery, triedSending, nameOk, phoneOk, nameInput, phoneInput }}/>
-        <DeliveryDetails value={delivery} setValue={setDelivery} quantity={count} onConfirmed={() => journey.select(4)} />
-      </JourneyPage>
-    );
+    return <DeliverySteps delivery={delivery} setDelivery={setDelivery} count={count}
+      contents={contents + editionsSummary} edition={primaryEdition}
+      onBack={() => journey.select(2)} onNext={() => { setEditingContact(false); journey.select(4); }}>
+      <ContactCard {...{ delivery, setDelivery, triedSending, nameOk, phoneOk, nameInput, phoneInput }}/>
+    </DeliverySteps>;
   }
 
   return (
-    <section className="shell step-shell send-shell" aria-labelledby="step-heading">
+    <section className="shell step-shell send-shell" data-quote={showQuote || undefined} aria-labelledby={activeSubmitted ? "confirmation-title" : "step-heading"}>
       {contents ? (
         <header className="quote-title">
-          <h1 ref={headingRef} id="step-heading" tabIndex={-1}>
-            {activeSubmitted ? 'Cotação registrada' : onlyCopy || oversized ? 'Copie a lista' : 'Receba sua cotação'}
-          </h1>
-          <p>{contents + editionsSummary}</p>
+          {!activeSubmitted && <>
+            <h1 ref={headingRef} id="step-heading" tabIndex={-1}>{showQuote ? 'Confira sua cotação' : 'Copie a lista'}</h1>
+            <p>{showQuote ? 'A solicitação não reserva produtos nem confirma uma compra.' : contents + editionsSummary}</p>
+          </>}
           {storageBadge}
         </header>
       ) : (
@@ -484,39 +556,27 @@ export function SendStep({
       ) : (
         <div className="send-stack">
           <aside className="send-support" aria-label="Informações da cotação">
-            {!onlyCopy && <div className="quote-envelope print-field">
-              <h2>Antes de solicitar</h2>
-              <div className="letter-art"><StickerFan year={primaryEdition}/><b>{count} {count === 1 ? 'unidade' : 'unidades'}</b></div>
-              <div><small>Cotação · {mixedEditions ? 'Várias Copas' : 'Copa ' + primaryEdition}</small>
-                <strong>{deliveryPayload?.serviceId === PICKUP_ID ? 'Retirada em São Paulo' :
-                  deliveryPayload?.serviceName || (delivery.useAddress ? 'Envio a combinar' : 'Entrega a combinar')}</strong>
-              </div>
-
-            </div>}
-            {!onlyCopy && <div className="desk-options letter-tabs" role="group" aria-label="Conferir cotação">
-              <button aria-pressed={!showMessage} onClick={() => setShowMessage(false)}>Itens</button>
-              <button aria-pressed={showMessage} onClick={() => setShowMessage(true)}>Mensagem</button>
-            </div>}
-            {showMessage && !onlyCopy && <textarea className="journey-copy" readOnly aria-label="Mensagem da cotação" value={message}/>}
-            {!showMessage && entries.length > 0 && <details className="quote-items" open>
-              <summary>
-                <ListChecks size={21} aria-hidden="true" />
-                <span>Sua lista</span>
-                <ChevronDown size={20} aria-hidden="true" />
-              </summary>
-              <ul>
-                {entries.slice(0, 4).map(({ sticker, quantity }) => (
+            <section className="quote-inventory">
+              <header><h2>{count ? count + (count === 1 ? ' unidade' : ' unidades') : 'Minha lista'}</h2>
+                <button type="button" className="text-button" onClick={onBack}><Pencil size={16}/> Editar lista</button>
+              </header>
+              {entries.length > 0 && <ul>
+                {entries.map(({ sticker, quantity }) => (
                   <li key={sticker.id}>
-                    <strong>{sticker.code}</strong>
-                    <span>{displayName(sticker)}{sticker.rarity && ' · ' + rarityLabel(sticker.rarity)}{mixedEditions && ' · ' + sticker.edition}</span>
-                    <b>×{quantity}</b>
+                    <StickerThumb sticker={sticker} sizes="44px"/>
+                    <div><b>{sticker.code}{sticker.rarity && ' · ' + rarityLabel(sticker.rarity)}</b> · {sticker.edition}
+                      <span>{displayName(sticker)}</span>
+                    </div>
+                    <strong>×{quantity}</strong>
                   </li>
                 ))}
-              </ul>
-              {entries.length > 4 && <button type="button" className="text-button" onClick={onBack}>
-                Ver lista completa ({entries.length})
-              </button>}
-            </details>}
+              </ul>}
+              {(hasFiles || extras.note) && <details>
+                <summary><Paperclip size={17}/>Anexos e observação</summary>
+                {extras.note && <p>{extras.note}</p>}
+                {hasFiles && <p>{files.length} arquivo(s) nesta aba. Envie os anexos separadamente.</p>}
+              </details>}
+            </section>
             {!onlyCopy && prices.enabled && (priceSummary.hasAnyPriced || priceSummary.quoteOnlyItems > 0) && (
               <section className="send-price-summary" aria-label="Subtotal estimado">
                 <div className="send-price-summary-row">
@@ -540,26 +600,29 @@ export function SendStep({
                 <p className="store-note">A lista excede o limite do envio automático. Nenhum item foi removido.</p>
               ) : (
                 <>
-                  <div className="checkout-panel" id="contact-panel">
-                    <ContactCard
-                      delivery={delivery}
-                      setDelivery={setDelivery}
-                      triedSending={triedSending}
-                      nameOk={nameOk}
-                      phoneOk={phoneOk}
-                      nameInput={nameInput}
-                      phoneInput={phoneInput}
-                    />
+              <section className="checkout-panel quote-contact" id="contact-panel">
+                {editingContact || !nameOk || !phoneOk ? (
+                  <div onFocus={() => setEditingContact(true)}>
+                    <ContactCard {...{ delivery, setDelivery, triedSending, nameOk, phoneOk, nameInput, phoneInput }}/>
                   </div>
-                  <div className="checkout-panel" id="delivery-panel">
-                    <div className="delivery-summary-row">
-                      <div className="delivery-summary-copy">
-                        <strong><Truck size={18} aria-hidden="true" /> Entrega</strong>
-                        <span>{deliverySummary || 'A combinar com o atendimento (sem endereço na solicitação)'}</span>
-                      </div>
-                      <button type="button" className="text-button" onClick={() => journey?.select(3)}>Rever entrega</button>
-                    </div>
+                ) : <>
+                  <header><h2>Seus dados</h2>
+                    <button type="button" className="text-button" onClick={() => {
+                      setEditingContact(true);
+                      requestAnimationFrame(() => nameInput.current?.focus());
+                    }}>Editar <Pencil size={16}/></button>
+                  </header>
+                  <strong>{delivery.name}</strong>
+                  <p>{delivery.phone}</p>
+                </>}
+                <div className="delivery-summary-row">
+                  <div className="delivery-summary-copy">
+                    <strong><Truck size={18} aria-hidden="true" /> Entrega</strong>
+                    <span>{deliverySummary || 'Combinar no atendimento · sem endereço na solicitação'}</span>
                   </div>
+                  <button type="button" className="text-button" onClick={() => journey?.select(3)}>Rever entrega</button>
+                </div>
+              </section>
                 </>
               ))}
 
@@ -583,7 +646,6 @@ export function SendStep({
                     </button>
                   ) : (
                     <>
-                      {deliverySummary && <p className="review-note">{deliverySummary}</p>}
 
                       {submitError && (
                         <div ref={errorBannerRef} tabIndex={-1} className="send-error-banner" role="alert">

@@ -71,7 +71,7 @@ export function Stepper({ position, onlyCopy, onSelect }: {
   );
 }
 
-export function JourneyPage({ title, hint, children, back, next, onBack, onNext, nextForm, companion, copy = false }: {
+export function JourneyPage({ title, hint, children, back, next, onBack, onNext, nextForm, companion, stage, copy = false }: {
   title: string;
   hint: string;
   children: ReactNode;
@@ -81,19 +81,20 @@ export function JourneyPage({ title, hint, children, back, next, onBack, onNext,
   onNext: () => void;
   nextForm?: string;
   companion?: ReactNode;
+  stage?: 1 | 2;
   copy?: boolean;
 }) {
   const journey = useJourney();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [title]);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [title, stage]);
 
   return (
-    <section className="shell journey-page" aria-labelledby="step-heading">
+    <section className="shell journey-page" data-stage={stage} aria-labelledby="step-heading">
       <header>
-        <h1 ref={heading} id="step-heading" tabIndex={-1}>{title}</h1>
+        <h1 ref={heading} id="step-heading" tabIndex={-1}>{title}{stage && <small>Etapa {stage} de 2</small>}</h1>
         <p>{hint}</p>
       </header>
       <div className="journey-body">{children}</div>

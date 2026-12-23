@@ -1,4 +1,4 @@
-import { FileImage, ChevronRight, Mic, ClipboardList, Search, Layers } from 'lucide-react';
+import { WifiOff, FileImage, ChevronRight, Mic, ClipboardList, Search, Layers } from 'lucide-react';
 import { getAlbumProductById } from './albums';
 import { isAlbumSlot } from './physical-album';
 import { JourneyPage, JourneyPreview, useJourney } from './Stepper';
@@ -89,8 +89,8 @@ export function ReviewStep({
   const cover = entries.filter(({ sticker }) => sticker.edition !== '2018' && sticker.collection !== 'albums').slice(0, 3);
   const oversized = request.length > MAX_DIRECT_MESSAGE_LENGTH || entries.length > MAX_DIRECT_ORDER_ITEMS;
   useEffect(() => {
-    if (view !== 'all' && (!filtered?.length || (view !== 'repeat' && years.length < 2))) setView('all');
-  }, [filtered, view, years]);
+    if (view !== 'all' && !filtered?.length) setView('all');
+  }, [filtered, view]);
   useEffect(() => {
     if (onlyCopy && copyStatus === 'manual') document.querySelector<HTMLTextAreaElement>('#manual-list-copy')?.select();
   }, [onlyCopy, copyStatus]);
@@ -186,7 +186,7 @@ export function ReviewStep({
   return (
     <section className={'shell step-shell review-shell' + (ready ? ' has-step-footer' : '')} aria-labelledby="step-heading">
       {ready && (offline || !storageOk) && <aside className="list-rescue print-field">
-        <div><small>Modo local</small><h2>{offline ? 'Sem conexão' : 'Modo temporário'}</h2><StickerFan year={years[0]?.year}/></div>
+        <div><small>Modo local</small><h2>{offline ? 'Sem conexão' : 'Modo temporário'}</h2><StickerFan year={years[0]?.year}/>{offline && <WifiOff aria-hidden="true"/>}</div>
         <div><h3>Suas escolhas continuam aqui</h3>
           <p>{storageOk ? 'Sua lista está salva neste navegador.' : 'Sua lista fica apenas nesta aba. Copie antes de fechar.'}</p>
           {count > 0 && <button type="button" className="primary" onClick={onCopy}>Copiar lista</button>}
@@ -219,7 +219,7 @@ export function ReviewStep({
           {pending && <div className="store-note" role="status">Há códigos pendentes que não entram na mensagem.
             <button className="text-button" type="button" onClick={() => onIntake('codes')}>Revisar pendências</button>
           </div>}
-          {!onlyCopy && ready && <p className="store-note">{oversized
+          {!onlyCopy && ready && <p className={oversized ? 'store-note' : 'quote-info'}>{oversized
             ? 'Lista grande demais para gerar protocolo. No envio, use a cópia manual para compartilhar a lista inteira.'
             : mobile ? <><strong>Cotação sem cobrança.</strong> Confirmamos estoque, frete e pagamento pelo WhatsApp.</>
             : 'A cotação não gera cobrança. Confirmamos estoque, frete e pagamento pelo WhatsApp.'}</p>}
@@ -248,18 +248,18 @@ export function ReviewStep({
           {overlap.map(({ year }) => <p key={year} className="store-note" role="status">
             Copa {year}: você escolheu a coleção completa e figurinhas avulsas. Confira se quer as duas.
           </p>)}
-          {(years.length > 1 || repeatedEntries.length > 0) && (
+          {entries.length > 0 && (
             <div className="review-filter-bar" role="group" aria-label="Filtrar visualização da lista">
               <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>
                 Todas <b>{entries.length}</b>
               </button>
-              {years.length > 1 && years.map(({ year, items }) =>
+              {years.map(({ year, items }) =>
                 <button key={year} type="button" aria-pressed={view === year} onClick={() => setView(year)}>
                   {year} <b>{items.length}</b>
                 </button>)}
-              {repeatedEntries.length > 0 && <button type="button" aria-pressed={view === 'repeat'} onClick={() => setView('repeat')}>
+              <button disabled={!repeatedEntries.length} type="button" aria-pressed={view === 'repeat'} onClick={() => setView('repeat')}>
                 <Layers size={16} aria-hidden="true" /> Repetidas <b>{repeatedEntries.length}</b>
-              </button>}
+              </button>
             </div>
           )}
 
@@ -281,7 +281,7 @@ export function ReviewStep({
             </nav>
           )}
           {visibleGroups.length > 0 && (
-            <div className="review-cards" ref={cardsRef}>
+            <div className="review-cards" ref={cardsRef} key={view}>
               {visibleGroups.map((group, idx) => {
                 const anchorIndex = groupIndexByKey.get(group.edition + '|' + group.title) ?? idx;
                 const groupTheme = getCountryTheme(group.teamCode);
@@ -367,7 +367,7 @@ export function ReviewStep({
               {cover.length > 0 && <div className="review-fan" aria-hidden="true">
                 {cover.map(({ sticker }) => <StickerThumb sticker={sticker} key={sticker.id} sizes="64px" eager />)}
               </div>}
-              <strong>Resumo da lista</strong>
+              <strong>Minha lista</strong><b className="review-figure">{count}</b>
               <span>{contents}</span>
               {groups.length > 1 && (
                 <ul className="review-total-groups" aria-label="Itens por grupo">

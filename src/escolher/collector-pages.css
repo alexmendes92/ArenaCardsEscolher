@@ -1,22 +1,22 @@
-/* Páginas da coleção e da busca. */
+/* Páginas da coleção e da cotação. */
 /* Marca e superfície comum. Os painéis continuam sendo diálogos nativos. */
 .panel-brand {
   display:inline-flex; align-items:center; gap:7px; flex:none;
   font:700 21px/1.1 'Space Grotesk',sans-serif; letter-spacing:-.055em; color:var(--forest);
 }
 .panel-brand svg { width:29px; height:32px }
-:is(.collection-desk,.search-dialog)::backdrop {
+:is(.collection-desk,.search-dialog,.intake-dialog,.account-dialog)::backdrop {
   background:var(--paper,#f7f6ee);
 }
-.collection-desk[open] header,.palette-mast {
+.collection-desk[open] header,.palette-mast,dialog.account-dialog[open] .account-heading {
   display:flex; align-items:center; gap:12px; min-height:58px; padding:7px 18px;
   background:var(--paper); color:var(--ink); border-bottom:1px solid var(--line);
 }
-.collection-desk[open] header h2 {
+.collection-desk[open] header h2,.account-dialog[open] .account-heading h2 {
   color:var(--forest); letter-spacing:-.02em; margin:0 auto 0 0; font-size:16px;
 }
-.collection-desk[open] header .panel-brand { margin-right:auto }
-.collection-desk[open] header .close,
+.collection-desk[open] header .panel-brand,.account-heading .panel-brand { margin-right:auto }
+.collection-desk[open] header .close,dialog.account-dialog[open] .account-heading button,
 dialog.search-dialog[open] .palette-mast .palette-close {
   display:flex; align-items:center; justify-content:center; gap:6px; min-height:42px; min-width:42px;
   padding:6px; background:#eeefe6; color:var(--forest); border:0; border-radius:12px;
@@ -52,16 +52,16 @@ dialog.search-dialog[open] .palette-mast .palette-close {
 .album-index progress::-webkit-progress-value { background:#1c7852; border-radius:8px }
 .collection-desk .guide-cover { align-items:start; text-align:left; padding-inline:8% }
 .collection-desk .guide-cover img,.collection-desk .guide-cover b { align-self:center }
-.collection-desk .guide-cover h3,.album-meter h3 {
+.collection-desk .guide-cover h3,.album-meter h3,.list-rescue h2 {
   font:700 clamp(32px,3.4vw,48px)/1.07 'Space Grotesk',sans-serif; letter-spacing:-.05em; color:white; margin:0;
 }
 .guide-lesson h3 { font-size:clamp(23px,2vw,32px) }
 .guide-lesson p { line-height:1.5; margin:0 }
 @media(min-width:801px){
-  .collection-desk[open],dialog.search-dialog[open] {
+  .collection-desk[open],dialog.search-dialog[open],dialog.intake-dialog[open],dialog.account-dialog[open] {
     width:min(1200px,92vw); max-height:96dvh; border-radius:0; box-shadow:none;
   }
-  .collection-desk[open] header,.palette-mast { padding:8px 0; border:0 }
+  .collection-desk[open] header,.palette-mast,dialog.account-dialog[open] .account-heading { padding:8px 0; border:0 }
   .collection-desk[open]:is([data-page=help],[data-page=album]) .desk-body,.collection-desk .desk-guide {
     border-radius:22px; overflow:clip; background:var(--paper); min-height:min(740px,82dvh);
   }
@@ -76,8 +76,8 @@ dialog.search-dialog[open] .palette-mast .palette-close {
   .guide-topics { padding-bottom:16px }
 }
 @media(max-width:800px){
-  .collection-desk[open] header,.palette-mast { gap:7px; padding:7px 13px }
-  .collection-desk[open] header h2 { font-size:14px; overflow-wrap:anywhere }
+  .collection-desk[open] header,.palette-mast,dialog.account-dialog[open] .account-heading { gap:7px; padding:7px 13px }
+  .collection-desk[open] header h2,.account-dialog[open] .account-heading h2 { font-size:14px; overflow-wrap:anywhere }
   .collection-desk[open] header h2 { margin-left:0 }
   .collection-desk[open]:not([data-page=welcome]) header .panel-brand { font-size:0; gap:0; margin-right:0 }
   .collection-desk[open]:not([data-page=welcome]) header h2 { font-size:20px }
@@ -232,9 +232,119 @@ dialog.search-dialog[open] .palette-results>.exact-preview { background:radial-g
   .search-editions button { font-size:12px; padding:2px }
 }
 
-.review-shell .review-filter-bar button { min-height:44px }
+/* Entrada e conferência da lista */
+dialog.intake-dialog[open] .sheet-head { display:flex; align-items:center; gap:14px; padding:12px 2%; flex:none }
+dialog.intake-dialog[open] .sheet-head .panel-brand { margin-right:auto }
+dialog.intake-dialog[open] .sheet-head h2 { font-size:clamp(22px,2.3vw,32px); line-height:1.2 }
+dialog.intake-dialog[open] .sheet-head .close { margin-left:auto; background:#eeefe6; border-radius:12px }
+dialog.intake-dialog[open] .codes-heading { display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin-bottom:8px }
+.codes-heading .source-cup {
+  width:auto; border:1px solid #ffffff76; border-radius:10px; background:#ffffff12; color:white;
+  min-height:42px; margin-left:auto; padding:4px 7px; font-size:14px; font-weight:700;
+}
+.codes-heading .source-cup option { color:var(--ink); background:var(--paper) }
+.codes-heading .source-cup:focus-visible { outline:2px solid var(--lime); outline-offset:2px }
+dialog.intake-dialog[open] .codes-workspace .import-status:not(.is-error) { padding:0; background:none; border:none; color:var(--ink) }
+dialog.intake-dialog[open] .preview-title { display:block; font:700 22px/1.2 var(--ac-font-display); margin:0 0 6px; letter-spacing:-.04em }
+.codes-workspace .paste-help { margin:0 }
+.paste-help summary { cursor:pointer; font-weight:700; padding-block:8px; color:var(--forest) }
+dialog.intake-dialog[open] .intake-preview button { position:relative; background:#fffefa; border-radius:11px }
+dialog.intake-dialog[open] .intake-preview button>svg { position:absolute; top:5px; right:5px; z-index:1 }
+.intake-preview button[aria-pressed=true]>svg { background:var(--forest); color:white; border-radius:50%; padding:2px }
+dialog.intake-dialog[open] .media-warning { margin:8px 2% 0; padding:8px 12px; font-size:13px; line-height:1.4 }
+@media(min-width:980px){
+  dialog.intake-dialog[open] .codes-workspace { grid-template-columns:1fr 1fr; column-gap:5%; padding-top:26px }
+  dialog.intake-dialog[open] .codes-pad { padding:24px }
+  dialog.intake-dialog[open] .codes-pad label { font:700 23px var(--ac-font-display) }
+  dialog.intake-dialog[open] .codes-pad #pasted-list { height:clamp(170px,25dvh,315px) }
+  dialog.intake-dialog[open] .file-intake .file-drop { min-height:clamp(350px,58dvh,560px); justify-content:center }
+  dialog.intake-dialog[open] .file-intake .attachment-folder { transform:scale(1.3); margin-block:28px }
+}
+@media(max-width:979px){
+  dialog.intake-dialog[open] .sheet-head { gap:10px; padding:8px 14px }
+  dialog.intake-dialog[open] .sheet-head .panel-brand { font-size:0; gap:0; margin:0 }
+  dialog.intake-dialog[open] .sheet-head p { display:none }
+  dialog.intake-dialog[open] .intake-dialog-options { padding:0 12px 5px }
+  dialog.intake-dialog[open] .intake-options button { padding:4px; min-height:48px; gap:4px; font-size:12px; text-wrap:balance }
+  dialog.intake-dialog[open] .codes-heading { margin:0 0 6px }
+  .codes-heading .source-cup { padding:4px; font-size:13px }
+  dialog.intake-dialog[open] .codes-source { gap:0 }
+  dialog.intake-dialog[open] .codes-workspace { padding:8px 14px 0; gap:5px }
+  dialog.intake-dialog[open] .codes-pad #pasted-list { min-height:87px }
+  dialog.intake-dialog[open] .import-tally>div { display:flex; justify-content:center; align-items:center; padding:4px; gap:4px }
+  dialog.intake-dialog[open] .import-tally b { font-size:15px }
+  dialog.intake-dialog[open] .preview-caption { font-size:12px; margin:5px 0 }
+  dialog.intake-dialog[open] .chips.intake-preview { max-height:none }
+  dialog.intake-dialog[open] .media-warning { margin-inline:14px; font-size:12px }
+}
 
-/* Finos de leitura: contraste das cores, prévia e navegação compacta */
+/* Revisão, recebimento e via da solicitação */
+.review-figure { display:none }
+.review-main .quote-info { margin:0 0 10px; font-size:13px; color:var(--muted); line-height:1.4 }
+.review-shell .review-filter-bar { padding:4px; background:#ecece3; border-radius:13px }
+.review-shell .review-filter-bar button { min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--forest) }
+.review-shell .review-filter-bar button[aria-pressed=true] { color:white; background:var(--forest) }
+.shell.journey-page { margin-top:24px }
+.journey-page>header { margin:0 0 8px }
+.journey-page .checkout-card { margin:0; padding-block:14px }
+.journey-page .delivery-choices .delivery-art { width:clamp(64px,6vw,90px); height:70px }
+.journey-page .delivery-summary .print-field { background-color:var(--forest) }
+.send-shell .quote-title { margin:0 0 12px }
+.send-shell .quote-title h1 { font-size:22px }
+.send-shell .quote-title p { font-size:13px }
+.confirmation-card .confirmation-head { justify-items:start; text-align:left; min-width:0 }
+.confirmation-body #confirmation-title { color:var(--ink); font:700 27px/1.12 var(--ac-font-display); letter-spacing:-.04em; margin:0 }
+.confirmation-body .confirmation-lead { color:var(--muted); margin-block:10px }
+.confirmation-card .confirmation-head .protocol-row { margin-top:24px; gap:30px }
+.confirmation-card .protocol-row .protocol-badge { padding-block:23px }
+.list-rescue>div:first-child>svg { display:block; position:relative; margin:-15px auto 8px; border-radius:50%; background:var(--paper); color:var(--forest); width:60px; height:60px; padding:13px }
+.list-rescue>div:last-child h3 { font-size:clamp(26px,2vw,34px) }
+@media(min-width:900px){
+  .review-shell .step-footer .review-total { position:relative; display:block; overflow:hidden; padding:26px }
+  .review-total .review-figure { display:block; font:700 50px/1.2 var(--ac-font-display); color:white }
+  .review-total .review-fan { position:absolute; top:10px; right:6%; margin:0; max-width:46%; transform:rotate(5deg) }
+  .review-shell .review-total-groups { margin-top:18px }
+  .journey-page:has(.copy-ticket) { max-width:1100px; grid-template-columns:.85fr 1.15fr; gap:16px 40px }
+  .journey-page:has(.copy-ticket)>header { margin-top:72px }
+  .journey-page .copy-ticket { min-height:clamp(490px,69dvh,760px); text-align:center }
+  .journey-page .copy-ticket .desk-fan { transform:scale(2.05); margin:60px auto 90px }
+  .journey-page:has(.copy-ticket) textarea.journey-copy { min-height:230px }
+  .review-shell .list-rescue { min-height:min(700px,76dvh) }
+  .list-rescue>div { padding:9% }
+  .list-rescue .desk-fan { transform:scale(2.2); margin-block:100px 45px }
+  .send-shell .confirmation-card { gap:0; align-items:center }
+  .send-shell .confirmation-head { min-height:min(680px,76dvh); padding:10%; border-radius:20px 0 0 20px }
+  .account-dialog[open] .account-body .wallet-fields { grid-row:1/14 }
+}
+@media(max-width:899px){
+  .journey-bar ol { gap:3px; padding-block:0 }
+  .journey-bar li> :is(span,button) { flex-direction:row; font-size:clamp(11px,3vw,13px); gap:4px; min-height:44px; padding:0 }
+  .journey-bar li:not(:last-child):after { display:none }
+  .journey-bar li[aria-current] { box-shadow:inset 0 -3px var(--forest) }
+  .journey-bar li .journey-number { height:19px; width:19px; font-size:11px }
+  .review-shell.has-step-footer .step-head,.journey-page>header { padding:0; margin:0 0 9px }
+  .review-shell.has-step-footer .step-head h1,.journey-page>header h1 { font-size:clamp(24px,6.5vw,29px) }
+  .review-shell .review-filter-bar button { padding-inline:6px; font-size:12px }
+  .review-shell .review-list .sticker-row { padding:8px 2px }
+  .review-shell .review-list .photo-frame { width:50px; height:68px }
+  .review-shell .review-import { font-size:13px }
+  .review-main .quote-info { font-size:12px }
+  .shell.journey-page { margin-top:16px }
+  .journey-page .checkout-card { gap:12px; padding:10px 0 }
+  .journey-page .contact-grid { gap:10px }
+  .journey-page>header p { font-size:13px }
+  .journey-page:has(.copy-ticket) { display:flex; flex-direction:column }
+  .journey-page:has(.copy-ticket) .journey-body { display:contents }
+  .journey-page .copy-ticket { order:-1; min-height:140px; padding:16px 41% 16px 16px }
+  .journey-page:has(.copy-ticket) .journey-copy { min-height:180px; max-height:30dvh; margin-block:8px }
+  .review-shell .list-rescue { margin-top:0 }
+  .list-rescue>div:first-child { padding:32px 22px 45px }
+  .list-rescue>div:last-child,.confirmation-card .confirmation-body { margin-top:-24px; padding:26px 20px; border-radius:20px 20px 0 0; position:relative; background:var(--paper) }
+  .send-shell .quote-title { gap:3px }
+  .send-shell .confirmation-card .confirmation-head { padding:30px 16px 46px }
+}
+
+/* Finos de leitura: contraste das cores, prévia, protocolo e navegação compacta */
 .singles .legend-gallery .legend-choice>strong {
   color:var(--forest); background:var(--paper); font-size:14px; line-height:1.35; text-align:center;
 }
@@ -254,6 +364,9 @@ dialog.search-dialog[open] .palette-results>.exact-preview { background:radial-g
 .collection-desk[open] .album-index button { border-radius:0; border-width:0 0 1px; background:none }
 .collection-desk[open] .album-index button:is([data-started=true],:hover) { background:#eef2d9; border-radius:11px }
 .collection-desk .album-tools { background:var(--paper) }
+.send-shell .confirmation-stack .confirmation-card .protocol-badge { rotate:-4deg; transform:none }
+.send-shell .confirmation-head { background-color:var(--forest) }
+dialog.account-dialog[open]::backdrop { background:var(--paper,#fcfbf4) }
 @media(min-width:900px){
   .singles[data-section=legends] .shop-shelf:has(.series-cta) .category-stage { padding-block:14px; min-height:90px }
   .singles .legend-gallery .legend-options { padding:16px }
@@ -264,6 +377,8 @@ dialog.search-dialog[open] .palette-results>.exact-preview { background:radial-g
   .singles .legend-gallery .legend-choice .item-price { justify-self:start; margin:0 }
   .singles .legend-gallery .legend-heading { padding-bottom:20px }
   .singles .legend-gallery .series-cta { align-self:start }
+  .send-shell .quote-title { flex-direction:row; align-items:baseline; justify-content:flex-start; flex-wrap:wrap; column-gap:16px }
+  .send-shell .confirmation-card .confirmation-body { padding-inline:40px }
 }
 @media(max-width:899px){
   .singles .legend-gallery .legend-choice>strong { font-size:12px }
@@ -279,7 +394,11 @@ dialog.search-dialog[open] .palette-results>.exact-preview { background:radial-g
   .collection-desk[open] .album-meter h3 { margin:8px 0 0; font-size:28px }
   .collection-desk[open] .album-meter .album-ring { width:172px }
   .collection-desk[open] .album-tools { gap:6px; padding:3px 0 }
+  .journey-bar li> :is(span,button) { white-space:nowrap }
+  .send-shell .quote-title { margin-bottom:8px }
 }
 @media(max-width:360px){
+  .journey-bar li> :is(span,button) { font-size:10px; gap:2px }
+  .journey-bar li .journey-number { width:16px; height:16px }
   .singles .legend-gallery .legend-choice { grid-template-columns:minmax(0,1fr) }
 }

@@ -29,12 +29,12 @@ O critério foi facilitar a escolha pelo código, mostrar o efeito de cada açã
 | Importação de lista | [09 · Prévia visual da lista](../index.html#importar/9/compare) | Conferência dos códigos, quantidades e pendências antes de adicionar. |
 | Anexos e áudio | [04 · Pasta de anexos](../index.html#anexos/4/compare) | Pasta para imagens e PDFs, indicação dos limites e opção de gravar ou anexar áudio. |
 | Revisão | [08 · Lista por edição](../index.html#revisao/8/compare) | Separação por Copa, filtro de repetidas e aviso de sobreposição com kits. |
-| Contato e entrega | [07 · Opções ilustradas](../index.html#entrega/7/compare) | Escolha de entrega, consulta por CEP e retirada condicionada ao serviço. |
-| Finalização da cotação | [02 · Carta de cotação](../index.html#cotacao/2/compare) | Conferência da cotação e dos dados de entrega antes da solicitação. |
-| Confirmação e protocolo | [02 · Via do colecionador](../index.html#protocolo/2/compare) | Comprovante com o protocolo devolvido pelo serviço. |
+| Contato e entrega | [08 · Entrega em duas etapas](../index.html#entrega/8/compare) | Preferência, depois contato e dados opcionais. A retirada depende da consulta de CEP. |
+| Finalização da cotação | [01 · Conferência e solicitação](../index.html#cotacao/1/compare) | Lista ilustrada, contato e entrega com edição antes de solicitar. |
+| Confirmação e protocolo | [01 · Recibo de cotação](../index.html#protocolo/1/compare) | Recibo e cópia do protocolo devolvido pelo serviço. |
 | Minha conta | [03 · Carteira de destinos](../index.html#conta/3/compare) | Carteira de endereços com confirmação antes do uso e limpeza ao sair. |
-| Autenticação | [02 · Passe de acesso](../index.html#acesso/2/compare) | Acesso opcional em etapas, sem envio automático. |
-| Meu Álbum | [04 · Índice do álbum](../index.html#album/4/compare) | Coladas, faltantes e repetidas no exemplar físico, sem alterar a lista. |
+| Autenticação | [01 · Código de uso único](../index.html#acesso/1/compare) | Solicitação opcional, código do atendimento e acesso sem envio automático. |
+| Meu Álbum | [01 · Coladas e repetidas](../index.html#album/1/compare) | Progresso por Copa, grade por seleção, próxima falta e repetidas sem alterar a lista. |
 | Mercado Livre | [10 · Cópia · Resumo por Copa](../index.html#ml/10/compare) | Resumo por Copa e cópia com alternativa manual, sem venda direta. |
 | Ajuda e páginas jurídicas | [08 · Manual de bolso](../index.html#ajuda/8/compare) | Guia do fluxo, privacidade e termos da cotação em seções expansíveis. |
 | Estados de erro e vazio | [04 · Lista a salvo](../index.html#estados/4/compare) | Recuperação da busca e ação para iniciar uma lista vazia. |
