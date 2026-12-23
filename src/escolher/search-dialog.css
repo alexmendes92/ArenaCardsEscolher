@@ -118,6 +118,7 @@ html:has(.search-dialog[open]) {
   border-bottom: 1px solid var(--line);
   background: var(--paper);
   overflow-x: auto;
+  scroll-padding-inline: 12px;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
@@ -180,7 +181,8 @@ html:has(.search-dialog[open]) {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 16px 16px 24px;
+  scroll-padding-block: 12px;
+  padding: 16px 16px max(24px, env(safe-area-inset-bottom));
 }
 
 .palette-discovery,

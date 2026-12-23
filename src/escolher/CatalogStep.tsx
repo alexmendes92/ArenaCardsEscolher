@@ -295,7 +295,8 @@ export function CatalogStep({
   const placeholder = team ? 'Nome ou código' : collection === 'legends' ? 'Buscar jogador ou seleção' : 'Buscar por nome ou código';
   const localSearch = <label className="edition-query"><Search size={19}/>
     <input type="search" value={query} onChange={event => setSearch({ section, value: event.target.value })}
-      aria-label={collection === 'specials' ? 'Buscar especial' : placeholder} placeholder={placeholder}/>
+      aria-label={collection === 'specials' ? 'Buscar especial' : placeholder}
+      placeholder={collection === 'legends' && !team ? 'Jogador ou seleção' : placeholder}/>
   </label>;
   const activeFilter = theme || filters.color !== 'all' || filters.player;
   const options = <button className="refine-toggle" type="button" aria-expanded={refine}

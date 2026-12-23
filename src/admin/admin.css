@@ -279,7 +279,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
 /* ---------- Buttons ---------- */
 .admin-btn {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--ac-border-strong);
   background: var(--ac-surface);
@@ -291,7 +291,9 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
   align-items: center;
   justify-content: center;
   gap: 8px;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
   text-decoration: none;
 }
 .admin-btn.is-primary {
@@ -338,6 +340,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
 .admin-field {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 6px;
   margin-bottom: 12px;
   font-size: 0.9rem;
@@ -346,6 +349,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
 .admin-input,
 .admin-select,
 .admin-textarea {
+  min-width: 0;
   min-height: 44px;
   padding: 8px 12px;
   border-radius: 10px;
@@ -354,6 +358,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
   color: var(--ac-ink);
   font-family: inherit;
   font-size: 16px;
+  scroll-margin-block: calc(var(--admin-topbar-h) + 16px) 24px;
 }
 .admin-input::placeholder,
 .admin-textarea::placeholder { color: var(--ac-ink-muted); opacity: 1; }
@@ -924,7 +929,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
 
 /* Prova de importação: só o retorno da simulação; nunca aplica o arquivo. */
 .admin-plan .admin-proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:16px;overflow:hidden;border:1px solid #d8dfda;gap:0;padding:0;background:#fffef9;color:#192f26}
-.admin-proof .proof-cover{display:grid;gap:10px;align-content:center;min-height:360px;padding:36px;background:radial-gradient(ellipse at 88% 74%,#446672,#172b39 85%);color:white}
+.admin-proof .proof-cover{display:grid;gap:10px;align-content:center;min-height:clamp(440px,64dvh,660px);padding:9%;background:radial-gradient(ellipse 85% 40% at 48% 70%,transparent 91%,#ffffff0c 92% 99%,transparent 100%),radial-gradient(ellipse at 88% 74%,#446672,#172b39 85%);color:white}
 .proof-cover small{text-transform:uppercase;letter-spacing:.08em;color:#ffe6ac}
 .proof-cover h2,.proof-result h3{font-size:clamp(26px,2.7vw,36px);letter-spacing:-.04em;line-height:1.05;margin:0;color:inherit}
 .admin-proof .proof-paper{margin:24px auto 12px;padding:18px;width:min(100%,370px);transform:rotate(4deg);background:#fffdf7;box-shadow:0 18px 30px #12293366;color:#0e3024;border-radius:8px;overflow-wrap:anywhere}
@@ -935,5 +940,6 @@ code { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 0.9em; 
 .proof-result button{border:none;border-radius:10px;background:#d4ec53;color:#102821;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
 @media(max-width:750px){
   .admin-plan .admin-proof{grid-template-columns:minmax(0,1fr)}
-  .admin-proof .proof-cover,.proof-result{min-height:auto;padding:22px 16px}
+  .admin-proof .proof-cover{min-height:320px;padding:22px 20px 48px}
+  .proof-result{position:relative;margin-top:-20px;background:#fffef9;border-radius:20px 20px 0 0;padding:26px 20px}
 }

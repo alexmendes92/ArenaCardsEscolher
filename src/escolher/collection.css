@@ -198,7 +198,7 @@ html:has(.collection-desk[open]) { overflow:hidden }
 .collection-desk :is(.desk-links button,.desk-counter button,header button):hover { background:var(--ac-surface-muted) }
 .collection-desk :is(.desk-counter button,.album-slot,.album-undo):focus-visible { outline-offset:-4px }
 .collection-desk button:disabled { cursor:default }
-.album-tools label:focus-within { outline:2px solid var(--forest); outline-offset:1px }
+.album-tools label:focus-within { outline:3px solid var(--ac-focus-ring); outline-offset:2px }
 .album-tools input:focus-visible { outline:none }
 .collection-shortcuts { display:none }
 .account-dialog .account-body .access-pass small { color:var(--lime) }

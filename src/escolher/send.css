@@ -126,8 +126,8 @@
 }
 .checkout-field :is(input, select):focus { border-color: var(--forest); background: var(--paper); }
 .checkout-field :is(input, select):focus-visible {
-  outline: 2px solid var(--ac-focus-ring);
-  outline-offset: 1px;
+  outline: 3px solid var(--ac-focus-ring);
+  outline-offset: 2px;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--ac-cta-bg) 45%, transparent);
 }
 .checkout-field [aria-invalid="true"] { border-color: var(--danger); background: var(--ac-feedback-danger-bg); }
